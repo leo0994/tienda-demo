@@ -1,5 +1,6 @@
 ---
 import Encabezado from '@/components/layout/Encabezado.astro';
+import type { AppDemo } from '@/lib/apps';
 import Pie from '@/components/layout/Pie.astro';
 import type { Idioma } from '@/i18n/ui';
 // Fuentes servidas desde el propio sitio (sin pedir nada a Google).
@@ -9,15 +10,17 @@ import '@fontsource/barlow/700.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import '@/styles/tokens.css';
+import '@/styles/tienda.css';
 
 interface Props {
   idioma: Idioma;
   titulo: string;
   descripcion?: string;
   conVerDemo?: boolean;
+  app?: AppDemo;
 }
 
-const { idioma, titulo, descripcion = '', conVerDemo = false } = Astro.props;
+const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } = Astro.props;
 ---
 
 <!doctype html>
@@ -42,10 +45,10 @@ const { idioma, titulo, descripcion = '', conVerDemo = false } = Astro.props;
     </script>
   </head>
   <body id="inicio">
-    <Encabezado idioma={idioma} conVerDemo={conVerDemo} />
+    <Encabezado idioma={idioma} conVerDemo={conVerDemo} app={app} />
     <main>
       <slot />
     </main>
-    <Pie idioma={idioma} />
+    <Pie idioma={idioma} conWhatsApp={app === 'cliente'} />
   </body>
 </html>

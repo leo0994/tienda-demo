@@ -14,3 +14,6 @@ export type App = (typeof apps)[number];
 
 export const repositorio = 'https://github.com/leo0994/tienda-demo';
 export const portafolio = 'https://leo0994.github.io/Portafolio/';
+
+/** Qué se está viendo: la portada del producto o una de las 3 apps. */
+export type AppDemo = 'portada' | App['id'];

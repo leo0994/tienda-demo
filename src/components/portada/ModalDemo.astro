@@ -52,6 +52,8 @@ const t = usarTraducciones(idioma);
   document.querySelectorAll('[data-abrir-demo]').forEach((boton) => {
     boton.addEventListener('click', () => modal?.showModal());
   });
+  // "Cambiar" desde la franja de una app llega con ?elegir
+  if (new URLSearchParams(location.search).has('elegir')) modal?.showModal();
   // Cerrar al tocar fuera del cuadro
   modal?.addEventListener('click', (evento) => {
     if (evento.target === modal) modal.close();
