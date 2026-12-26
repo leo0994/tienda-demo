@@ -1,0 +1,6 @@
+dist/
+.astro/
+functions/lib/
+node_modules/
+package-lock.json
+functions/package-lock.json
