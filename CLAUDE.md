@@ -1,0 +1,60 @@
+# Contexto para agentes de IA
+
+Leé este archivo y [docs/producto/alcance.md](docs/producto/alcance.md) antes de proponer o escribir código.
+
+## El proyecto
+
+**Tienda Demo** (la demo se presenta como *Pulpería El Tico*, mini súper y licorera ficticio): tienda en línea autoadministrable para comercios de barrio en Costa Rica, construida como producto reutilizable. Cada comercio tiene su propia instalación; la marca es configuración, no código. Autor: Leo Barrantes, trabaja solo.
+
+## Cómo trabajar con Leo
+
+- Leo está aprendiendo mientras construye: explicá el porqué de cada decisión técnica, proponé los pasos y dejá que él elija cuando hay opciones reales.
+- No inventes reglas de negocio. Si algo no está definido, dejalo configurable y marcado con `// PENDIENTE:`.
+- Interfaz en **español (por defecto, Costa Rica con voseo: "Pedí", "Marcá tu ubicación") e inglés**. Ningún texto escrito directo en componentes: todo en archivos de traducción. El contenido del admin se guarda como `{ es, en }`. Moneda en colones (₡).
+- Nada de nombres, logos ni marcas de comercios reales en el código ni en los datos de ejemplo.
+
+## Reglas del repo
+
+- **Commits:** Conventional Commits en español e imperativo. Ver [docs/guias/commits.md](docs/guias/commits.md). Ejemplo: `feat(carrito): guardar el carrito en el navegador`.
+- **Ramas:** `tipo/numero-descripcion` desde `main` (ej. `feat/12-login-google`). Nunca commits directos a `main`.
+- **Un commit = un cambio con sentido propio.** Si hacés varios cambios, proponé varios commits.
+- **Decisiones técnicas nuevas** → un ADR en `docs/adr/` con la plantilla.
+- Actualizá `CHANGELOG.md` (sección "Sin publicar") cuando un cambio lo amerite.
+
+## Stack
+
+Astro (islas en Preact) · Firebase Authentication (solo Google; roles `admin` y `repartidor` como custom claims) · Firestore · Cloud Functions · Cloudinary (solo fotos, plan gratuito, subida firmada) · mapas con proveedor intercambiable (OpenStreetMap/Leaflet en la demo, Google opcional; ver ADR-0005) · i18n de Astro, español e inglés (ver ADR-0006) · Vitest, Jest, `@firebase/rules-unit-testing`, Playwright, Firebase Emulator Suite.
+
+## Reglas de arquitectura
+
+1. Toda operación con reglas de negocio (crear pedido, calcular precios y envío, descontar stock, cambiar estados) va en **Cloud Functions**, nunca en el navegador.
+2. La marca y los datos del comercio salen de `config/tienda` en Firestore: nombre, logo, color de marca, WhatsApp, SINPE, dirección, horarios, módulos activos (`vendeAlcohol`, etc.).
+3. Guardá `sucursalId` en stock, pedidos, motos y usuarios desde el inicio.
+4. Una **presentación = un código de barras**, con su propio precio, oferta y stock. Un producto tiene una o varias presentaciones y puede estar en varias secciones.
+5. Secretos (Cloudinary, Maps del servidor) en Secret Manager, nunca en el frontend ni en Git. Dos proyectos Firebase: pruebas y producción.
+6. Todo se prueba contra los emuladores; ningún test toca datos reales.
+7. **Modo demo** (`config/tienda.modoDemo`): modal "Ver demo" con login anónimo y rol elegido, pedidos aislados con `demoSesion` (burbuja compartida entre pestañas del mismo navegador, borrada tras 2 h sin actividad o con "Reiniciar demo"), portada del producto en `/`, asignación automática de motos, selector de temas en la franja,, SINPE con comprobante de ejemplo, ediciones del admin en una burbuja por visitante (`demoSesiones/{uid}`) mezclada con los datos base, configuración bloqueada, reinicio nocturno. Ver `docs/adr/0004-modo-demo.md`.
+
+## Diseño
+
+Tokens por defecto (cada comercio puede cambiar el color de marca):
+
+| Token | Valor |
+|---|---|
+| Fondo oscuro | `#0D0907` |
+| Superficie | `#1A1A1A` |
+| Texto claro | `#F7F5F0` |
+| Color de marca | `#C2A35A` (texto en modo claro: `#7A5F22`) |
+| Marca hover | `#A88A45` |
+| Texto secundario | `#A3A3A3` |
+
+Tipografía: Barlow Condensed (títulos, mayúsculas) y Barlow (cuerpo). El color de marca se mantiene fijo en todos los temas de temporada (logo, nombre, línea del encabezado, precios); cada tema controla fondos, botones e ilustraciones. Modo claro y oscuro en todo.
+
+## Dónde está cada cosa
+
+| Ruta | Qué es |
+|---|---|
+| `docs/producto/alcance.md` | Qué hace el producto y sus reglas de negocio |
+| `docs/adr/` | Por qué se eligió cada cosa |
+| `docs/guias/` | Commits y flujo de trabajo |
+| `CONTRIBUTING.md` | Ramas, etiquetas, PRs y versiones |
