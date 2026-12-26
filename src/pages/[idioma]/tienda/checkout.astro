@@ -1,0 +1,43 @@
+---
+/** PENDIENTE: checkout con mapa y pago (siguiente issue). */
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import Insignia from '@/components/ui/Insignia.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<LayoutTienda idioma={idioma} titulo={t('checkout.titulo')}>
+  <div class="contenedor pagina">
+    <Insignia variante="oscura">{t('construccion.titulo')}</Insignia>
+    <h1>{t('checkout.titulo')}</h1>
+    <p>{t('checkout.texto')}</p>
+    <a href={`/${idioma}/tienda/carrito/`} class="boton-borde">
+      ← {t('carrito.titulo')}
+    </a>
+  </div>
+</LayoutTienda>
+
+<style>
+  .pagina {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espacio-4);
+    padding-block: var(--espacio-8);
+    min-height: 60vh;
+  }
+  h1 {
+    font-size: 2.5rem;
+  }
+  p {
+    color: var(--texto-secundario);
+    margin: 0;
+  }
+</style>

@@ -8,6 +8,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Tienda del cliente en `/es/tienda/` y `/en/tienda/`: inicio, secciones con filtros y orden, ficha de producto con presentaciones, buscador y carrito guardado en el navegador.
+- Verificación de mayoría de edad, imágenes provisionales generadas por sección y botón de WhatsApp.
 - Modelo de datos de Firestore (ADR-0007): configuración, secciones, productos con presentaciones e inventario por sucursal.
 - Unos 100 productos de ejemplo con marcas inventadas, en español e inglés, y `npm run semilla` para cargarlos en el emulador.
 - Reglas de seguridad de Firestore con sus pruebas: catálogo de lectura pública, pedidos e inventario solo por Functions, burbuja de la demo por visitante.

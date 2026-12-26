@@ -1,0 +1,126 @@
+---
+/** Inicio de la tienda (wireframe Main / InicioMovil). */
+import Pasos from '@/components/portada/Pasos.astro';
+import GrillaProductos from '@/components/tienda/GrillaProductos';
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import TarjetaSeccion from '@/components/tienda/TarjetaSeccion.astro';
+import Insignia from '@/components/ui/Insignia.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { destacados, obtenerProductos, obtenerSecciones, ultimosAgregados } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+const secciones = obtenerSecciones().filter((s) => s.enInicio);
+const ofertas = obtenerProductos()
+  .filter((p) => p.presentaciones.some((x) => x.precioOferta !== null))
+  .slice(0, 8);
+---
+
+<LayoutTienda idioma={idioma}>
+  <section class="banner">
+    <div class="contenedor banner__fila">
+      <div>
+        <Insignia>{t('tienda.hero.etiqueta')}</Insignia>
+        <h1>{t('tienda.hero.titulo')}</h1>
+        <p>{t('tienda.hero.texto')}</p>
+        <div class="banner__acciones">
+          <a href="#destacados" class="boton-principal-grande">
+            {t('tienda.hero.ver')}
+          </a>
+          <a href="#ofertas" class="boton-borde">
+            {t('tienda.hero.ofertas')}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="contenedor">
+    <section class="bloque" aria-labelledby="t-secciones">
+      <div class="bloque__cabecera">
+        <h2 id="t-secciones">{t('tienda.porSeccion')}</h2>
+      </div>
+      <ul class="grilla-secciones" role="list">
+        {secciones.map((s) => (
+          <li>
+            <TarjetaSeccion seccion={s} idioma={idioma} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bloque" id="destacados" aria-labelledby="t-destacados">
+      <div class="bloque__cabecera">
+        <h2 id="t-destacados">{t('tienda.destacados')}</h2>
+      </div>
+      <GrillaProductos client:visible productos={destacados(10)} idioma={idioma} />
+    </section>
+
+    <section class="bloque" id="ofertas" aria-labelledby="t-ofertas">
+      <div class="bloque__cabecera">
+        <h2 id="t-ofertas">{t('tienda.ofertas')}</h2>
+      </div>
+      <GrillaProductos client:visible productos={ofertas} idioma={idioma} />
+    </section>
+  </div>
+
+  <div class="separador-pasos">
+    <Pasos idioma={idioma} variante="tienda" />
+  </div>
+
+  <div class="contenedor">
+    <section class="bloque bloque--final" aria-labelledby="t-ultimos">
+      <div class="bloque__cabecera">
+        <h2 id="t-ultimos">{t('tienda.ultimos')}</h2>
+      </div>
+      <GrillaProductos client:visible productos={ultimosAgregados(10)} idioma={idioma} />
+    </section>
+  </div>
+</LayoutTienda>
+
+<style>
+  .banner {
+    padding-block: var(--espacio-7);
+    background:
+      radial-gradient(circle at 85% 30%, rgb(194 163 90 / 25%), transparent 55%),
+      linear-gradient(160deg, var(--hero-fondo-1) 0%, var(--hero-fondo-2) 75%);
+  }
+  .banner h1 {
+    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+    max-width: 14ch;
+    margin-block: var(--espacio-3);
+  }
+  .banner p {
+    max-width: 36rem;
+    color: var(--texto-secundario);
+    font-size: 1.125rem;
+    margin: 0 0 var(--espacio-5);
+  }
+  .banner__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-3);
+  }
+  .banner__acciones :global(.boton-borde) {
+    min-height: 52px;
+  }
+  .grilla-secciones {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-4);
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .separador-pasos {
+    margin-top: var(--espacio-8);
+  }
+  .bloque--final {
+    padding-bottom: var(--espacio-8);
+  }
+</style>

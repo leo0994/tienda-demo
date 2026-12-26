@@ -1,0 +1,82 @@
+---
+/** Ficha de producto (wireframe Producto). */
+import FichaCompra from '@/components/tienda/FichaCompra';
+import GrillaProductos from '@/components/tienda/GrillaProductos';
+import ImagenProducto from '@/components/tienda/ImagenProducto';
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { textoEn, usarTraducciones } from '@/i18n/utils';
+import { combinaCon, obtenerProductos, obtenerSecciones } from '@/lib/catalogo';
+import type { Producto } from '@/lib/modelo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).flatMap((idioma) =>
+    obtenerProductos().map((producto) => ({
+      params: { idioma, producto: producto.id },
+      props: { producto },
+    })),
+  );
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const { producto } = Astro.props as { producto: Producto };
+const t = usarTraducciones(idioma);
+const nombre = textoEn(producto.nombre, idioma);
+const seccion = obtenerSecciones().find((s) => s.id === producto.seccionIds[0]);
+const relacionados = combinaCon(producto);
+---
+
+<LayoutTienda idioma={idioma} titulo={nombre} descripcion={textoEn(producto.descripcion, idioma)}>
+  <div class="contenedor">
+    <div class="ficha">
+      <div>
+        <p class="migas">
+          <a href={`/${idioma}/tienda/`}>{t('tienda.inicio')}</a>
+          {seccion && (
+            <>
+              {' / '}
+              <a href={`/${idioma}/tienda/seccion/${seccion.id}/`}>
+                {textoEn(seccion.nombre, idioma)}
+              </a>
+            </>
+          )}
+        </p>
+        <div class="ficha__imagen">
+          <ImagenProducto producto={producto} alt={nombre} />
+        </div>
+      </div>
+      <div class="ficha__info">
+        <p class="ficha__marca">{producto.marca}</p>
+        <h1>{nombre}</h1>
+        <p class="ficha__descripcion">{textoEn(producto.descripcion, idioma)}</p>
+        <FichaCompra client:load producto={producto} idioma={idioma} />
+        <div class="tarjetas-entrega">
+          <div>
+            <strong>{t('producto.envio')}</strong>
+            {t('producto.envio.desc')}
+          </div>
+          <div>
+            <strong>{t('producto.retiro')}</strong>
+            {t('producto.retiro.desc')}
+          </div>
+        </div>
+        {producto.esAlcohol && <p class="nota-alcohol">{t('producto.alcohol')}</p>}
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <section class="bloque bloque--relacionados" aria-labelledby="t-combina">
+        <div class="bloque__cabecera">
+          <h2 id="t-combina">{t('producto.combina')}</h2>
+        </div>
+        <GrillaProductos client:visible productos={relacionados} idioma={idioma} />
+      </section>
+    )}
+  </div>
+</LayoutTienda>
+
+<style>
+  .bloque--relacionados {
+    padding: 0 0 var(--espacio-8);
+  }
+</style>

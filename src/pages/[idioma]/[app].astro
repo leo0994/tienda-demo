@@ -10,7 +10,10 @@ import { apps, type App } from '@/lib/apps';
 
 export function getStaticPaths() {
   return Object.keys(idiomas).flatMap((idioma) =>
-    apps.map((app) => ({ params: { idioma, app: app.ruta }, props: { app } })),
+    apps
+      // La tienda ya tiene sus propias páginas en /tienda/
+      .filter((app) => app.id !== 'cliente')
+      .map((app) => ({ params: { idioma, app: app.ruta }, props: { app } })),
   );
 }
 

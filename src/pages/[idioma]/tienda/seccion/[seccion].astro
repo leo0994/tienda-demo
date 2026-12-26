@@ -1,0 +1,57 @@
+---
+/** Productos de una sección con filtros (wireframe Catálogo). */
+import ListaSeccion from '@/components/tienda/ListaSeccion';
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
+import { obtenerSecciones, productosDeSeccion } from '@/lib/catalogo';
+import type { Seccion } from '@/lib/modelo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).flatMap((idioma) =>
+    obtenerSecciones().map((seccion) => ({
+      params: { idioma, seccion: seccion.id },
+      props: { seccion },
+    })),
+  );
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const { seccion } = Astro.props as { seccion: Seccion };
+const t = usarTraducciones(idioma);
+const nombre = textoEn(seccion.nombre, idioma);
+const productos = productosDeSeccion(seccion.id);
+---
+
+<LayoutTienda idioma={idioma} titulo={nombre}>
+  <section class="cabecera-seccion">
+    <div class="contenedor">
+      <p class="migas">
+        <a href={`/${idioma}/tienda/`}>{t('tienda.inicio')}</a> / {nombre}
+      </p>
+      <h1>{nombre}</h1>
+      <p>{formatear(t('seccion.texto'), { seccion: nombre.toLowerCase() })}</p>
+    </div>
+  </section>
+  <div class="contenedor pagina-seccion">
+    <ListaSeccion client:load productos={productos} idioma={idioma} />
+  </div>
+</LayoutTienda>
+
+<style>
+  .cabecera-seccion {
+    padding-block: var(--espacio-6);
+    background: linear-gradient(160deg, var(--hero-fondo-1), var(--hero-fondo-2));
+    border-bottom: 1px solid var(--borde);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+  }
+  .cabecera-seccion p:last-child {
+    margin: var(--espacio-2) 0 0;
+    color: var(--texto-secundario);
+  }
+  .pagina-seccion {
+    padding-block: var(--espacio-6) var(--espacio-8);
+  }
+</style>
