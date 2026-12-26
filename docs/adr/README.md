@@ -10,5 +10,6 @@ Un ADR explica **por qué** se tomó una decisión técnica, para no tener que r
 | [0004](0004-modo-demo.md)                    | Modo demo con selector de app y datos aislados por visitante  | Aceptada |
 | [0005](0005-mapas-intercambiables.md)        | Proveedor de mapas intercambiable; OpenStreetMap en la demo   | Aceptada |
 | [0006](0006-espanol-e-ingles.md)             | Español e inglés desde el inicio, en interfaz y contenido     | Aceptada |
+| [0007](0007-modelo-de-datos.md)              | Presentaciones dentro del producto e inventario aparte        | Aceptada |
 
 Para uno nuevo, copiá [la plantilla](0000-plantilla.md) con el siguiente número.
