@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+.astro/
+functions/lib/
+
+# Variables de entorno y secretos (nunca al repo)
+.env
+.env.*
+!.env.example
+*-service-account*.json
+serviceAccountKey.json
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+*.local
+
+# Pruebas
+coverage/
+playwright-report/
+test-results/
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
