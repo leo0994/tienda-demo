@@ -33,7 +33,7 @@ Astro (islas en Preact) · Firebase Authentication (solo Google; roles `admin` y
 4. Una **presentación = un código de barras**, con su propio precio, oferta y stock. Un producto tiene una o varias presentaciones y puede estar en varias secciones.
 5. Secretos (Cloudinary, Maps del servidor) en Secret Manager, nunca en el frontend ni en Git. Dos proyectos Firebase: pruebas y producción.
 6. Todo se prueba contra los emuladores; ningún test toca datos reales.
-7. **Modo demo** (`config/tienda.modoDemo`): modal "Ver demo" con login anónimo y rol elegido, pedidos aislados con `demoSesion` (burbuja compartida entre pestañas del mismo navegador, borrada tras 2 h sin actividad o con "Reiniciar demo"), portada del producto en `/`, asignación automática de motos, selector de temas en la franja,, SINPE con comprobante de ejemplo, ediciones del admin en una burbuja por visitante (`demoSesiones/{uid}`) mezclada con los datos base, configuración bloqueada, reinicio nocturno. Ver `docs/adr/0004-modo-demo.md`.
+7. **Modo demo** (`config/tienda.modoDemo`): modal "Ver demo" con login anónimo y rol elegido, pedidos aislados con `demoSesion` (burbuja compartida entre pestañas del mismo navegador, borrada tras 2 h sin actividad o con "Reiniciar demo"), portada del producto en `/`, asignación automática de motos, selector de temas en la franja, SINPE con comprobante de ejemplo, ediciones del admin en una burbuja por visitante (`demoSesiones/{uid}`) mezclada con los datos base, configuración bloqueada, reinicio nocturno. Ver `docs/adr/0004-modo-demo.md`.
 
 ## Diseño
 
