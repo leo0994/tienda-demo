@@ -1,0 +1,45 @@
+{
+  "name": "tienda-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tienda en línea autoadministrable para comercios de barrio en Costa Rica",
+  "author": "Leo Barrantes",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "emuladores": "firebase emulators:start --project demo-tienda",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.7",
+    "astro": "^7.5.3",
+    "firebase": "^13.5.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "firebase-tools": "^16.0.1",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

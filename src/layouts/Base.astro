@@ -1,0 +1,30 @@
+---
+import FranjaDemo from '@/components/FranjaDemo.astro';
+import { idiomaDesdeUrl } from '@/i18n/utils';
+import '@/styles/tokens.css';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+}
+
+const { titulo, descripcion = '' } = Astro.props;
+const idioma = idiomaDesdeUrl(Astro.url);
+---
+
+<!doctype html>
+<html lang={idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descripcion} />
+    <!-- Demo en desarrollo: que no la indexen como una tienda real -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo}</title>
+  </head>
+  <body>
+    <FranjaDemo />
+    <slot />
+  </body>
+</html>
