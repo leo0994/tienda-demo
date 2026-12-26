@@ -1,0 +1,27 @@
+# Revisa que el código esté bien antes de publicar nada.
+# Se reutiliza desde los workflows de vista previa y de producción.
+name: Calidad
+
+on:
+  workflow_call:
+
+jobs:
+  revisar:
+    name: Lint, pruebas y build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sitio
+          path: dist
+          retention-days: 3

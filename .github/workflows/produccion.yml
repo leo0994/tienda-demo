@@ -1,0 +1,38 @@
+# Publica en el canal live de Firebase Hosting cada vez que algo
+# llega a main (es decir, después de cada merge).
+name: Producción
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+jobs:
+  calidad:
+    uses: ./.github/workflows/calidad.yml
+
+  publicar:
+    name: Publicar en producción
+    needs: calidad
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: https://tienda-demo-leo.web.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: sitio
+          path: dist
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: tienda-demo-leo
+          channelId: live

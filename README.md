@@ -150,6 +150,17 @@ npm run dev          # Astro en http://localhost:4321 → redirige a /es/
 | `npm run format`     | Formatea con Prettier                                     |
 | `npm run emuladores` | Firebase Emulator Suite con el proyecto `demo-tienda`     |
 
+### Publicación
+
+La web se publica sola con GitHub Actions en Firebase Hosting (proyecto `tienda-demo-leo`):
+
+| Cuándo              | Dónde                                                                       |
+| ------------------- | --------------------------------------------------------------------------- |
+| Cada pull request   | Un enlace de vista previa que el bot comenta en el PR (expira a los 7 días) |
+| Cada merge a `main` | [tienda-demo-leo.web.app](https://tienda-demo-leo.web.app)                  |
+
+Antes de publicar se corren lint, formato, pruebas y build. La configuración web pública está en `.env.production`; la llave de la cuenta de servicio vive solo en el secret `FIREBASE_SERVICE_ACCOUNT` del repo.
+
 Al hacer commit, `husky` corre `commitlint`: si el mensaje no sigue [Conventional Commits](docs/guias/commits.md), el commit se rechaza.
 
 ## Estructura del proyecto
