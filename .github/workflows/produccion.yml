@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: produccion
-      url: https://tienda-demo-leo.web.app
+      url: https://demo-tienda.leobarrantes.dev
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

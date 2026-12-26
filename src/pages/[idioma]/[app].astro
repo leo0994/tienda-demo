@@ -1,0 +1,65 @@
+---
+/** Página temporal de cada app mientras se construye. */
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import Insignia from '@/components/ui/Insignia.astro';
+import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { apps, type App } from '@/lib/apps';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).flatMap((idioma) =>
+    apps.map((app) => ({ params: { idioma, app: app.ruta }, props: { app } })),
+  );
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const { app } = Astro.props as { app: App };
+const t = usarTraducciones(idioma);
+const nombre = t(`apps.${app.id}` as ClaveUI);
+---
+
+<Base idioma={idioma} titulo={`${nombre} · ${t('marca.nombre')}`}>
+  <section class="construccion contenedor">
+    <span class="construccion__icono">
+      <Icono nombre={app.icono} tamano={44} />
+    </span>
+    <Insignia variante="oscura">{t('construccion.titulo')}</Insignia>
+    <h1>{nombre}</h1>
+    <p>{t('construccion.texto')}</p>
+    <Boton href={`/${idioma}/`} variante="secundario">
+      {t('construccion.volver')}
+    </Boton>
+  </section>
+</Base>
+
+<style>
+  .construccion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-4);
+    text-align: center;
+    padding-block: var(--espacio-8);
+    min-height: 60vh;
+    justify-content: center;
+  }
+  .construccion__icono {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--marca);
+    border: 2px solid var(--marca);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 3.5rem);
+  }
+  p {
+    color: var(--texto-secundario);
+    margin: 0;
+  }
+</style>

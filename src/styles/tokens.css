@@ -1,27 +1,83 @@
-/* Tokens de diseño. El color de marca se podrá cambiar por comercio (ADR-0003). */
+/*
+ * Tokens de diseño. Basados en los wireframes del diseño original:
+ * negro cálido, dorado de marca y blanco hueso.
+ * El color de marca se podrá cambiar por comercio (ADR-0003).
+ *
+ * Modo claro u oscuro: sigue al dispositivo, salvo que el visitante elija
+ * uno con el interruptor (atributo data-tema en <html>).
+ */
 :root {
-  --color-fondo: #f7f5f0;
-  --color-superficie: #ffffff;
-  --color-texto: #0d0907;
-  --color-texto-secundario: #5c544c;
-  --color-marca: #c2a35a;
-  --color-marca-texto: #7a5f22; /* dorado con contraste suficiente sobre claro */
-  --color-marca-hover: #a88a45;
-  --color-borde: #e3ddd2;
+  /* Marca: fija en los dos modos */
+  --marca: #c2a35a;
+  --marca-hover: #a88a45;
+  --sobre-marca: #0d0907;
+  --negro: #0d0907;
+  --negro-elevado: #1a120d;
+  --blanco: #f7f5f0;
+
+  /* Superficies que no cambian con el modo (encabezado, franjas, pie) */
+  --encabezado-fondo: var(--negro);
+  --encabezado-texto: var(--blanco);
+  --encabezado-secundario: #b9b1a6;
+  --encabezado-borde: #3a2e24;
+
+  /* Tipografía */
   --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --fuente-cuerpo: 'Barlow', system-ui, sans-serif;
-  --radio: 12px;
-  color-scheme: light dark;
+  --fuente-cuerpo: 'Barlow', 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Espaciado (escala de 4 px) */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+  --espacio-8: 4rem;
+
+  --radio-chico: 6px;
+  --radio: 10px;
+  --radio-grande: 14px;
+  --ancho-contenido: 1200px;
+
+  /* Modo claro (por defecto) */
+  --fondo: #fafaf7;
+  --superficie: #ffffff;
+  --superficie-hundida: #f1ede4;
+  --texto: #0d0907;
+  --texto-secundario: #5c544c;
+  --borde: #e0d9cc;
+  --marca-texto: #7a5f22; /* dorado con contraste AA sobre claro */
+  --sombra: 0 1px 2px rgb(13 9 7 / 6%), 0 4px 16px rgb(13 9 7 / 6%);
+  color-scheme: light;
+}
+
+/* Los valores oscuros se repiten en dos lugares porque CSS no permite
+   reutilizar un bloque: uno para la elección manual y otro para el
+   modo del dispositivo cuando no hay elección. */
+:root[data-tema='oscuro'] {
+  --fondo: #0d0907;
+  --superficie: #1a1a1a;
+  --superficie-hundida: #140f0b;
+  --texto: #f7f5f0;
+  --texto-secundario: #a3a3a3;
+  --borde: #33291f;
+  --marca-texto: #c2a35a;
+  --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-fondo: #0d0907;
-    --color-superficie: #1a1a1a;
-    --color-texto: #f7f5f0;
-    --color-texto-secundario: #a3a3a3;
-    --color-marca-texto: #c2a35a;
-    --color-borde: #3a2e24;
+  :root:not([data-tema='claro']) {
+    --fondo: #0d0907;
+    --superficie: #1a1a1a;
+    --superficie-hundida: #140f0b;
+    --texto: #f7f5f0;
+    --texto-secundario: #a3a3a3;
+    --borde: #33291f;
+    --marca-texto: #c2a35a;
+    --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
+    color-scheme: dark;
   }
 }
 
@@ -31,10 +87,65 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
   margin: 0;
-  background: var(--color-fondo);
-  color: var(--color-texto);
+  background: var(--fondo);
+  color: var(--texto);
   font-family: var(--fuente-cuerpo);
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+a {
+  color: var(--marca-texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--marca);
+  outline-offset: 2px;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding-inline: var(--espacio-4);
+}
+
+@media (min-width: 768px) {
+  .contenedor {
+    padding-inline: var(--espacio-6);
+  }
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

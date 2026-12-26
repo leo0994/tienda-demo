@@ -1,0 +1,22 @@
+---
+/** Contenedor con borde suave, como las tarjetas de producto de los wireframes. */
+interface Props {
+  class?: string;
+  as?: 'div' | 'article' | 'li';
+}
+const { class: clase, as: Etiqueta = 'div' } = Astro.props;
+---
+
+<Etiqueta class:list={['tarjeta', clase]}>
+  <slot />
+</Etiqueta>
+
+<style>
+  .tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-grande);
+    box-shadow: var(--sombra);
+    padding: var(--espacio-5);
+  }
+</style>

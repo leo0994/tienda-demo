@@ -18,3 +18,11 @@ export type TextoBilingue = { es: string; en?: string };
 export function textoEn(texto: TextoBilingue, idioma: Idioma): string {
   return (idioma === 'en' ? texto.en : texto.es) || texto.es;
 }
+
+/** La misma página en otro idioma: /es/admin/ → /en/admin/. */
+export function rutaEnIdioma(url: URL, destino: Idioma): string {
+  const partes = url.pathname.split('/');
+  if (partes[1] && partes[1] in idiomas) partes[1] = destino;
+  else partes.splice(1, 0, destino);
+  return partes.join('/') || `/${destino}/`;
+}

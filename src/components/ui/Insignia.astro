@@ -1,0 +1,31 @@
+---
+/** Etiqueta corta, como "OFERTA" o "NUEVO" en los wireframes. */
+interface Props {
+  variante?: 'marca' | 'oscura';
+}
+const { variante = 'marca' } = Astro.props;
+---
+
+<span class:list={['insignia', `insignia--${variante}`]}>
+  <slot />
+</span>
+
+<style>
+  .insignia {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radio-chico);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .insignia--marca {
+    background: var(--marca);
+    color: var(--sobre-marca);
+  }
+  .insignia--oscura {
+    background: var(--negro);
+    color: var(--marca);
+  }
+</style>

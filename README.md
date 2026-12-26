@@ -41,7 +41,9 @@ Una tienda en línea pensada para comercios pequeños que **ya venden por WhatsA
 
 ## Ver la demo
 
-🔗 **[demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev)** _(próximamente)_
+🔗 **[demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev)**
+
+En la portada, **Ver demo** abre un selector para entrar como cliente, administrador o repartidor. Por ahora las tres apps están en construcción.
 
 La demo es **Pulpería El Tico**, un mini súper y licorera ficticio, en español e inglés. Tocá **Ver demo** y elegí qué app querés probar:
 
@@ -154,10 +156,10 @@ npm run dev          # Astro en http://localhost:4321 → redirige a /es/
 
 La web se publica sola con GitHub Actions en Firebase Hosting (proyecto `tienda-demo-leo`):
 
-| Cuándo              | Dónde                                                                       |
-| ------------------- | --------------------------------------------------------------------------- |
-| Cada pull request   | Un enlace de vista previa que el bot comenta en el PR (expira a los 7 días) |
-| Cada merge a `main` | [tienda-demo-leo.web.app](https://tienda-demo-leo.web.app)                  |
+| Cuándo              | Dónde                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Cada pull request   | Un enlace de vista previa que el bot comenta en el PR (expira a los 7 días)                                 |
+| Cada merge a `main` | [demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev) (también en `tienda-demo-leo.web.app`) |
 
 Antes de publicar se corren lint, formato, pruebas y build. La configuración web pública está en `.env.production`; la llave de la cuenta de servicio vive solo en el secret `FIREBASE_SERVICE_ACCOUNT` del repo.
 

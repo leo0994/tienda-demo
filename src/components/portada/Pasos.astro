@@ -1,0 +1,84 @@
+---
+/** Franja negra "Pedí y te lo llevamos" de los wireframes, en 3 pasos. */
+import Icono from '@/components/ui/Icono.astro';
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+interface Props {
+  idioma: Idioma;
+}
+const t = usarTraducciones(Astro.props.idioma);
+const pasos = [
+  { icono: 'carrito', titulo: t('pedido.1'), desc: t('pedido.1.desc') },
+  { icono: 'pago', titulo: t('pedido.2'), desc: t('pedido.2.desc') },
+  { icono: 'ubicacion', titulo: t('pedido.3'), desc: t('pedido.3.desc') },
+] as const;
+---
+
+<section class="pasos" id="pedido">
+  <div class="contenedor">
+    <h2>{t('pedido.titulo')}</h2>
+    <ol class="pasos__lista">
+      {pasos.map((paso, i) => (
+        <li>
+          <span class="paso__numero">{i + 1}</span>
+          <Icono nombre={paso.icono} tamano={28} />
+          <h3>{paso.titulo}</h3>
+          <p>{paso.desc}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pasos {
+    background: var(--negro);
+    color: var(--encabezado-texto);
+    padding-block: var(--espacio-8);
+    text-align: center;
+    border-block: 1px solid var(--encabezado-borde);
+  }
+  h2 {
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+    color: var(--marca);
+    margin-bottom: var(--espacio-6);
+  }
+  .pasos__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-6);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-2);
+    color: var(--marca);
+  }
+  .paso__numero {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--marca);
+    color: var(--sobre-marca);
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    font-size: 1.375rem;
+  }
+  h3 {
+    font-size: 1.375rem;
+    color: var(--encabezado-texto);
+  }
+  p {
+    margin: 0;
+    color: var(--encabezado-secundario);
+    max-width: 18rem;
+  }
+</style>

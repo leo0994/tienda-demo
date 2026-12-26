@@ -1,0 +1,108 @@
+---
+/** Pie de 4 columnas sobre negro, como en los wireframes. */
+import Icono from '@/components/ui/Icono.astro';
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { portafolio, repositorio } from '@/lib/apps';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = usarTraducciones(idioma);
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="contenedor pie__grilla">
+    <section>
+      <h2>{t('pie.tienda')}</h2>
+      <p>{t('pie.tienda.1')}</p>
+      <p>{t('pie.tienda.2')}</p>
+    </section>
+    <section>
+      <h2>{t('pie.demo')}</h2>
+      <p>{t('pie.demo.1')}</p>
+      <p>{t('pie.demo.2')}</p>
+    </section>
+    <section>
+      <h2>{t('pie.proyecto')}</h2>
+      <p>
+        <a href={repositorio} rel="noopener">
+          {t('pie.proyecto.1')}
+        </a>
+      </p>
+      <p>
+        <a href={portafolio} rel="noopener">
+          {t('pie.proyecto.2')}
+        </a>
+      </p>
+    </section>
+    <section>
+      <h2>{t('pie.aviso')}</h2>
+      <p>{t('pie.aviso.1')}</p>
+    </section>
+  </div>
+  <div class="contenedor pie__base">
+    © {anio} · {t('proyecto.autor')}
+  </div>
+</footer>
+
+<a href="#inicio" class="boton-subir" aria-label={t('pie.subir')} title={t('pie.subir')}>
+  <Icono nombre="flecha-arriba" />
+</a>
+
+<style>
+  .pie {
+    background: var(--negro);
+    color: var(--encabezado-secundario);
+    border-top: 2px solid var(--marca);
+    padding-block: var(--espacio-7) var(--espacio-5);
+    font-size: 0.9375rem;
+  }
+  .pie__grilla {
+    display: grid;
+    gap: var(--espacio-6);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .pie h2 {
+    color: var(--marca);
+    font-size: 1.125rem;
+    margin-bottom: var(--espacio-3);
+  }
+  .pie p {
+    margin: 0 0 var(--espacio-2);
+  }
+  .pie a {
+    color: var(--encabezado-texto);
+    text-decoration: none;
+  }
+  .pie a:hover {
+    color: var(--marca);
+  }
+  .pie__base {
+    margin-top: var(--espacio-6);
+    padding-top: var(--espacio-4);
+    border-top: 1px solid var(--encabezado-borde);
+    font-size: 0.8125rem;
+  }
+  .boton-subir {
+    position: fixed;
+    right: var(--espacio-4);
+    bottom: var(--espacio-4);
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--marca);
+    border: 2px solid var(--marca);
+    box-shadow: var(--sombra);
+  }
+  .boton-subir:hover {
+    background: var(--marca);
+    color: var(--sobre-marca);
+  }
+</style>

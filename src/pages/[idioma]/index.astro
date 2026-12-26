@@ -1,0 +1,26 @@
+---
+import Apps from '@/components/portada/Apps.astro';
+import Hero from '@/components/portada/Hero.astro';
+import ModalDemo from '@/components/portada/ModalDemo.astro';
+import Pasos from '@/components/portada/Pasos.astro';
+import Secciones from '@/components/portada/Secciones.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+
+// Genera /es/ y /en/ con la misma página.
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<Base idioma={idioma} titulo={t('meta.titulo')} descripcion={t('meta.descripcion')} conVerDemo>
+  <Hero idioma={idioma} />
+  <Apps idioma={idioma} />
+  <Pasos idioma={idioma} />
+  <Secciones idioma={idioma} />
+  <ModalDemo idioma={idioma} />
+</Base>

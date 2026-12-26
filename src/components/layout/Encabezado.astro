@@ -1,0 +1,223 @@
+---
+/**
+ * Encabezado como en los wireframes: barra superior negra con el
+ * horario, y debajo la barra con logo, nombre, idioma, tema y la acción
+ * principal. En el sitio real la acción será "Carrito"; en la portada
+ * de la demo es "Ver demo".
+ */
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import Logo from '@/components/ui/Logo.astro';
+import type { Idioma } from '@/i18n/ui';
+import { rutaEnIdioma, usarTraducciones } from '@/i18n/utils';
+
+interface Props {
+  idioma: Idioma;
+  /** Mostrar el botón "Ver demo" (solo en la portada). */
+  conVerDemo?: boolean;
+}
+
+const { idioma, conVerDemo = false } = Astro.props;
+const t = usarTraducciones(idioma);
+const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
+---
+
+<div class="franja-demo" role="note">
+  {t('demo.franja')}
+</div>
+
+<header class="encabezado">
+  <div class="barra-superior">
+    <div class="contenedor barra-superior__fila">
+      <span>{t('barra.horario')}</span>
+      <a href={rutaEnIdioma(Astro.url, otroIdioma)} hreflang={otroIdioma} lang={otroIdioma}>
+        <Icono nombre="globo" tamano={16} />
+        {t('barra.idioma')}
+      </a>
+    </div>
+  </div>
+
+  <div class="contenedor encabezado__fila">
+    <a class="marca" href={`/${idioma}/`} aria-label={t('marca.inicio')}>
+      <Logo />
+      <span class="marca__texto">
+        <span class="marca__nombre">{t('marca.nombre')}</span>
+        <span class="marca__tipo">{t('marca.tipo')}</span>
+      </span>
+    </a>
+
+    <div class="encabezado__acciones">
+      <button
+        type="button"
+        class="boton-tema"
+        data-boton-tema
+        aria-label={t('tema.cambiar')}
+        title={t('tema.cambiar')}
+      >
+        <Icono nombre="luna" class="icono-luna" />
+        <Icono nombre="sol" class="icono-sol" />
+      </button>
+      {conVerDemo && (
+        <Boton data-abrir-demo>
+          {t('demo.verDemo')}
+          <Icono nombre="flecha" tamano={18} />
+        </Boton>
+      )}
+    </div>
+  </div>
+  <div class="encabezado__linea" aria-hidden="true"></div>
+</header>
+
+<script>
+  // Interruptor de modo claro/oscuro. La elección se guarda en el
+  // navegador; sin elección, manda el modo del dispositivo.
+  const boton = document.querySelector<HTMLButtonElement>('[data-boton-tema]');
+  boton?.addEventListener('click', () => {
+    const raiz = document.documentElement;
+    const actual =
+      raiz.dataset.tema ??
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+    const nuevo = actual === 'oscuro' ? 'claro' : 'oscuro';
+    raiz.dataset.tema = nuevo;
+    localStorage.setItem('tema', nuevo);
+  });
+</script>
+
+<style>
+  .franja-demo {
+    background: var(--marca);
+    color: var(--sobre-marca);
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: var(--espacio-1) var(--espacio-4);
+  }
+  .encabezado {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--encabezado-fondo);
+    color: var(--encabezado-texto);
+  }
+  .barra-superior {
+    border-bottom: 1px solid var(--encabezado-borde);
+    font-size: 0.8125rem;
+    color: var(--encabezado-secundario);
+  }
+  .barra-superior__fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--espacio-4);
+    min-height: 34px;
+  }
+  .barra-superior a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacio-1);
+    color: var(--encabezado-texto);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .barra-superior a:hover {
+    color: var(--marca);
+  }
+  .encabezado__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-4);
+    padding-block: var(--espacio-3);
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+    text-decoration: none;
+    min-width: 0;
+  }
+  .marca__texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .marca__nombre {
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--marca);
+  }
+  .marca__tipo {
+    font-size: 0.75rem;
+    color: var(--encabezado-secundario);
+    margin-top: 0.2rem;
+  }
+  .encabezado__acciones {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+  }
+  .boton-tema {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--encabezado-borde);
+    background: transparent;
+    color: var(--encabezado-texto);
+    cursor: pointer;
+  }
+  .boton-tema:hover {
+    color: var(--marca);
+    border-color: var(--marca);
+  }
+  /* En modo claro se ofrece la luna; en oscuro, el sol. */
+  .boton-tema :global(.icono-sol) {
+    display: none;
+  }
+  :global(:root[data-tema='oscuro']) .boton-tema :global(.icono-sol) {
+    display: block;
+  }
+  :global(:root[data-tema='oscuro']) .boton-tema :global(.icono-luna) {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-tema='claro'])) .boton-tema :global(.icono-sol) {
+      display: block;
+    }
+    :global(:root:not([data-tema='claro'])) .boton-tema :global(.icono-luna) {
+      display: none;
+    }
+  }
+  .encabezado__linea {
+    height: 2px;
+    background: var(--marca);
+  }
+  @media (max-width: 639px) {
+    .barra-superior__fila > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .marca__nombre {
+      font-size: 1.25rem;
+    }
+    .marca__tipo {
+      display: none;
+    }
+    .encabezado__acciones :global(.boton) {
+      padding-inline: var(--espacio-4);
+    }
+    .encabezado__acciones :global(.boton svg) {
+      display: none;
+    }
+    .marca :global(svg) {
+      width: 42px;
+      height: 42px;
+    }
+  }
+</style>
