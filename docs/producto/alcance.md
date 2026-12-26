@@ -65,7 +65,7 @@ Se activa con `vendeAlcohol: true` en la configuración:
 
 ## Reglas de negocio
 
-- **Estados del pedido:** Pendiente de confirmación → Confirmado → Preparando → En camino *o* Listo para retirar → Entregado; o Cancelado.
+- **Estados del pedido:** Pendiente de confirmación → Confirmado → Preparando → En camino _o_ Listo para retirar → Entregado; o Cancelado.
 - **SINPE:** si el comprobante no coincide, el pedido queda apartado un tiempo configurable para subir otro o cambiar a datáfono. Si se cancela un pedido pagado, la tienda devuelve el SINPE.
 - **Stock:** se descuenta al confirmar el pedido, en una transacción (dos compras del último producto no sobrevenden).
 - **Precios y envío** siempre se recalculan en el servidor.

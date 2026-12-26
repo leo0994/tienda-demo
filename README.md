@@ -41,41 +41,41 @@ Una tienda en línea pensada para comercios pequeños que **ya venden por WhatsA
 
 ## Ver la demo
 
-🔗 **[demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev)** *(próximamente)*
+🔗 **[demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev)** _(próximamente)_
 
 La demo es **Pulpería El Tico**, un mini súper y licorera ficticio, en español e inglés. Tocá **Ver demo** y elegí qué app querés probar:
 
-| 🛒 Cliente | 🗂️ Administración | 🛵 Repartidor |
-|---|---|---|
+| 🛒 Cliente                                                        | 🗂️ Administración                              | 🛵 Repartidor                                       |
+| ----------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
 | Comprá, marcá tu ubicación en el mapa y pagá con SINPE (simulado) | Confirmá pagos, asigná motos y revisá el panel | Mirá tus entregas, abrí la ruta y marcá "entregado" |
 
 Podés cambiar de app en cualquier momento desde la franja de arriba. Probá el recorrido completo: hacé un pedido como cliente, confirmalo como administración y entregalo como repartidor. Todo lo que hagás (pedidos y cambios como admin) queda en tu propia burbuja: solo lo ves vos, y podés reiniciarlo cuando querás. Más detalles en [ADR-0004](docs/adr/0004-modo-demo.md).
 
 ## Funcionalidades
 
-| Para los clientes | Para los repartidores | Para la administración |
-|---|---|---|
-| Catálogo por secciones con buscador y filtros | Lista de entregas asignadas | Pedidos en tiempo real con aviso sonoro |
-| Inicio de sesión con Google | Ubicación exacta que abre Waze o Google Maps | Productos con presentaciones y stock |
-| Ubicación en el mapa y envío por distancia real | Monto a cobrar y método de pago | Carga masiva desde Excel / CSV |
-| Pago por SINPE Móvil, datáfono o en la tienda | "No se pudo entregar" con motivo | Secciones, banners y contenido editables |
-| Estado del pedido en tiempo real | Verificación de cédula (si vende alcohol) | Promociones por fecha, día y horario |
-| Se instala como app (PWA) | | Temas de temporada en modo claro y oscuro |
+| Para los clientes                               | Para los repartidores                        | Para la administración                    |
+| ----------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| Catálogo por secciones con buscador y filtros   | Lista de entregas asignadas                  | Pedidos en tiempo real con aviso sonoro   |
+| Inicio de sesión con Google                     | Ubicación exacta que abre Waze o Google Maps | Productos con presentaciones y stock      |
+| Ubicación en el mapa y envío por distancia real | Monto a cobrar y método de pago              | Carga masiva desde Excel / CSV            |
+| Pago por SINPE Móvil, datáfono o en la tienda   | "No se pudo entregar" con motivo             | Secciones, banners y contenido editables  |
+| Estado del pedido en tiempo real                | Verificación de cédula (si vende alcohol)    | Promociones por fecha, día y horario      |
+| Se instala como app (PWA)                       |                                              | Temas de temporada en modo claro y oscuro |
 
 Módulo opcional **"Vende alcohol"**: verificación +18 al entrar, cédula al entregar y regla configurable para pedidos sin cédula.
 
 ## Stack
 
-| Parte | Tecnología |
-|---|---|
-| Sitio web | [Astro](https://astro.build) con islas interactivas en Preact |
-| Login | Firebase Authentication (Google) |
-| Base de datos | Cloud Firestore |
-| Lógica de negocio | Cloud Functions |
-| Fotos | Cloudinary (plan gratuito, solo fotos) |
-| Mapas | Proveedor intercambiable: OpenStreetMap (Leaflet) en la demo, Google Maps opcional |
-| Idiomas | Español e inglés (i18n de Astro) |
-| Pruebas | Vitest, Jest, Firebase Emulator Suite, Playwright |
+| Parte             | Tecnología                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| Sitio web         | [Astro](https://astro.build) con islas interactivas en Preact                      |
+| Login             | Firebase Authentication (Google)                                                   |
+| Base de datos     | Cloud Firestore                                                                    |
+| Lógica de negocio | Cloud Functions                                                                    |
+| Fotos             | Cloudinary (plan gratuito, solo fotos)                                             |
+| Mapas             | Proveedor intercambiable: OpenStreetMap (Leaflet) en la demo, Google Maps opcional |
+| Idiomas           | Español e inglés (i18n de Astro)                                                   |
+| Pruebas           | Vitest, Jest, Firebase Emulator Suite, Playwright                                  |
 
 ¿Por qué este stack? Ver [docs/adr](docs/adr).
 
@@ -108,24 +108,49 @@ flowchart LR
 
 ## Empezar
 
-> 🚧 Esta sección se completa cuando exista el proyecto de Astro.
-
 ### Requisitos
 
-- Node.js 20 o superior
-- Firebase CLI: `npm install -g firebase-tools`
-- Una cuenta de Google con un proyecto de Firebase de pruebas
+| Herramienta                        | Versión                      | Para qué                             |
+| ---------------------------------- | ---------------------------- | ------------------------------------ |
+| [Node.js](https://nodejs.org)      | 22 o superior (ver `.nvmrc`) | Astro y Cloud Functions              |
+| [Java (JDK)](https://adoptium.net) | **25 o superior**            | Los emuladores de Firebase lo exigen |
+| Git                                | cualquiera reciente          | Control de versiones                 |
+
+No hace falta instalar Firebase CLI globalmente: viene como dependencia del proyecto.
 
 ### Instalación
 
 ```bash
-git clone https://github.com/<tu-usuario>/tienda-demo.git
+git clone https://github.com/leo0994/tienda-demo.git
 cd tienda-demo
 npm install
-cp .env.example .env   # completá tus llaves de prueba
-firebase emulators:start
-npm run dev
+npm --prefix functions install
+cp .env.example .env
 ```
+
+El `.env.example` ya trae valores para trabajar **solo con emuladores**: el proyecto `demo-tienda` no existe en la nube, y Firebase acepta los proyectos que empiezan con `demo-` sin pedir cuenta ni conexión.
+
+### Desarrollo
+
+En dos terminales:
+
+```bash
+npm run emuladores   # Auth, Firestore, Functions y Hosting en local (UI en http://127.0.0.1:4000)
+npm run dev          # Astro en http://localhost:4321 → redirige a /es/
+```
+
+### Scripts
+
+| Script               | Qué hace                                                  |
+| -------------------- | --------------------------------------------------------- |
+| `npm run dev`        | Servidor de desarrollo de Astro                           |
+| `npm run build`      | Revisa tipos (`astro check`) y genera el sitio en `dist/` |
+| `npm test`           | Pruebas con Vitest                                        |
+| `npm run lint`       | ESLint                                                    |
+| `npm run format`     | Formatea con Prettier                                     |
+| `npm run emuladores` | Firebase Emulator Suite con el proyecto `demo-tienda`     |
+
+Al hacer commit, `husky` corre `commitlint`: si el mensaje no sigue [Conventional Commits](docs/guias/commits.md), el commit se rechaza.
 
 ## Estructura del proyecto
 
@@ -136,8 +161,17 @@ tienda-demo/
 │   ├── adr/            # Decisiones de arquitectura (por qué elegimos cada cosa)
 │   ├── guias/          # Guías de trabajo: commits, ramas, versiones
 │   └── producto/       # Alcance, reglas de negocio, wireframes
-├── src/                # (próximamente) código de Astro
-├── functions/          # (próximamente) Cloud Functions
+├── src/
+│   ├── components/     # Componentes de Astro y Preact
+│   ├── i18n/           # Textos de la interfaz en español e inglés
+│   ├── layouts/        # Plantillas de página
+│   ├── lib/            # Firebase y utilidades
+│   ├── pages/          # Rutas: /es/... y /en/...
+│   └── styles/         # Tokens de diseño
+├── functions/          # Cloud Functions (TypeScript)
+├── tests/              # Pruebas con Vitest
+├── firebase.json       # Hosting, Firestore, Functions y emuladores
+├── firestore.rules     # Reglas de seguridad
 ├── scripts/            # Utilidades (configurar etiquetas y milestones en GitHub)
 ├── AGENTS.md / CLAUDE.md  # Contexto para agentes de IA
 ├── CHANGELOG.md
@@ -147,13 +181,13 @@ tienda-demo/
 
 ## Documentación
 
-| Documento | Para qué sirve |
-|---|---|
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo trabajar en el repo: ramas, commits, pull requests |
-| [docs/guias/commits.md](docs/guias/commits.md) | Guía de Conventional Commits con ejemplos de este proyecto |
-| [docs/guias/flujo-de-trabajo.md](docs/guias/flujo-de-trabajo.md) | Del issue al merge, paso a paso |
-| [docs/adr/](docs/adr) | Registro de decisiones técnicas |
-| [CHANGELOG.md](CHANGELOG.md) | Qué cambió en cada versión |
+| Documento                                                        | Para qué sirve                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                               | Cómo trabajar en el repo: ramas, commits, pull requests    |
+| [docs/guias/commits.md](docs/guias/commits.md)                   | Guía de Conventional Commits con ejemplos de este proyecto |
+| [docs/guias/flujo-de-trabajo.md](docs/guias/flujo-de-trabajo.md) | Del issue al merge, paso a paso                            |
+| [docs/adr/](docs/adr)                                            | Registro de decisiones técnicas                            |
+| [CHANGELOG.md](CHANGELOG.md)                                     | Qué cambió en cada versión                                 |
 
 ## Roadmap
 

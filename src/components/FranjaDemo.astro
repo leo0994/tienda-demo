@@ -1,0 +1,33 @@
+---
+import { idiomaDesdeUrl, usarTraducciones } from '@/i18n/utils';
+
+const idioma = idiomaDesdeUrl(Astro.url);
+const t = usarTraducciones(idioma);
+const otroIdioma = idioma === 'es' ? 'en' : 'es';
+---
+
+<div class="franja" role="note">
+  <span>{t('demo.franja')}</span>
+  <a href={`/${otroIdioma}/`} lang={otroIdioma}>
+    {t('idioma.cambiar')}
+  </a>
+</div>
+
+<style>
+  .franja {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-marca);
+    color: #0d0907;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .franja a {
+    color: inherit;
+  }
+</style>

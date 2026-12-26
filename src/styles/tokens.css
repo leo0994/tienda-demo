@@ -1,0 +1,40 @@
+/* Tokens de diseño. El color de marca se podrá cambiar por comercio (ADR-0003). */
+:root {
+  --color-fondo: #f7f5f0;
+  --color-superficie: #ffffff;
+  --color-texto: #0d0907;
+  --color-texto-secundario: #5c544c;
+  --color-marca: #c2a35a;
+  --color-marca-texto: #7a5f22; /* dorado con contraste suficiente sobre claro */
+  --color-marca-hover: #a88a45;
+  --color-borde: #e3ddd2;
+  --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fuente-cuerpo: 'Barlow', system-ui, sans-serif;
+  --radio: 12px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fondo: #0d0907;
+    --color-superficie: #1a1a1a;
+    --color-texto: #f7f5f0;
+    --color-texto-secundario: #a3a3a3;
+    --color-marca-texto: #c2a35a;
+    --color-borde: #3a2e24;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-cuerpo);
+  line-height: 1.5;
+}

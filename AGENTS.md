@@ -4,7 +4,7 @@ Leé este archivo y [docs/producto/alcance.md](docs/producto/alcance.md) antes d
 
 ## El proyecto
 
-**Tienda Demo** (la demo se presenta como *Pulpería El Tico*, mini súper y licorera ficticio): tienda en línea autoadministrable para comercios de barrio en Costa Rica, construida como producto reutilizable. Cada comercio tiene su propia instalación; la marca es configuración, no código. Autor: Leo Barrantes, trabaja solo.
+**Tienda Demo** (la demo se presenta como _Pulpería El Tico_, mini súper y licorera ficticio): tienda en línea autoadministrable para comercios de barrio en Costa Rica, construida como producto reutilizable. Cada comercio tiene su propia instalación; la marca es configuración, no código. Autor: Leo Barrantes, trabaja solo.
 
 ## Cómo trabajar con Leo
 
@@ -33,28 +33,28 @@ Astro (islas en Preact) · Firebase Authentication (solo Google; roles `admin` y
 4. Una **presentación = un código de barras**, con su propio precio, oferta y stock. Un producto tiene una o varias presentaciones y puede estar en varias secciones.
 5. Secretos (Cloudinary, Maps del servidor) en Secret Manager, nunca en el frontend ni en Git. Dos proyectos Firebase: pruebas y producción.
 6. Todo se prueba contra los emuladores; ningún test toca datos reales.
-7. **Modo demo** (`config/tienda.modoDemo`): modal "Ver demo" con login anónimo y rol elegido, pedidos aislados con `demoSesion` (burbuja compartida entre pestañas del mismo navegador, borrada tras 2 h sin actividad o con "Reiniciar demo"), portada del producto en `/`, asignación automática de motos, selector de temas en la franja,, SINPE con comprobante de ejemplo, ediciones del admin en una burbuja por visitante (`demoSesiones/{uid}`) mezclada con los datos base, configuración bloqueada, reinicio nocturno. Ver `docs/adr/0004-modo-demo.md`.
+7. **Modo demo** (`config/tienda.modoDemo`): modal "Ver demo" con login anónimo y rol elegido, pedidos aislados con `demoSesion` (burbuja compartida entre pestañas del mismo navegador, borrada tras 2 h sin actividad o con "Reiniciar demo"), portada del producto en `/`, asignación automática de motos, selector de temas en la franja, SINPE con comprobante de ejemplo, ediciones del admin en una burbuja por visitante (`demoSesiones/{uid}`) mezclada con los datos base, configuración bloqueada, reinicio nocturno. Ver `docs/adr/0004-modo-demo.md`.
 
 ## Diseño
 
 Tokens por defecto (cada comercio puede cambiar el color de marca):
 
-| Token | Valor |
-|---|---|
-| Fondo oscuro | `#0D0907` |
-| Superficie | `#1A1A1A` |
-| Texto claro | `#F7F5F0` |
-| Color de marca | `#C2A35A` (texto en modo claro: `#7A5F22`) |
-| Marca hover | `#A88A45` |
-| Texto secundario | `#A3A3A3` |
+| Token            | Valor                                      |
+| ---------------- | ------------------------------------------ |
+| Fondo oscuro     | `#0D0907`                                  |
+| Superficie       | `#1A1A1A`                                  |
+| Texto claro      | `#F7F5F0`                                  |
+| Color de marca   | `#C2A35A` (texto en modo claro: `#7A5F22`) |
+| Marca hover      | `#A88A45`                                  |
+| Texto secundario | `#A3A3A3`                                  |
 
 Tipografía: Barlow Condensed (títulos, mayúsculas) y Barlow (cuerpo). El color de marca se mantiene fijo en todos los temas de temporada (logo, nombre, línea del encabezado, precios); cada tema controla fondos, botones e ilustraciones. Modo claro y oscuro en todo.
 
 ## Dónde está cada cosa
 
-| Ruta | Qué es |
-|---|---|
+| Ruta                       | Qué es                                       |
+| -------------------------- | -------------------------------------------- |
 | `docs/producto/alcance.md` | Qué hace el producto y sus reglas de negocio |
-| `docs/adr/` | Por qué se eligió cada cosa |
-| `docs/guias/` | Commits y flujo de trabajo |
-| `CONTRIBUTING.md` | Ramas, etiquetas, PRs y versiones |
+| `docs/adr/`                | Por qué se eligió cada cosa                  |
+| `docs/guias/`              | Commits y flujo de trabajo                   |
+| `CONTRIBUTING.md`          | Ramas, etiquetas, PRs y versiones            |

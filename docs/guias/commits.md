@@ -19,7 +19,7 @@ Este repo usa [Conventional Commits 1.0.0](https://www.conventionalcommits.org/e
 - **Descripción** en imperativo, como una orden: "agregar", no "agregué" ni "agregando".
 - Sin punto final y en menos de 72 caracteres.
 
-Truco para el imperativo: la frase tiene que completar *"Si aplico este commit, va a…"*.
+Truco para el imperativo: la frase tiene que completar _"Si aplico este commit, va a…"_.
 "…**agregar el botón de WhatsApp**" ✔️ · "…**agregué el botón**" ✖️
 
 ## Ejemplos de este proyecto
