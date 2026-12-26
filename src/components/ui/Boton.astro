@@ -1,0 +1,79 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/**
+ * Botón o enlace con apariencia de botón.
+ * - principal: dorado de marca, la acción más importante de la vista
+ * - secundario: borde, para acciones alternativas
+ * - claro: borde claro, sobre fondos negros
+ */
+type Props = (HTMLAttributes<'a'> & HTMLAttributes<'button'>) & {
+  href?: string;
+  variante?: 'principal' | 'secundario' | 'claro';
+  tamano?: 'normal' | 'grande';
+};
+
+const { href, variante = 'principal', tamano = 'normal', class: clase, ...resto } = Astro.props;
+const clases = ['boton', `boton--${variante}`, `boton--${tamano}`, clase];
+---
+
+{href ? (
+  <a href={href} class:list={clases} {...resto}>
+    <slot />
+  </a>
+) : (
+  <button type="button" class:list={clases} {...resto}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espacio-2);
+    min-height: 44px; /* área táctil mínima recomendada */
+    padding: var(--espacio-3) var(--espacio-5);
+    border-radius: var(--radio);
+    border: 1.5px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+  .boton--grande {
+    min-height: 52px;
+    padding-inline: var(--espacio-6);
+    font-size: 1.0625rem;
+  }
+  .boton--principal {
+    background: var(--marca);
+    color: var(--sobre-marca);
+  }
+  .boton--principal:hover {
+    background: var(--marca-hover);
+  }
+  .boton--secundario {
+    border-color: currentColor;
+    color: var(--texto);
+    background: transparent;
+  }
+  .boton--secundario:hover {
+    background: var(--superficie-hundida);
+  }
+  .boton--claro {
+    border-color: var(--encabezado-borde);
+    color: var(--encabezado-texto);
+    background: transparent;
+  }
+  .boton--claro:hover {
+    border-color: var(--marca);
+    color: var(--marca);
+  }
+</style>
