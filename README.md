@@ -1,0 +1,179 @@
+<div align="center">
+
+# 🛒 Tienda Demo
+
+**Tienda en línea autoadministrable para comercios de barrio en Costa Rica**
+Mini súper, licorera, panadería o lo que sea: catálogo, pedidos con entrega en moto propia y pagos por SINPE Móvil.
+
+![Estado](https://img.shields.io/badge/estado-en%20desarrollo-C2A35A)
+![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?logo=cloudinary&logoColor=white)
+![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)
+
+</div>
+
+---
+
+## Tabla de contenido
+
+- [¿Qué es?](#qué-es)
+- [Ver la demo](#ver-la-demo)
+- [Funcionalidades](#funcionalidades)
+- [Stack](#stack)
+- [Arquitectura](#arquitectura)
+- [Empezar](#empezar)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Documentación](#documentación)
+- [Roadmap](#roadmap)
+- [Cómo contribuir](#cómo-contribuir)
+- [Autor](#autor)
+
+## ¿Qué es?
+
+Una tienda en línea pensada para comercios pequeños que **ya venden por WhatsApp** y quieren dar el salto sin pagar una plataforma mensual ni depender de un programador para el día a día.
+
+- El cliente compra desde el celular, marca su ubicación exacta en el mapa y recibe el pedido con las motos de la tienda, o lo retira en el local.
+- El dueño administra productos, precios, secciones, banners, promociones y temas de temporada desde un panel propio.
+- Cada comercio tiene **su propia instalación**: su marca, sus colores y sus datos, con el mismo código.
+
+> **Estado:** demo en desarrollo. Los nombres, marcas y productos que aparecen son de ejemplo.
+
+## Ver la demo
+
+🔗 **[demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev)** *(próximamente)*
+
+La demo es **Pulpería El Tico**, un mini súper y licorera ficticio, en español e inglés. Tocá **Ver demo** y elegí qué app querés probar:
+
+| 🛒 Cliente | 🗂️ Administración | 🛵 Repartidor |
+|---|---|---|
+| Comprá, marcá tu ubicación en el mapa y pagá con SINPE (simulado) | Confirmá pagos, asigná motos y revisá el panel | Mirá tus entregas, abrí la ruta y marcá "entregado" |
+
+Podés cambiar de app en cualquier momento desde la franja de arriba. Probá el recorrido completo: hacé un pedido como cliente, confirmalo como administración y entregalo como repartidor. Todo lo que hagás (pedidos y cambios como admin) queda en tu propia burbuja: solo lo ves vos, y podés reiniciarlo cuando querás. Más detalles en [ADR-0004](docs/adr/0004-modo-demo.md).
+
+## Funcionalidades
+
+| Para los clientes | Para los repartidores | Para la administración |
+|---|---|---|
+| Catálogo por secciones con buscador y filtros | Lista de entregas asignadas | Pedidos en tiempo real con aviso sonoro |
+| Inicio de sesión con Google | Ubicación exacta que abre Waze o Google Maps | Productos con presentaciones y stock |
+| Ubicación en el mapa y envío por distancia real | Monto a cobrar y método de pago | Carga masiva desde Excel / CSV |
+| Pago por SINPE Móvil, datáfono o en la tienda | "No se pudo entregar" con motivo | Secciones, banners y contenido editables |
+| Estado del pedido en tiempo real | Verificación de cédula (si vende alcohol) | Promociones por fecha, día y horario |
+| Se instala como app (PWA) | | Temas de temporada en modo claro y oscuro |
+
+Módulo opcional **"Vende alcohol"**: verificación +18 al entrar, cédula al entregar y regla configurable para pedidos sin cédula.
+
+## Stack
+
+| Parte | Tecnología |
+|---|---|
+| Sitio web | [Astro](https://astro.build) con islas interactivas en Preact |
+| Login | Firebase Authentication (Google) |
+| Base de datos | Cloud Firestore |
+| Lógica de negocio | Cloud Functions |
+| Fotos | Cloudinary (plan gratuito, solo fotos) |
+| Mapas | Proveedor intercambiable: OpenStreetMap (Leaflet) en la demo, Google Maps opcional |
+| Idiomas | Español e inglés (i18n de Astro) |
+| Pruebas | Vitest, Jest, Firebase Emulator Suite, Playwright |
+
+¿Por qué este stack? Ver [docs/adr](docs/adr).
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    subgraph Clientes
+        W[Sitio web Astro<br/>cliente y admin]
+        R[Vista repartidor<br/>web móvil]
+        A[App Android<br/>futura]
+    end
+    subgraph Firebase
+        AU[Authentication]
+        FN[Cloud Functions<br/>pedidos, precios, stock]
+        FS[(Firestore)]
+    end
+    CL[Cloudinary<br/>fotos]
+    MP[Mapas OSM / Google<br/>distancia]
+
+    W --> AU & FN & FS
+    R --> AU & FN & FS
+    A -.-> FN
+    FN --> FS
+    FN --> CL
+    FN --> MP
+```
+
+**Regla de oro:** toda operación con reglas de negocio (crear un pedido, calcular el envío, descontar stock) vive en una Cloud Function, nunca en el navegador.
+
+## Empezar
+
+> 🚧 Esta sección se completa cuando exista el proyecto de Astro.
+
+### Requisitos
+
+- Node.js 20 o superior
+- Firebase CLI: `npm install -g firebase-tools`
+- Una cuenta de Google con un proyecto de Firebase de pruebas
+
+### Instalación
+
+```bash
+git clone https://github.com/<tu-usuario>/tienda-demo.git
+cd tienda-demo
+npm install
+cp .env.example .env   # completá tus llaves de prueba
+firebase emulators:start
+npm run dev
+```
+
+## Estructura del proyecto
+
+```
+tienda-demo/
+├── .github/            # Plantillas de issues y PRs, workflows
+├── docs/
+│   ├── adr/            # Decisiones de arquitectura (por qué elegimos cada cosa)
+│   ├── guias/          # Guías de trabajo: commits, ramas, versiones
+│   └── producto/       # Alcance, reglas de negocio, wireframes
+├── src/                # (próximamente) código de Astro
+├── functions/          # (próximamente) Cloud Functions
+├── scripts/            # Utilidades (configurar etiquetas y milestones en GitHub)
+├── AGENTS.md / CLAUDE.md  # Contexto para agentes de IA
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── README.md
+```
+
+## Documentación
+
+| Documento | Para qué sirve |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo trabajar en el repo: ramas, commits, pull requests |
+| [docs/guias/commits.md](docs/guias/commits.md) | Guía de Conventional Commits con ejemplos de este proyecto |
+| [docs/guias/flujo-de-trabajo.md](docs/guias/flujo-de-trabajo.md) | Del issue al merge, paso a paso |
+| [docs/adr/](docs/adr) | Registro de decisiones técnicas |
+| [CHANGELOG.md](CHANGELOG.md) | Qué cambió en cada versión |
+
+## Roadmap
+
+- [ ] **v0.1 · Base**: proyecto Astro + Firebase, login con Google, roles, sistema de diseño
+- [ ] **v0.2 · Catálogo y compra**: productos, secciones, importación desde Excel, carrito, pagos
+- [ ] **v0.3 · Entregas y panel**: mapa, tarifas, motos, vista de repartidor, editor de contenido
+- [ ] **v0.4 · Temas y promociones**: temas de temporada, promos, anuncios
+- [ ] **v1.0 · Demo pública**: datos de ejemplo, modo demo, pruebas completas
+
+El detalle de cada etapa está en los [milestones](../../milestones) del repo.
+
+## Cómo contribuir
+
+Este proyecto sigue [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) y [GitHub Flow](docs/guias/flujo-de-trabajo.md). Leé [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un pull request.
+
+## Autor
+
+**Leo Barrantes** · Estudiante de Desarrollo de Software, Universidad Cenfotec
+[Portafolio](https://leo0994.github.io/Portafolio) · [LinkedIn](https://linkedin.com/in/leo-barrantes)
+
+---
+
+<sub>© 2026 Leo Barrantes. Todos los derechos reservados. Ver [LICENSE](LICENSE).</sub>
