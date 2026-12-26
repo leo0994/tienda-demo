@@ -1,23 +1,36 @@
 ---
 /** Franja negra "Pedí y te lo llevamos" de los wireframes, en 3 pasos. */
 import Icono from '@/components/ui/Icono.astro';
-import type { Idioma } from '@/i18n/ui';
+import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
 
 interface Props {
   idioma: Idioma;
+  /** portada: cómo funciona el producto; tienda: "Pedí y te lo llevamos". */
+  variante?: 'portada' | 'tienda';
 }
-const t = usarTraducciones(Astro.props.idioma);
+const { idioma, variante = 'portada' } = Astro.props;
+const t = usarTraducciones(idioma);
+const pre = variante === 'tienda' ? 'tienda.pasos' : 'pedido';
+const clave = (sufijo: string) => t(`${pre}.${sufijo}` as ClaveUI);
 const pasos = [
-  { icono: 'carrito', titulo: t('pedido.1'), desc: t('pedido.1.desc') },
-  { icono: 'pago', titulo: t('pedido.2'), desc: t('pedido.2.desc') },
-  { icono: 'ubicacion', titulo: t('pedido.3'), desc: t('pedido.3.desc') },
+  { icono: 'carrito', titulo: clave('1'), desc: clave('1.desc') },
+  {
+    icono: variante === 'tienda' ? 'ubicacion' : 'pago',
+    titulo: clave('2'),
+    desc: clave('2.desc'),
+  },
+  {
+    icono: variante === 'tienda' ? 'moto' : 'ubicacion',
+    titulo: clave('3'),
+    desc: clave('3.desc'),
+  },
 ] as const;
 ---
 
 <section class="pasos" id="pedido">
   <div class="contenedor">
-    <h2>{t('pedido.titulo')}</h2>
+    <h2>{clave('titulo')}</h2>
     <ol class="pasos__lista">
       {pasos.map((paso, i) => (
         <li>

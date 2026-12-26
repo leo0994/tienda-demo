@@ -1,0 +1,28 @@
+---
+/** Layout de las páginas de la tienda: encabezado con buscador y carrito. */
+import VerificacionEdad from '@/components/tienda/VerificacionEdad';
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { obtenerConfig } from '@/lib/catalogo';
+
+interface Props {
+  idioma: Idioma;
+  titulo?: string;
+  descripcion?: string;
+}
+
+const { idioma, titulo, descripcion } = Astro.props;
+const t = usarTraducciones(idioma);
+const config = obtenerConfig();
+---
+
+<Base
+  idioma={idioma}
+  app="cliente"
+  titulo={titulo ? `${titulo} · ${config.nombre}` : `${config.nombre} · ${t('apps.cliente')}`}
+  descripcion={descripcion ?? t('tienda.hero.texto')}
+>
+  <slot />
+  {config.vendeAlcohol && <VerificacionEdad client:load idioma={idioma} />}
+</Base>

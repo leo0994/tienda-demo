@@ -1,0 +1,37 @@
+---
+import CarritoVista from '@/components/tienda/CarritoVista';
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig, obtenerProductos } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<LayoutTienda idioma={idioma} titulo={t('carrito.titulo')}>
+  <div class="contenedor pagina">
+    <h1>{t('carrito.titulo')}</h1>
+    <CarritoVista
+      client:only="preact"
+      productos={obtenerProductos()}
+      entregas={obtenerConfig().entregas}
+      idioma={idioma}
+    />
+  </div>
+</LayoutTienda>
+
+<style>
+  .pagina {
+    padding-block: var(--espacio-6) var(--espacio-8);
+    min-height: 60vh;
+  }
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: var(--espacio-5);
+  }
+</style>
