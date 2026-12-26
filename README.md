@@ -141,16 +141,26 @@ npm run emuladores   # Auth, Firestore, Functions y Hosting en local (UI en http
 npm run dev          # Astro en http://localhost:4321 → redirige a /es/
 ```
 
+Con los emuladores corriendo, cargá los datos de ejemplo (unos 100 productos con marcas inventadas):
+
+```bash
+npm run semilla
+```
+
+Los ves en la UI de los emuladores: http://127.0.0.1:4000/firestore.
+
 ### Scripts
 
-| Script               | Qué hace                                                  |
-| -------------------- | --------------------------------------------------------- |
-| `npm run dev`        | Servidor de desarrollo de Astro                           |
-| `npm run build`      | Revisa tipos (`astro check`) y genera el sitio en `dist/` |
-| `npm test`           | Pruebas con Vitest                                        |
-| `npm run lint`       | ESLint                                                    |
-| `npm run format`     | Formatea con Prettier                                     |
-| `npm run emuladores` | Firebase Emulator Suite con el proyecto `demo-tienda`     |
+| Script                | Qué hace                                                  |
+| --------------------- | --------------------------------------------------------- |
+| `npm run dev`         | Servidor de desarrollo de Astro                           |
+| `npm run build`       | Revisa tipos (`astro check`) y genera el sitio en `dist/` |
+| `npm test`            | Pruebas con Vitest                                        |
+| `npm run test:reglas` | Pruebas de las reglas de Firestore (levanta el emulador)  |
+| `npm run semilla`     | Carga los datos de ejemplo en el emulador                 |
+| `npm run lint`        | ESLint                                                    |
+| `npm run format`      | Formatea con Prettier                                     |
+| `npm run emuladores`  | Firebase Emulator Suite con el proyecto `demo-tienda`     |
 
 ### Publicación
 
@@ -176,16 +186,17 @@ tienda-demo/
 │   └── producto/       # Alcance, reglas de negocio, wireframes
 ├── src/
 │   ├── components/     # Componentes de Astro y Preact
+│   ├── datos/          # Datos de ejemplo de la demo
 │   ├── i18n/           # Textos de la interfaz en español e inglés
 │   ├── layouts/        # Plantillas de página
-│   ├── lib/            # Firebase y utilidades
+│   ├── lib/            # Firebase, modelo de datos y utilidades
 │   ├── pages/          # Rutas: /es/... y /en/...
 │   └── styles/         # Tokens de diseño
 ├── functions/          # Cloud Functions (TypeScript)
 ├── tests/              # Pruebas con Vitest
 ├── firebase.json       # Hosting, Firestore, Functions y emuladores
 ├── firestore.rules     # Reglas de seguridad
-├── scripts/            # Utilidades (configurar etiquetas y milestones en GitHub)
+├── scripts/            # Utilidades: etiquetas de GitHub, cargar datos de ejemplo
 ├── AGENTS.md / CLAUDE.md  # Contexto para agentes de IA
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
