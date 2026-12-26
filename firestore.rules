@@ -1,9 +1,87 @@
 rules_version = '2';
 
-// Punto de partida: todo cerrado. Cada colección se abre con su propia
-// regla y su prueba, a medida que se construye (ver docs/producto/alcance.md).
+// Reglas de seguridad (ver ADR-0007).
+// Regla general: el navegador LEE el catálogo; todo lo que tiene reglas
+// de negocio (pedidos, stock, estados) lo ESCRIBEN las Cloud Functions,
+// que usan el Admin SDK y no pasan por estas reglas.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ── Ayudantes ──────────────────────────────────────────
+    function conSesion() {
+      return request.auth != null;
+    }
+    // El rol va como custom claim en el token, lo pone una Function.
+    function rol() {
+      return conSesion() ? request.auth.token.get('rol', '') : '';
+    }
+    function esAdmin() {
+      return rol() == 'admin';
+    }
+    function esRepartidor() {
+      return rol() == 'repartidor';
+    }
+    // Las sesiones de la demo llevan el claim demo: true (ADR-0004).
+    function esDemo() {
+      return conSesion() && request.auth.token.get('demo', false) == true;
+    }
+    // Un admin real puede cambiar el catálogo; el de la demo no:
+    // sus cambios van a su burbuja en demoSesiones.
+    function esAdminReal() {
+      return esAdmin() && !esDemo();
+    }
+
+    // ── Configuración de la tienda ─────────────────────────
+    match /config/tienda {
+      allow read: if true;
+      // En modo demo la configuración queda bloqueada para todos.
+      allow write: if esAdminReal() && resource.data.modoDemo == false;
+    }
+
+    // ── Catálogo ───────────────────────────────────────────
+    match /secciones/{seccionId} {
+      allow read: if resource.data.visible == true || esAdmin();
+      allow write: if esAdminReal();
+    }
+
+    match /productos/{productoId} {
+      allow read: if resource.data.activo == true || esAdmin();
+      allow write: if esAdminReal();
+    }
+
+    // El stock solo lo ve la administración y solo lo cambian las Functions.
+    match /inventario/{id} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    // ── Pedidos ────────────────────────────────────────────
+    // Se crean y cambian solo con Functions (precios y stock en el servidor).
+    match /pedidos/{pedidoId} {
+      allow read: if conSesion() && (
+        resource.data.clienteUid == request.auth.uid
+        || esAdmin()
+        || (esRepartidor() && resource.data.repartidorUid == request.auth.uid)
+      );
+      allow write: if false;
+    }
+
+    // ── Usuarios ───────────────────────────────────────────
+    match /usuarios/{uid} {
+      allow read: if conSesion() && (request.auth.uid == uid || esAdmin());
+      // Cada quien edita sus datos, pero nunca su rol.
+      allow create, update: if conSesion() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'telefono', 'direcciones', 'idioma']);
+      allow delete: if false;
+    }
+
+    // ── Burbuja de la demo (ADR-0004) ──────────────────────
+    // Cada visitante solo ve y cambia su propia burbuja.
+    match /demoSesiones/{uid}/{documento=**} {
+      allow read, write: if esDemo() && request.auth.uid == uid;
+    }
+
+    // Todo lo demás, cerrado.
     match /{document=**} {
       allow read, write: if false;
     }
