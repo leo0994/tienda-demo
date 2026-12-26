@@ -22,3 +22,12 @@ describe('i18n', () => {
     expect(Object.keys(ui.en).sort()).toEqual(Object.keys(ui.es).sort());
   });
 });
+
+describe('rutaEnIdioma', () => {
+  it('cambia el idioma conservando la página', async () => {
+    const { rutaEnIdioma } = await import('../src/i18n/utils');
+    expect(rutaEnIdioma(new URL('https://x.dev/es/admin/'), 'en')).toBe('/en/admin/');
+    expect(rutaEnIdioma(new URL('https://x.dev/en/'), 'es')).toBe('/es/');
+    expect(rutaEnIdioma(new URL('https://x.dev/'), 'en')).toBe('/en/');
+  });
+});
