@@ -19,6 +19,19 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      # Pruebas de las reglas de Firestore y de la carga de datos, contra el
+      # emulador. firebase-tools necesita Java 25 o superior.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/firebase/emulators
+          key: emuladores-${{ hashFiles('package-lock.json') }}
+      - run: npm run test:reglas
+      - name: Cargar los datos de ejemplo en el emulador
+        run: npx firebase emulators:exec --only firestore --project demo-tienda "npm run semilla"
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
