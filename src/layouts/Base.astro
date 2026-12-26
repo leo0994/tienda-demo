@@ -1,15 +1,23 @@
 ---
-import FranjaDemo from '@/components/FranjaDemo.astro';
-import { idiomaDesdeUrl } from '@/i18n/utils';
+import Encabezado from '@/components/layout/Encabezado.astro';
+import Pie from '@/components/layout/Pie.astro';
+import type { Idioma } from '@/i18n/ui';
+// Fuentes servidas desde el propio sitio (sin pedir nada a Google).
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow/700.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
 import '@/styles/tokens.css';
 
 interface Props {
+  idioma: Idioma;
   titulo: string;
   descripcion?: string;
+  conVerDemo?: boolean;
 }
 
-const { titulo, descripcion = '' } = Astro.props;
-const idioma = idiomaDesdeUrl(Astro.url);
+const { idioma, titulo, descripcion = '', conVerDemo = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,13 +26,26 @@ const idioma = idiomaDesdeUrl(Astro.url);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#0d0907" />
     <!-- Demo en desarrollo: que no la indexen como una tienda real -->
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{titulo}</title>
+    <!-- Aplica el tema guardado antes de pintar, para que no parpadee -->
+    <script is:inline>
+      try {
+        const tema = localStorage.getItem('tema');
+        if (tema === 'claro' || tema === 'oscuro') document.documentElement.dataset.tema = tema;
+      } catch {
+        // Sin acceso al almacenamiento: se usa el modo del dispositivo
+      }
+    </script>
   </head>
-  <body>
-    <FranjaDemo />
-    <slot />
+  <body id="inicio">
+    <Encabezado idioma={idioma} conVerDemo={conVerDemo} />
+    <main>
+      <slot />
+    </main>
+    <Pie idioma={idioma} />
   </body>
 </html>

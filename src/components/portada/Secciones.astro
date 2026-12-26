@@ -1,0 +1,88 @@
+---
+/**
+ * Muestra de las secciones de la tienda, como "Comprá por sección" en
+ * los wireframes. Son estáticas por ahora; luego saldrán de Firestore.
+ */
+import type { ClaveUI, Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+interface Props {
+  idioma: Idioma;
+}
+const t = usarTraducciones(Astro.props.idioma);
+const secciones = [
+  'licores',
+  'cervezas',
+  'vinos',
+  'snacks',
+  'refrescos',
+  'panaderia',
+  'abarrotes',
+] as const;
+---
+
+<section class="secciones" id="secciones">
+  <div class="contenedor">
+    <h2>{t('secciones.titulo')}</h2>
+    <p>{t('secciones.texto')}</p>
+    <ul class="secciones__lista" role="list">
+      {secciones.map((s) => (
+        <li>
+          <span class="secciones__circulo" aria-hidden="true">
+            {t(`secciones.${s}` as ClaveUI).charAt(0)}
+          </span>
+          {t(`secciones.${s}` as ClaveUI)}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .secciones {
+    padding-block: var(--espacio-8);
+    background: var(--superficie-hundida);
+  }
+  h2 {
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+  }
+  p {
+    color: var(--texto-secundario);
+    max-width: 40rem;
+    margin: var(--espacio-2) 0 var(--espacio-6);
+  }
+  .secciones__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-4);
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-2);
+    padding: var(--espacio-4) var(--espacio-2);
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-grande);
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .secciones__circulo {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--marca);
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+</style>

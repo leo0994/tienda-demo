@@ -1,0 +1,134 @@
+---
+/** Las 3 apps como tarjetas, con lo que se puede probar en cada una. */
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import type { ClaveUI, Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { apps } from '@/lib/apps';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = usarTraducciones(idioma);
+const clave = (texto: string) => texto as ClaveUI;
+---
+
+<section class="apps" id="apps">
+  <div class="contenedor">
+    <header class="encabezado-seccion">
+      <h2>{t('apps.titulo')}</h2>
+      <p>{t('apps.texto')}</p>
+    </header>
+
+    <ul class="apps__lista" role="list">
+      {apps.map((app) => (
+        <li class="app">
+          <div class="app__icono">
+            <Icono nombre={app.icono} tamano={30} />
+          </div>
+          <h3>{t(clave(`apps.${app.id}`))}</h3>
+          <p class="app__desc">{t(clave(`apps.${app.id}.desc`))}</p>
+          <ul class="app__funciones" role="list">
+            {[1, 2, 3].map((n) => (
+              <li>
+                <Icono nombre="check" tamano={18} />
+                {t(clave(`apps.${app.id}.${n}`))}
+              </li>
+            ))}
+          </ul>
+          <Boton href={`/${idioma}/${app.ruta}/`} variante="secundario" class="app__boton">
+            {t('apps.probar')}
+            <span class="solo-lectores">: {t(clave(`apps.${app.id}`))}</span>
+            <Icono nombre="flecha" tamano={18} />
+          </Boton>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .apps {
+    padding-block: var(--espacio-8);
+  }
+  .encabezado-seccion {
+    margin-bottom: var(--espacio-6);
+  }
+  .encabezado-seccion h2 {
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+  }
+  .encabezado-seccion p {
+    color: var(--texto-secundario);
+    max-width: 40rem;
+    margin: var(--espacio-2) 0 0;
+  }
+  .apps__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-5);
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-grande);
+    box-shadow: var(--sombra);
+    padding: var(--espacio-5);
+    transition:
+      border-color 0.15s,
+      transform 0.15s;
+  }
+  .app:hover {
+    border-color: var(--marca);
+    transform: translateY(-2px);
+  }
+  .app__icono {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--marca);
+    border: 2px solid var(--marca);
+    margin-bottom: var(--espacio-4);
+  }
+  .app h3 {
+    font-size: 1.75rem;
+  }
+  .app__desc {
+    color: var(--texto-secundario);
+    margin: var(--espacio-1) 0 var(--espacio-4);
+  }
+  .app__funciones {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--espacio-5);
+    display: grid;
+    gap: var(--espacio-2);
+    flex: 1;
+  }
+  .app__funciones li {
+    display: flex;
+    gap: var(--espacio-2);
+    align-items: flex-start;
+  }
+  .app__funciones :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    color: var(--marca-texto);
+  }
+  .app :global(.app__boton) {
+    align-self: flex-start;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app:hover {
+      transform: none;
+    }
+  }
+</style>
