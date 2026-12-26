@@ -1,4 +1,35 @@
 ---
-// La raíz redirige al idioma por defecto (ver astro.config.mjs).
-return Astro.redirect('/es/');
+/**
+ * La raíz elige el idioma en el navegador: primero el que el visitante
+ * eligió antes, si no el de su navegador, y si no español.
+ * No se puede hacer en el servidor porque el sitio es estático.
+ */
+import '@/styles/tokens.css';
 ---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Pulpería El Tico</title>
+    <script is:inline>
+      let idioma = 'es';
+      try {
+        const guardado = localStorage.getItem('idioma');
+        if (guardado === 'es' || guardado === 'en') idioma = guardado;
+        else if (!navigator.language.toLowerCase().startsWith('es')) idioma = 'en';
+      } catch {
+        // Sin acceso al almacenamiento: queda en español
+      }
+      location.replace('/' + idioma + '/');
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <a href="/es/">Español</a> · <a href="/en/">English</a>
+    </noscript>
+  </body>
+</html>

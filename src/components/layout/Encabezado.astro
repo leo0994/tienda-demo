@@ -30,7 +30,12 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   <div class="barra-superior">
     <div class="contenedor barra-superior__fila">
       <span>{t('barra.horario')}</span>
-      <a href={rutaEnIdioma(Astro.url, otroIdioma)} hreflang={otroIdioma} lang={otroIdioma}>
+      <a
+        href={rutaEnIdioma(Astro.url, otroIdioma)}
+        hreflang={otroIdioma}
+        lang={otroIdioma}
+        data-idioma={otroIdioma}
+      >
         <Icono nombre="globo" tamano={16} />
         {t('barra.idioma')}
       </a>
@@ -80,6 +85,13 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     const nuevo = actual === 'oscuro' ? 'claro' : 'oscuro';
     raiz.dataset.tema = nuevo;
     localStorage.setItem('tema', nuevo);
+  });
+
+  // Recordar el idioma elegido para la próxima visita a la raíz.
+  document.querySelectorAll<HTMLAnchorElement>('[data-idioma]').forEach((enlace) => {
+    enlace.addEventListener('click', () => {
+      localStorage.setItem('idioma', enlace.dataset.idioma ?? 'es');
+    });
   });
 </script>
 

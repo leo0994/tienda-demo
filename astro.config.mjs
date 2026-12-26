@@ -14,8 +14,8 @@ export default defineConfig({
     defaultLocale: 'es',
     routing: {
       prefixDefaultLocale: true, // /es/... y /en/... (ver ADR-0006)
-      // La raíz redirige a /es/: src/pages/index.astro en local y
-      // firebase.json (redirects) en producción, sin espera.
+      // La raíz la maneja src/pages/index.astro: elige el idioma
+      // guardado o el del navegador, y redirige a /es/ o /en/.
       redirectToDefaultLocale: false,
     },
   },
