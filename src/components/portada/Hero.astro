@@ -23,7 +23,7 @@ const t = usarTraducciones(Astro.props.idioma);
           {t('demo.verDemo')}
           <Icono nombre="flecha" tamano={20} />
         </Boton>
-        <Boton href={repositorio} variante="claro" tamano="grande" rel="noopener">
+        <Boton href={repositorio} variante="secundario" tamano="grande" rel="noopener">
           <Icono nombre="github" tamano={20} />
           {t('hero.codigo')}
         </Boton>
@@ -61,9 +61,9 @@ const t = usarTraducciones(Astro.props.idioma);
 <style>
   .hero {
     background:
-      radial-gradient(circle at 85% 20%, rgb(194 163 90 / 18%), transparent 55%),
-      linear-gradient(160deg, #1a120d 0%, #0d0907 70%);
-    color: var(--encabezado-texto);
+      radial-gradient(circle at 85% 20%, rgb(194 163 90 / 22%), transparent 55%),
+      linear-gradient(160deg, var(--hero-fondo-1) 0%, var(--hero-fondo-2) 70%);
+    color: var(--texto);
     padding-block: var(--espacio-8);
     overflow: hidden;
   }
@@ -84,7 +84,7 @@ const t = usarTraducciones(Astro.props.idioma);
   .hero__texto p {
     max-width: 34rem;
     font-size: 1.125rem;
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
     margin: 0 0 var(--espacio-6);
   }
   .hero__acciones {

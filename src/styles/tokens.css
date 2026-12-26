@@ -48,6 +48,8 @@
   --texto-secundario: #5c544c;
   --borde: #e0d9cc;
   --marca-texto: #7a5f22; /* dorado con contraste AA sobre claro */
+  --hero-fondo-1: #f1ede4;
+  --hero-fondo-2: #fafaf7;
   --sombra: 0 1px 2px rgb(13 9 7 / 6%), 0 4px 16px rgb(13 9 7 / 6%);
   color-scheme: light;
 }
@@ -63,6 +65,8 @@
   --texto-secundario: #a3a3a3;
   --borde: #33291f;
   --marca-texto: #c2a35a;
+  --hero-fondo-1: #1a120d;
+  --hero-fondo-2: #0d0907;
   --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
   color-scheme: dark;
 }
@@ -76,6 +80,8 @@
     --texto-secundario: #a3a3a3;
     --borde: #33291f;
     --marca-texto: #c2a35a;
+    --hero-fondo-1: #1a120d;
+    --hero-fondo-2: #0d0907;
     --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
     color-scheme: dark;
   }
