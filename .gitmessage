@@ -1,0 +1,7 @@
+# <tipo>(<alcance>): <descripción en imperativo, minúscula, sin punto>
+# tipos: feat fix docs style refactor test chore ci perf
+# alcances: tienda carrito checkout pagos entregas admin repartidor catalogo temas promos auth functions reglas infra docs
+#
+# Cuerpo (opcional): qué y POR QUÉ. Líneas de máximo 72 caracteres.
+#
+# Pie (opcional): Refs: #12 | BREAKING CHANGE: ...
