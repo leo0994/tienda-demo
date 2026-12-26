@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Modelo de datos de Firestore (ADR-0007): configuración, secciones, productos con presentaciones e inventario por sucursal.
+- Unos 100 productos de ejemplo con marcas inventadas, en español e inglés, y `npm run semilla` para cargarlos en el emulador.
+- Reglas de seguridad de Firestore con sus pruebas: catálogo de lectura pública, pedidos e inventario solo por Functions, burbuja de la demo por visitante.
 - Sistema de diseño: Barlow y Barlow Condensed servidas desde el sitio, tokens de color, espaciado y radios, modo claro y oscuro con interruptor, y componentes base (botón, tarjeta, insignia, íconos, logo).
 - Portada con el estilo de los wireframes: encabezado negro, hero, las 3 apps, pasos de un pedido, secciones y pie de 4 columnas.
 - Modal **Ver demo** para elegir entre Cliente, Administración y Repartidor, con páginas provisionales para cada app.
