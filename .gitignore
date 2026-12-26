@@ -10,6 +10,8 @@ functions/lib/
 .env
 .env.*
 !.env.example
+# La configuración web pública de producción sí va al repo (ver .env.production)
+!.env.production
 *-service-account*.json
 serviceAccountKey.json
 

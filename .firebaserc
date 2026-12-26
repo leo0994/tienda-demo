@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-tienda"
+    "default": "demo-tienda",
+    "produccion": "tienda-demo-leo"
   }
 }
