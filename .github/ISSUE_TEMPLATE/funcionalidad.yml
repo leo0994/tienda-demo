@@ -1,7 +1,7 @@
-name: "✨ Funcionalidad"
+name: '✨ Funcionalidad'
 description: Algo nuevo que va a ver o usar alguien (cliente, admin o repartidor)
-title: "feat: "
-labels: ["tipo: funcionalidad"]
+title: 'feat: '
+labels: ['tipo: funcionalidad']
 body:
   - type: dropdown
     id: rol
@@ -13,7 +13,7 @@ body:
     id: historia
     attributes:
       label: Historia de usuario
-      description: "Como <rol>, quiero <acción> para <beneficio>."
+      description: 'Como <rol>, quiero <acción> para <beneficio>.'
       placeholder: Como cliente, quiero marcar mi ubicación en el mapa para que el repartidor llegue sin perderse.
     validations: { required: true }
   - type: textarea
@@ -29,7 +29,7 @@ body:
     id: wireframe
     attributes:
       label: Wireframe relacionado
-      placeholder: "Nombre de la pantalla o enlace a la imagen"
+      placeholder: 'Nombre de la pantalla o enlace a la imagen'
   - type: textarea
     id: notas
     attributes:

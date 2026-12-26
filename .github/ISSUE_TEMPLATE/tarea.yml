@@ -1,7 +1,7 @@
-name: "🔧 Tarea"
+name: '🔧 Tarea'
 description: Configuración, refactor, documentación o mantenimiento
-title: "chore: "
-labels: ["tipo: tarea"]
+title: 'chore: '
+labels: ['tipo: tarea']
 body:
   - type: textarea
     id: que

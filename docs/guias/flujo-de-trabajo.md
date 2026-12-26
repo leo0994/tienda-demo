@@ -73,7 +73,7 @@ git branch -d feat/12-login-google
 
 ## Proteger `main`
 
-En **Settings → Branches → Add branch ruleset** (o *branch protection rule*) para `main`:
+En **Settings → Branches → Add branch ruleset** (o _branch protection rule_) para `main`:
 
 - ✅ Require a pull request before merging (sin exigir aprobaciones, porque trabajás solo)
 - ✅ Require status checks to pass (cuando exista el workflow de pruebas)
@@ -84,4 +84,4 @@ Así no podés hacer push directo a `main` por accidente.
 ## Organizar el trabajo
 
 - **Milestones**: uno por versión del [Roadmap](../../README.md#roadmap), con fecha.
-- **Projects** (tablero): columnas *Por hacer → En progreso → En revisión → Hecho*. Los issues se mueven solos al abrir y cerrar PRs si activás los workflows del tablero.
+- **Projects** (tablero): columnas _Por hacer → En progreso → En revisión → Hecho_. Los issues se mueven solos al abrir y cerrar PRs si activás los workflows del tablero.

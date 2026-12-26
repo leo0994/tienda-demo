@@ -1,7 +1,7 @@
-name: "🐛 Error"
+name: '🐛 Error'
 description: Algo no funciona como debería
-title: "fix: "
-labels: ["tipo: error"]
+title: 'fix: '
+labels: ['tipo: error']
 body:
   - type: textarea
     id: que-pasa

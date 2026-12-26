@@ -14,7 +14,7 @@ La demo se publica en `demo-tienda.leobarrantes.dev` para mostrar el producto co
 - La raíz del subdominio es una **portada del producto**: qué es, las tres apps, el stack y el autor, con el botón **Ver demo**.
 - La portada tiene un botón **Ver demo** que abre un modal con tres tarjetas: **Cliente**, **Administración** y **Repartidor**.
 - Al elegir una, el visitante entra con **Firebase Auth anónimo**, y una Cloud Function (`asignarRolDemo`) le pone ese rol como custom claim.
-- Una franja fija arriba dice *"Demo · Estás viendo: <app> · Cambiar"* y permite saltar entre las tres apps.
+- Una franja fija arriba dice _"Demo · Estás viendo: <app> · Cambiar"_ y permite saltar entre las tres apps.
 - Todo esto existe solo si `config/tienda.modoDemo == true`. En la instalación de un comercio real no hay modal ni login anónimo: solo Google.
 
 ### Datos de la demo

@@ -18,14 +18,14 @@ Aunque hoy trabaje una sola persona, el repo se maneja como si fuera un equipo. 
 
 ### Etiquetas
 
-| Etiqueta | Uso |
-|---|---|
-| `tipo: funcionalidad` | Algo nuevo que ve el usuario |
-| `tipo: error` | Algo que no funciona como debería |
-| `tipo: tarea` | Configuración, refactor, documentación |
-| `área: tienda` · `área: admin` · `área: repartidor` · `área: backend` · `área: infra` | Qué parte del sistema toca |
-| `prioridad: alta` | Bloquea otras cosas |
-| `pendiente: cliente` | Necesita una respuesta del dueño del comercio |
+| Etiqueta                                                                              | Uso                                           |
+| ------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `tipo: funcionalidad`                                                                 | Algo nuevo que ve el usuario                  |
+| `tipo: error`                                                                         | Algo que no funciona como debería             |
+| `tipo: tarea`                                                                         | Configuración, refactor, documentación        |
+| `área: tienda` · `área: admin` · `área: repartidor` · `área: backend` · `área: infra` | Qué parte del sistema toca                    |
+| `prioridad: alta`                                                                     | Bloquea otras cosas                           |
+| `pendiente: cliente`                                                                  | Necesita una respuesta del dueño del comercio |
 
 ## 2. Ramas
 
@@ -54,17 +54,17 @@ Cuerpo opcional: qué y por qué, no cómo.
 Refs: #12
 ```
 
-| Tipo | Cuándo |
-|---|---|
-| `feat` | Funcionalidad nueva |
-| `fix` | Corrección de un error |
-| `docs` | Solo documentación |
-| `style` | Formato, sin cambiar lógica |
+| Tipo       | Cuándo                                     |
+| ---------- | ------------------------------------------ |
+| `feat`     | Funcionalidad nueva                        |
+| `fix`      | Corrección de un error                     |
+| `docs`     | Solo documentación                         |
+| `style`    | Formato, sin cambiar lógica                |
 | `refactor` | Reorganizar código sin cambiar lo que hace |
-| `test` | Agregar o corregir pruebas |
-| `chore` | Mantenimiento: dependencias, configuración |
-| `ci` | Workflows de GitHub Actions |
-| `perf` | Mejora de rendimiento |
+| `test`     | Agregar o corregir pruebas                 |
+| `chore`    | Mantenimiento: dependencias, configuración |
+| `ci`       | Workflows de GitHub Actions                |
+| `perf`     | Mejora de rendimiento                      |
 
 Alcances de este proyecto: `tienda`, `carrito`, `checkout`, `pagos`, `entregas`, `admin`, `repartidor`, `catalogo`, `temas`, `promos`, `auth`, `functions`, `reglas`, `infra`, `docs`.
 
