@@ -26,3 +26,8 @@ export function rutaEnIdioma(url: URL, destino: Idioma): string {
   else partes.splice(1, 0, destino);
   return partes.join('/') || `/${destino}/`;
 }
+
+/** Rellena variables en un texto: formatear('Hola {n}', { n: 3 }) → 'Hola 3'. */
+export function formatear(texto: string, valores: Record<string, string | number>): string {
+  return texto.replace(/\{(\w+)\}/g, (_, clave: string) => String(valores[clave] ?? `{${clave}}`));
+}
