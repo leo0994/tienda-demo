@@ -6,6 +6,7 @@
 import type { Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { cambiarCantidad, lineas, modoEntrega, vaciar } from '@/lib/carrito';
+import { productoVisible } from '@/lib/ajustesEnVivo';
 import { formatoColones, precioFinal, type ConfigTienda, type Producto } from '@/lib/modelo';
 import ImagenProducto from './ImagenProducto';
 import { rutaProducto } from './TarjetaProducto';
@@ -20,7 +21,9 @@ export default function CarritoVista({ productos, entregas, idioma }: Props) {
   const t = usarTraducciones(idioma);
   const c = (monto: number) => formatoColones(monto, idioma);
   const porCodigo = new Map(
-    productos.flatMap((p) => p.presentaciones.map((x) => [x.codigoBarras, { p, x }] as const)),
+    productos
+      .map(productoVisible)
+      .flatMap((p) => p.presentaciones.map((x) => [x.codigoBarras, { p, x }] as const)),
   );
   const filas = lineas.value.flatMap((l) => {
     const encontrado = porCodigo.get(l.codigoBarras);

@@ -11,6 +11,7 @@ import { lineas, modoEntrega, vaciar } from '@/lib/carrito';
 import { mensajeDeError } from '@/lib/errores';
 import { functions } from '@/lib/firebase';
 import type { Coordenadas } from '@/lib/mapas';
+import { ajustes, productoVisible } from '@/lib/ajustesEnVivo';
 import { formatoColones, precioFinal, type ConfigTienda, type Producto } from '@/lib/modelo';
 import { entrarDemo } from '@/lib/sesion';
 import MapaUbicacion from './MapaUbicacion';
@@ -61,12 +62,15 @@ export default function CheckoutVista({ idioma, productos, config }: Props) {
     if (!domicilio && metodo === 'datafono') setMetodo('tienda');
   }, [domicilio, metodo]);
 
+  const cambios = ajustes.value;
   const porCodigo = useMemo(
     () =>
       new Map(
-        productos.flatMap((p) => p.presentaciones.map((x) => [x.codigoBarras, { p, x }] as const)),
+        productos
+          .map(productoVisible)
+          .flatMap((p) => p.presentaciones.map((x) => [x.codigoBarras, { p, x }] as const)),
       ),
-    [productos],
+    [productos, cambios],
   );
   const filas = lineas.value.flatMap((l) => {
     const e = porCodigo.get(l.codigoBarras);

@@ -5,7 +5,7 @@
  */
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInAnonymously, signOut } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { configTienda, productos } from '../../src/datos/semilla';
@@ -80,6 +80,26 @@ describe('recorrido del cliente en la demo', () => {
     await llamar('asignarRolDemo', {});
     await auth.currentUser!.getIdToken(true);
     await expect(getDoc(doc(db, 'pedidos', idPedido))).rejects.toThrow();
+  });
+
+  it('el pedido usa el precio que el visitante cambió como admin', async () => {
+    const uid = auth.currentUser!.uid;
+    const editado = {
+      ...ron,
+      presentaciones: ron.presentaciones.map((p, i) =>
+        i === 0 ? { ...p, precio: 10000, precioOferta: 5000 } : p,
+      ),
+    };
+    await setDoc(doc(db, 'demoSesiones', uid, 'productos', ron.id), editado);
+    const r = await llamar<{ total: number }>('crearPedido', {
+      lineas: [
+        { productoId: ron.id, codigoBarras: ron.presentaciones[0]!.codigoBarras, cantidad: 1 },
+      ],
+      entrega: { modo: 'retiro' },
+      cliente: { nombre: 'Ana Prueba', telefono: '88888888' },
+      pago: { metodo: 'tienda' },
+    });
+    expect(r.total).toBe(5000);
   });
 
   it('rechaza un pedido fuera de cobertura', async () => {
