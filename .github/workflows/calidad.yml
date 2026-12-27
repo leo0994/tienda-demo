@@ -30,8 +30,9 @@ jobs:
           path: ~/.cache/firebase/emulators
           key: emuladores-${{ hashFiles('package-lock.json') }}
       - run: npm run test:reglas
-      - name: Cargar los datos de ejemplo en el emulador
-        run: npx firebase emulators:exec --only firestore --project demo-tienda "npm run semilla"
+      - run: npm ci --prefix functions
+      # Recorrido completo: sesión de la demo, cotizar y crear un pedido
+      - run: npm run test:integracion
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
