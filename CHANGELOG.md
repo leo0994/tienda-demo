@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Pruebas de punta a punta con Playwright (computadora y celular) en CI.
 - Panel → Productos: descargar el catálogo en CSV e importar un CSV con vista previa (nuevos, actualizados y con errores) que solo guarda al confirmar.
 - Tienda: menú del celular, Todos los productos, Mi cuenta (mis pedidos y volver a pedir), Iniciar sesión con Google, y los estados especiales: pago rechazado (subir otro comprobante, pagar al recibir o cancelar), pedido cancelado o no entregado, entregas pausadas, búsqueda sin resultados y fuera de cobertura.
 - Function `accionCliente` para que el cliente cancele un pedido pendiente o resuelva un pago rechazado.

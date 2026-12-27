@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Saltar la verificación de edad salvo en la prueba que la revisa
+async function comoMayorDeEdad(page: Page) {
+  await page.addInitScript(() => localStorage.setItem('mayorDeEdad', 'si'));
+}
+
+test('la portada abre el selector de apps', async ({ page }) => {
+  await page.goto('/es/');
+  await page.getByRole('button', { name: 'Ver demo' }).first().click();
+  const modal = page.getByRole('dialog', { name: '¿Qué app querés probar?' });
+  await expect(modal).toBeVisible();
+  await expect(modal.getByRole('link')).toHaveCount(3);
+});
+
+test('pide confirmar la mayoría de edad al entrar a la tienda', async ({ page }) => {
+  await page.goto('/es/tienda/');
+  const dialogo = page.getByRole('dialog', { name: '¿Sos mayor de 18 años?' });
+  await expect(dialogo).toBeVisible();
+  await dialogo.getByRole('button', { name: 'Sí, soy mayor de 18' }).click();
+  await expect(dialogo).toBeHidden();
+  await page.reload();
+  await expect(dialogo).toBeHidden();
+});
+
+test('agregar al carrito actualiza el contador y se mantiene entre páginas', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  await page.goto('/es/tienda/producto/hielo-glaciar/');
+  await page.getByRole('button', { name: 'Agregar uno' }).click();
+  await page.getByRole('button', { name: 'Agregar al carrito' }).click();
+  await expect(page.locator('.boton-carrito__cantidad')).toHaveText('2');
+  await page.goto('/es/tienda/carrito/');
+  await expect(page.getByRole('link', { name: 'Hielo Glaciar' }).first()).toBeVisible();
+  await expect(page.locator('.boton-carrito__cantidad')).toHaveText('2');
+});
+
+test('el carrito avisa cuánto falta para el envío gratis', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  await page.goto('/es/tienda/producto/hielo-glaciar/');
+  await page.getByRole('button', { name: 'Agregar al carrito' }).click();
+  await page.goto('/es/tienda/carrito/');
+  await expect(page.getByText(/Te faltan .* para envío gratis/)).toBeVisible();
+});
+
+test('la búsqueda ignora las tildes', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  await page.goto('/es/tienda/buscar/?q=tucan anejo');
+  await expect(page.getByRole('link', { name: 'Ron Tucán Añejo 7 años' }).first()).toBeVisible();
+});
+
+test('los filtros de una sección reducen la lista', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  await page.goto('/es/tienda/seccion/licores/');
+  const contador = page.getByText(/^\d+ productos$/);
+  const antes = Number((await contador.textContent())?.split(' ')[0]);
+  await page.getByLabel('En oferta').check();
+  await expect(contador).not.toHaveText(`${antes} productos`);
+});
+
+test('el idioma cambia y se recuerda en la raíz', async ({ page }) => {
+  await page.goto('/es/');
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/open online/i);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/en\/$/);
+});
+
+test('el modo oscuro se guarda', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/es/');
+  await page.getByRole('button', { name: 'Cambiar entre modo claro y oscuro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
+});
+
+test('en el celular, el menú muestra las secciones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'El menú hamburguesa es solo del celular');
+  await comoMayorDeEdad(page);
+  await page.goto('/es/tienda/');
+  await page.getByRole('button', { name: 'Abrir el menú' }).click();
+  const menu = page.locator('[data-menu-movil]');
+  await expect(menu.getByRole('link', { name: 'Ver todos los productos' })).toBeVisible();
+  await menu.getByRole('link', { name: /Cervezas/ }).click();
+  await expect(page).toHaveURL(/seccion\/cervezas/);
+});
+
+test('ninguna página de la tienda llama a Firebase sin entrar a la demo', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  const llamadas: string[] = [];
+  page.on('request', (r) => {
+    if (/googleapis\.com|firebaseio|cloudfunctions/.test(r.url())) llamadas.push(r.url());
+  });
+  for (const ruta of [
+    '/es/tienda/',
+    '/es/tienda/seccion/licores/',
+    '/es/tienda/producto/ron-tucan-anejo/',
+  ]) {
+    await page.goto(ruta);
+  }
+  expect(llamadas).toEqual([]);
+});
