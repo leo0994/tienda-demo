@@ -60,3 +60,58 @@ export function validarEdicion(
     },
   };
 }
+
+export type ErrorProducto = ErrorEdicion | 'nombre_vacio' | 'sin_seccion' | 'sin_presentacion';
+
+/**
+ * Revisa el formulario completo de producto (wireframe AdminProductoForm).
+ * Se pueden cambiar textos, marca, secciones y presentaciones; el id y
+ * los códigos de barras de las presentaciones que ya existen no cambian.
+ * Las presentaciones nuevas traen su propio código (ver codigoInterno).
+ */
+export function validarProductoCompleto(
+  base: Producto,
+  editado: Producto,
+  seccionesValidas: string[],
+): { ok: true; producto: Producto } | { ok: false; error: ErrorProducto; codigoBarras?: string } {
+  const nombre = { es: editado.nombre.es.trim(), en: editado.nombre.en?.trim() ?? '' };
+  if (!nombre.es) return { ok: false, error: 'nombre_vacio' };
+  const seccionIds = editado.seccionIds.filter((s) => seccionesValidas.includes(s));
+  if (seccionIds.length === 0) return { ok: false, error: 'sin_seccion' };
+  if (editado.presentaciones.length === 0) return { ok: false, error: 'sin_presentacion' };
+
+  const precios = validarEdicion({ ...base, presentaciones: editado.presentaciones }, editado);
+  if (!precios.ok) return precios;
+
+  return {
+    ok: true,
+    producto: {
+      ...precios.producto,
+      id: base.id,
+      creadoEn: base.creadoEn,
+      imagen: base.imagen,
+      nombre,
+      marca: editado.marca.trim() || base.marca,
+      descripcion: {
+        es: editado.descripcion.es.trim(),
+        en: editado.descripcion.en?.trim() ?? '',
+      },
+      seccionIds,
+      esAlcohol: Boolean(editado.esAlcohol),
+      presentaciones: precios.producto.presentaciones.map((p) => ({
+        ...p,
+        nombre: { es: p.nombre.es.trim() || '—', en: p.nombre.en?.trim() ?? '' },
+      })),
+    },
+  };
+}
+
+/**
+ * Código para una presentación nueva: EAN-13 con prefijo 200 (uso
+ * interno de GS1), así nunca choca con un producto real.
+ */
+export function codigoInterno(aleatorio: () => number = Math.random): string {
+  const doce = '2009' + String(Math.floor(aleatorio() * 1e8)).padStart(8, '0');
+  const suma = [...doce].reduce((acc, d, i) => acc + Number(d) * (i % 2 === 0 ? 1 : 3), 0);
+  return doce + ((10 - (suma % 10)) % 10);
+}
