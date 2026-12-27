@@ -33,6 +33,12 @@ export interface ConfigTienda {
     compraMinima: Colones;
     envioGratisDesde: Colones | null;
     pausadas: boolean;
+    /**
+     * Qué hace el repartidor si el pedido trae licor y el cliente no
+     * muestra la cédula (wireframe RepartidorNoEntregado).
+     * PENDIENTE: lo define cada comercio; por defecto, preguntar.
+     */
+    sinCedula?: 'preguntar' | 'sinAlcohol' | 'devolver';
   };
   sucursalPrincipal: string;
   /** Punto de salida de las motos, para calcular el envío. */

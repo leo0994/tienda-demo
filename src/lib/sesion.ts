@@ -37,6 +37,29 @@ export async function entrarDemo(): Promise<User> {
   return usuario;
 }
 
+/** La cuenta entró, pero no tiene el rol que pide esta pantalla. */
+export class SinAcceso extends Error {
+  constructor(readonly correo: string | null) {
+    super('sin_acceso');
+  }
+}
+
+/**
+ * Sesión para el panel y la app del repartidor. En la demo entra solo;
+ * en una tienda real exige una cuenta con el rol (custom claim `rol`).
+ */
+export async function sesionDelEquipo(
+  modoDemo: boolean,
+  papeles: ('admin' | 'repartidor')[],
+): Promise<User> {
+  if (modoDemo) return entrarDemo();
+  const usuario = await usuarioListo();
+  if (!usuario) throw new SinAcceso(null);
+  const { claims } = await usuario.getIdTokenResult();
+  if (!papeles.includes(claims.rol as 'admin')) throw new SinAcceso(usuario.email);
+  return usuario;
+}
+
 /** "Reiniciar demo": borra la burbuja en el servidor y cierra la sesión. */
 export async function reiniciarDemo(): Promise<void> {
   const usuario = await usuarioListo();

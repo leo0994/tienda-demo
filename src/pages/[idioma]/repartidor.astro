@@ -12,11 +12,16 @@ export function getStaticPaths() {
 
 const idioma = Astro.params.idioma as Idioma;
 const t = usarTraducciones(idioma);
+const config = obtenerConfig();
 ---
 
 <Base idioma={idioma} app="repartidor" titulo={`${t('repartidor.titulo')} · ${t('marca.nombre')}`}>
   <div class="contenedor contenedor--angosto pagina-app">
-    <h1>{t('repartidor.titulo')}</h1>
-    <AppRepartidor client:only="preact" idioma={idioma} modoDemo={obtenerConfig().modoDemo} />
+    <AppRepartidor
+      client:only="preact"
+      idioma={idioma}
+      modoDemo={config.modoDemo}
+      sinCedula={config.entregas.sinCedula ?? 'preguntar'}
+    />
   </div>
 </Base>

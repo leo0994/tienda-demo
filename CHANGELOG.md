@@ -12,6 +12,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- App del repartidor igual a los wireframes: moto y estado arriba, entrega actual con mini mapa, Waze, Maps y Llamar, lista de siguientes y la hoja "No se pudo entregar" con la regla configurable para pedidos con licor sin cédula (`config.entregas.sinCedula`).
+- Acción `entregarSinAlcohol` en la máquina de estados: entrega solo lo que no es alcohol.
+- Pantalla de acceso denegado en el panel y en la app del repartidor para cuentas sin rol (tienda real).
 - Capturas de la tienda y del panel en el README.
 - Pruebas de punta a punta con Playwright (computadora y celular) en CI.
 - Panel → Productos: descargar el catálogo en CSV e importar un CSV con vista previa (nuevos, actualizados y con errores) que solo guarda al confirmar.

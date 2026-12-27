@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
-import { auth } from '@/lib/firebase';
 import { formatoColones } from '@/lib/modelo';
 import type { Pedido } from '@/lib/pedidos';
 import { escucharPedidos } from '@/lib/pedidosEnVivo';
@@ -13,7 +12,8 @@ import {
   type Periodo,
   type PedidoResumen,
 } from '@/lib/resumen';
-import { entrarDemo } from '@/lib/sesion';
+import { SinAcceso, sesionDelEquipo } from '@/lib/sesion';
+import AccesoDenegado from './AccesoDenegado';
 
 const PERIODOS: Periodo[] = ['hoy', 'semana', 'mes'];
 
@@ -25,14 +25,14 @@ export default function ResumenVentas({ idioma, modoDemo }: { idioma: Idioma; mo
   const t = usarTraducciones(idioma);
   const c = (n: number) => formatoColones(n, idioma);
   const [pedidos, setPedidos] = useState<PedidoResumen[] | null>(null);
+  const [sinAcceso, setSinAcceso] = useState<SinAcceso | null>(null);
   const [periodo, setPeriodo] = useState<Periodo>('hoy');
   const [error, setError] = useState('');
 
   useEffect(() => {
     let dejar = () => {};
-    void (modoDemo ? entrarDemo() : Promise.resolve(auth.currentUser))
+    void sesionDelEquipo(modoDemo, ['admin'])
       .then((usuario) => {
-        if (!usuario) throw new Error('sin_sesion');
         dejar = escucharPedidos(
           'admin',
           usuario.uid,
@@ -41,7 +41,7 @@ export default function ResumenVentas({ idioma, modoDemo }: { idioma: Idioma; mo
           () => setError(t('admin.errorCarga')),
         );
       })
-      .catch(() => setError(t('admin.errorCarga')));
+      .catch((e) => (e instanceof SinAcceso ? setSinAcceso(e) : setError(t('admin.errorCarga'))));
     return () => dejar();
   }, [modoDemo]);
 
@@ -60,6 +60,7 @@ export default function ResumenVentas({ idioma, modoDemo }: { idioma: Idioma; mo
     URL.revokeObjectURL(enlace.href);
   }
 
+  if (sinAcceso) return <AccesoDenegado idioma={idioma} correo={sinAcceso.correo} />;
   if (error) return <p class="aviso-error">{error}</p>;
   if (!r || !pedidos) return <p class="aviso-vacio">{t('admin.cargando')}</p>;
 
