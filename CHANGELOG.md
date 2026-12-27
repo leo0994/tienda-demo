@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Panel → formulario completo de producto (textos en los dos idiomas, marca, secciones y presentaciones nuevas con código interno), Contenido, Temas y promos, Crear promoción y Anuncios.
+- Temas nuevos: Amor y amistad, Día de la Madre y Día del Padre.
+- El banner del inicio es un carrusel de diapositivas y su contenido, igual que el orden de los bloques, sale de `src/datos/contenido.ts`.
 - Panel → Secciones (ordenar, renombrar en los dos idiomas, ocultar, mostrar en el inicio, mayoría de edad; en la demo se refleja en el menú del visitante), Entregas y tarifas (mapa con el radio de cobertura) y Usuarios y roles (Function `asignarRol`). En la demo, la configuración se ve pero no se guarda.
 - Panel con menú lateral (computadora) y barra inferior (celular). Pedidos en tabla con filtros y cifras del día; detalle del pedido con mapa, comprobante para ampliar, notas internas, historial e imprimir; resumen de ventas por día, semana o mes con exportación a CSV.
 - Panel → Productos: cambiar precios y ofertas, marcar agotado, destacar u ocultar. En la demo, los cambios quedan en la burbuja del visitante y se ven en su tienda, su carrito y sus pedidos.

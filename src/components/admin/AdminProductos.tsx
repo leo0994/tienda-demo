@@ -317,6 +317,9 @@ function FilaProducto({
             {t('productos.restaurar')}
           </button>
         )}
+        <a href={`/${idioma}/admin/producto/?id=${base.id}`} class="boton-borde">
+          {t('productoForm.editarTodo')}
+        </a>
         <a href={rutaProducto(idioma, base.id)} target="_blank" class="enlace-boton">
           {t('productos.verEnTienda')}
         </a>

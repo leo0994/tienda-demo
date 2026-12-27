@@ -1,0 +1,153 @@
+---
+/** Panel: temas de temporada y promos (wireframe AdminTemas). */
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { promosEjemplo } from '@/datos/ejemplosPanel';
+import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
+import { textoEn, usarTraducciones } from '@/i18n/utils';
+import { rangos, temaPorFecha, temas } from '@/lib/temas';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+const hoy = temaPorFecha(new Date());
+const fecha = (m: [number, number]) =>
+  `${String(m[1]).padStart(2, '0')}/${String(m[0]).padStart(2, '0')}`;
+// Colores de muestra (los mismos de src/styles/temas.css)
+const colores: Record<string, { boton: string; claro: string; oscuro: string }> = {
+  clasico: { boton: '#c2a35a', claro: '#f1ede4', oscuro: '#1a120d' },
+  navidad: { boton: '#b3202a', claro: '#e6efe6', oscuro: '#0f2a1a' },
+  halloween: { boton: '#e0701b', claro: '#f1e6f3', oscuro: '#2a1433' },
+  patrias: { boton: '#002b7f', claro: '#e8edf7', oscuro: '#0b1a3a' },
+  amor: { boton: '#c2185b', claro: '#f8e6ee', oscuro: '#331520' },
+  madre: { boton: '#8e5bb5', claro: '#f1eaf6', oscuro: '#261a30' },
+  padre: { boton: '#1f4e79', claro: '#e6eef5', oscuro: '#0f1f2e' },
+};
+---
+
+<LayoutAdmin idioma={idioma} actual="temas" titulo={t('temasAdmin.titulo')}>
+  <h1 class="titulo-admin">{t('temasAdmin.titulo')}</h1>
+  <p class="aviso-envio">{t('temasAdmin.activarDemo')}</p>
+
+  <div class="detalle-admin__grilla">
+    <ul class="lista-temas" role="list">
+      {temas.map((tema) => {
+        const rango = rangos.find((r) => r.tema === tema);
+        const c = colores[tema]!;
+        return (
+          <li class="tarjeta-tema">
+            <div
+              class="tarjeta-tema__muestra"
+              style={`background: linear-gradient(135deg, ${c.claro} 50%, ${c.oscuro} 50%)`}
+            >
+              <span style={`background: ${c.boton}`} />
+            </div>
+            <div class="tarjeta-tema__datos">
+              <strong>{t(`temporada.${tema}` as ClaveUI)}</strong>
+              <small>
+                {rango ? `${fecha(rango.desde)} – ${fecha(rango.hasta)}` : t('temasAdmin.base')}
+                {tema === 'padre' && ` · ${t('temasAdmin.fechaAprox')}`}
+              </small>
+              <span
+                class={`chip ${hoy === tema ? 'chip--entregado' : rango ? 'chip--pendiente' : ''}`}
+              >
+                {hoy === tema
+                  ? t('temasAdmin.activo')
+                  : rango
+                    ? t('temasAdmin.programado')
+                    : t('temasAdmin.base')}
+              </span>
+            </div>
+            <dl class="tarjeta-tema__colores">
+              <div>
+                <dt>{t('temasAdmin.boton')}</dt>
+                <dd style={`background: ${c.boton}`} />
+              </div>
+              <div>
+                <dt>{t('temasAdmin.fondoClaro')}</dt>
+                <dd style={`background: ${c.claro}`} />
+              </div>
+              <div>
+                <dt>{t('temasAdmin.fondoOscuro')}</dt>
+                <dd style={`background: ${c.oscuro}`} />
+              </div>
+              <div>
+                <dt>{t('temasAdmin.marca')}</dt>
+                <dd style="background: #c2a35a" />
+              </div>
+            </dl>
+            <div class="tarjeta-tema__acciones">
+              <a
+                class="boton-borde"
+                href={`/${idioma}/tienda/`}
+                data-vista-tema={tema}
+                target="_blank"
+              >
+                {t('temasAdmin.vistaPrevia')}
+              </a>
+              <button type="button" class="boton-principal-grande" data-activar-tema={tema}>
+                {t('temasAdmin.activarAhora')}
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+
+    <section class="caja">
+      <h2>{t('temasAdmin.promos')}</h2>
+      <fieldset class="detalle-admin__columna sin-borde" disabled>
+        <label class="casilla">
+          <input type="checkbox" checked />
+          {t('temasAdmin.barra')}
+        </label>
+        <label class="campo">
+          {t('temasAdmin.textoBarra')}
+          <input value={textoEn(promosEjemplo[1]!.nombre, idioma)} />
+        </label>
+      </fieldset>
+      <h3 class="caja__subtitulo">{t('temasAdmin.promosActivas')}</h3>
+      <ul class="motos" role="list">
+        {promosEjemplo.map((p) => (
+          <li class="motos__fila caja-promo">
+            <span>
+              <strong>{textoEn(p.nombre, idioma)}</strong>
+              <br />
+              <small>{textoEn(p.detalle, idioma)}</small>
+            </span>
+            <span class="insignia-producto insignia-producto--en-linea">{p.etiqueta}</span>
+          </li>
+        ))}
+      </ul>
+      <small class="ficha__descripcion">{t('temasAdmin.tipos')}</small>
+      <a class="boton-borde" href={`/${idioma}/admin/promo/`}>
+        {t('temasAdmin.crearPromo')}
+      </a>
+    </section>
+  </div>
+  <p role="status" class="aviso-envio aviso-envio--listo" data-aviso-tema hidden>
+    {t('temasAdmin.activado')}
+  </p>
+</LayoutAdmin>
+
+<script>
+  // Vista previa y "Activar ahora": en la demo, el tema cambia solo en este navegador
+  document
+    .querySelectorAll<HTMLElement>('[data-vista-tema]')
+    .forEach((enlace) =>
+      enlace.addEventListener('click', () =>
+        localStorage.setItem('temaDemo', enlace.dataset.vistaTema ?? 'auto'),
+      ),
+    );
+  document.querySelectorAll<HTMLButtonElement>('[data-activar-tema]').forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const tema = boton.dataset.activarTema ?? 'auto';
+      localStorage.setItem('temaDemo', tema);
+      document.documentElement.dataset.temporada = tema;
+      const aviso = document.querySelector<HTMLElement>('[data-aviso-tema]');
+      if (aviso) aviso.hidden = false;
+    }),
+  );
+</script>

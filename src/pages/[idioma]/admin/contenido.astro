@@ -1,0 +1,117 @@
+---
+/** Panel: contenido de la web (wireframe AdminContenido). Solo lectura por ahora. */
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { bloques, diapositivas } from '@/datos/contenido';
+import { paginas } from '@/datos/paginas';
+import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+const config = obtenerConfig();
+const d = diapositivas[0]!;
+---
+
+<LayoutAdmin idioma={idioma} actual="contenido" titulo={t('contenido.titulo')}>
+  <div class="detalle-admin">
+    <div class="detalle-admin__cabecera">
+      <h1>{t('contenido.titulo')}</h1>
+      <div class="detalle-admin__botones">
+        <a class="boton-borde" href={`/${idioma}/tienda/`} target="_blank">
+          {t('productoForm.vistaPrevia')}
+        </a>
+        <button type="button" class="boton-principal-grande" disabled>
+          {t('contenido.publicar')}
+        </button>
+      </div>
+    </div>
+    <p class="aviso-envio">{config.modoDemo ? t('admin.bloqueado') : t('contenido.pendiente')}</p>
+
+    <div class="detalle-admin__grilla">
+      <div class="detalle-admin__columna">
+        <section class="caja">
+          <h2>{t('contenido.bloques')}</h2>
+          <ol class="lista-secciones" role="list">
+            {bloques.map((b, i) => (
+              <li class="fila-seccion">
+                <span class="fila-seccion__numero">{i + 1}</span>
+                <strong>{t(`bloque.${b.id}` as ClaveUI)}</strong>
+                <span class={`chip ${b.visible ? 'chip--entregado' : 'chip--cancelado'}`}>
+                  {t(b.visible ? 'contenido.visible' : 'contenido.oculto')}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section class="caja">
+          <h2>{t('contenido.paginas')}</h2>
+          <ul class="motos" role="list">
+            {paginas.map((p) => (
+              <li class="motos__fila">
+                <span>{textoEn(p.titulo, idioma)}</span>
+                <a href={`/${idioma}/tienda/${p.id}/`} target="_blank">
+                  {t('contenido.verPagina')} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <fieldset class="caja" disabled>
+          <h2>{t('contenido.datos')}</h2>
+          <div class="campos campos--dos">
+            <label class="campo">
+              {t('contenido.horario')}
+              <input value={textoEn(config.horario, idioma)} />
+            </label>
+            <label class="campo">
+              {t('contenido.whatsapp')}
+              <input value={config.whatsapp} />
+            </label>
+            <label class="campo">
+              {t('contenido.sinpe')}
+              <input value={config.sinpe.numero} />
+            </label>
+            <label class="campo">
+              {t('contenido.titular')}
+              <input value={config.sinpe.titular} />
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <fieldset class="caja" disabled>
+        <h2>{formatear(t('contenido.banner'), { n: 1, total: diapositivas.length })}</h2>
+        <div class="fotos-producto__subir fotos-producto__subir--ancho">
+          {t('contenido.imagen')}
+        </div>
+        <label class="campo">
+          {t('contenido.tituloCampo')}
+          <input value={textoEn(d.titulo, idioma)} />
+        </label>
+        <label class="campo">
+          {t('contenido.subtitulo')}
+          <textarea rows="3">{textoEn(d.subtitulo, idioma)}</textarea>
+        </label>
+        <div class="campos campos--dos">
+          <label class="campo">
+            {t('contenido.boton')}
+            <input value={textoEn(d.boton, idioma)} />
+          </label>
+          <label class="campo">
+            {t('contenido.enlace')}
+            <input value={d.enlace} />
+          </label>
+        </div>
+        <label class="casilla">
+          <input type="checkbox" checked={d.activa} />
+          {t('contenido.activa')}
+        </label>
+      </fieldset>
+    </div>
+  </div>
+</LayoutAdmin>

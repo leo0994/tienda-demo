@@ -42,6 +42,25 @@ export const menuAdmin: OpcionMenu[] = [
     icono: 'M4 6h16M4 12h16M4 18h10',
   },
   {
+    id: 'contenido',
+    ruta: 'contenido/',
+    clave: 'admin.menu.contenido',
+    icono: 'M4 4h16v16H4zM4 9h16M9 9v11',
+  },
+  {
+    id: 'anuncios',
+    ruta: 'anuncios/',
+    clave: 'admin.menu.anuncios',
+    icono: 'M4 6h16v12H4zM10 9l5 3-5 3z',
+  },
+  {
+    id: 'temas',
+    ruta: 'temas/',
+    clave: 'admin.menu.temas',
+    icono:
+      'M12 3a9 9 0 1 0 9 9c0-1.5-1.5-2-3-2h-2a2 2 0 0 1-2-2V6c0-1.5-.5-3-2-3zM7.5 12h.01M12 7.5h.01M16.5 12h.01',
+  },
+  {
     id: 'entregas',
     ruta: 'entregas/',
     clave: 'admin.menu.entregas',
