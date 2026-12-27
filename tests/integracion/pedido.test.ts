@@ -86,6 +86,29 @@ describe('recorrido del cliente en la demo', () => {
     expect(notas.docs[0]?.data().texto).toBe('Llamar al llegar');
   });
 
+  it('con el SINPE rechazado, el cliente sube otro comprobante', async () => {
+    const r = await llamar<{ id: string }>('crearPedido', {
+      lineas: [
+        { productoId: ron.id, codigoBarras: ron.presentaciones[0]!.codigoBarras, cantidad: 1 },
+      ],
+      entrega: { modo: 'retiro' },
+      cliente: { nombre: 'Ana Prueba', telefono: '88888888' },
+      pago: { metodo: 'sinpe', comprobante: '/demo/comprobante-sinpe.svg' },
+    });
+    await llamar('cambiarEstadoPedido', { pedidoId: r.id, accion: 'rechazarPago' });
+    await llamar('accionCliente', {
+      pedidoId: r.id,
+      accion: 'reenviarComprobante',
+      comprobante: '/demo/comprobante-sinpe.svg',
+    });
+    const pedido = (await getDoc(doc(db, 'pedidos', r.id))).data();
+    expect(pedido?.pago.estado).toBe('por_revisar');
+    expect(
+      (await llamar<{ estado: string }>('accionCliente', { pedidoId: r.id, accion: 'cancelar' }))
+        .estado,
+    ).toBe('cancelado');
+  });
+
   it('reiniciar la demo borra los pedidos de la burbuja', async () => {
     await llamar('reiniciarBurbuja', {});
     // La sesión se borró: como en la app, se cierra y entra un usuario nuevo

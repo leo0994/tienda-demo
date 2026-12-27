@@ -11,7 +11,7 @@ import { HttpsError, onCall, onRequest, type CallableRequest } from 'firebase-fu
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { idInventario, type ConfigTienda, type Inventario, type Producto } from '@/lib/modelo';
 import { borrarConsulta, sembrar } from './demo/sembrar';
-import { aplicarAccion, ErrorEstado, type Papel } from './negocio/estados';
+import { aplicarAccion, aplicarAccionCliente, ErrorEstado, type Papel } from './negocio/estados';
 import {
   calcularEnvio,
   calcularPedido,
@@ -417,4 +417,53 @@ export const asignarRol = onCall(async (req) => {
     { merge: true },
   );
   return { ok: true };
+});
+
+/**
+ * Acciones del cliente sobre su propio pedido (wireframe PagoRechazado):
+ * cancelar mientras está pendiente, o subir otro comprobante / pagar al
+ * recibir si la tienda rechazó el SINPE.
+ */
+export const accionCliente = onCall(async (req) => {
+  const uid = exigirSesion(req);
+  try {
+    const { pedidoId, accion, comprobante } = (req.data ?? {}) as {
+      pedidoId?: string;
+      accion?: string;
+      comprobante?: string;
+    };
+    if (!pedidoId || !accion) throw new ErrorEstado('accion_invalida');
+    const ref = db.doc(`pedidos/${pedidoId}`);
+    const resultado = await db.runTransaction(async (tx) => {
+      const doc = await tx.get(ref);
+      if (!doc.exists || doc.data()?.clienteUid !== uid)
+        throw new HttpsError('not-found', 'pedido_no_existe');
+      const pedido = doc.data() as Parameters<typeof aplicarAccionCliente>[0];
+      const cambio = aplicarAccionCliente(pedido, accion);
+      if (accion === 'reenviarComprobante' && !comprobante) throw new ErrorPedido('pago_invalido');
+      const ahora = Timestamp.now();
+      tx.update(ref, {
+        estado: cambio.estado,
+        actualizadoEn: ahora,
+        ...(cambio.pago
+          ? { 'pago.metodo': cambio.pago.metodo, 'pago.estado': cambio.pago.estado }
+          : {}),
+        ...(accion === 'reenviarComprobante'
+          ? { 'pago.comprobante': String(comprobante).slice(0, 300) }
+          : {}),
+        historial: FieldValue.arrayUnion({
+          estado: cambio.estado,
+          accion,
+          en: ahora,
+          por: uid,
+          ...(accion === 'cancelar' ? { nota: 'cliente' } : {}),
+        }),
+      });
+      return { estado: cambio.estado };
+    });
+    await tocarBurbuja(uid);
+    return resultado;
+  } catch (error) {
+    aHttps(error);
+  }
 });

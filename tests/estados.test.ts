@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aplicarAccion,
+  aplicarAccionCliente,
   ErrorEstado,
   type PedidoParaEstado,
 } from '../functions/src/negocio/estados';
@@ -80,5 +81,33 @@ describe('máquina de estados del pedido', () => {
 
   it('rechazar el pago deja el pedido pendiente', () => {
     expect(aplicarAccion(base, 'rechazarPago', ['admin']).estado).toBe('pendiente');
+  });
+});
+
+describe('acciones del cliente', () => {
+  const rechazado = { ...base, pago: { metodo: 'sinpe', estado: 'rechazado' } };
+
+  it('con el comprobante rechazado puede subir otro o pagar al recibir', () => {
+    expect(aplicarAccionCliente(rechazado, 'reenviarComprobante').pago).toEqual({
+      metodo: 'sinpe',
+      estado: 'por_revisar',
+    });
+    expect(aplicarAccionCliente(rechazado, 'pagarAlRecibir').pago).toEqual({
+      metodo: 'datafono',
+      estado: 'al_recibir',
+    });
+    const retiro = { ...rechazado, entrega: { modo: 'retiro' as const } };
+    expect(aplicarAccionCliente(retiro, 'pagarAlRecibir').pago?.metodo).toBe('tienda');
+  });
+
+  it('solo cancela mientras está pendiente', () => {
+    expect(aplicarAccionCliente(base, 'cancelar').estado).toBe('cancelado');
+    expect(error(() => aplicarAccionCliente({ ...base, estado: 'confirmado' }, 'cancelar'))).toBe(
+      'transicion_invalida',
+    );
+  });
+
+  it('no cambia el pago si no fue rechazado', () => {
+    expect(error(() => aplicarAccionCliente(base, 'pagarAlRecibir'))).toBe('transicion_invalida');
   });
 });

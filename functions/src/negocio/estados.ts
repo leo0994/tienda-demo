@@ -115,3 +115,36 @@ export function aplicarAccion(
     devolverStock: accion === 'cancelar' && stockDescontado(pedido.estado),
   };
 }
+
+export type AccionCliente = 'reenviarComprobante' | 'pagarAlRecibir' | 'cancelar';
+
+/**
+ * Lo que el cliente puede hacer con su pedido (wireframe PagoRechazado):
+ * mientras está pendiente, cancelarlo; si la tienda rechazó el
+ * comprobante, subir otro o pasarse a pagar al recibir.
+ */
+export function aplicarAccionCliente(
+  pedido: PedidoParaEstado,
+  accion: string,
+): { estado: EstadoPedido; pago?: { metodo: string; estado: string } } {
+  if (pedido.estado !== 'pendiente') throw new ErrorEstado('transicion_invalida');
+  const rechazado = pedido.pago.estado === 'rechazado';
+  switch (accion) {
+    case 'cancelar':
+      return { estado: 'cancelado' };
+    case 'reenviarComprobante':
+      if (!rechazado) throw new ErrorEstado('transicion_invalida');
+      return { estado: 'pendiente', pago: { metodo: 'sinpe', estado: 'por_revisar' } };
+    case 'pagarAlRecibir':
+      if (!rechazado) throw new ErrorEstado('transicion_invalida');
+      return {
+        estado: 'pendiente',
+        pago: {
+          metodo: pedido.entrega.modo === 'domicilio' ? 'datafono' : 'tienda',
+          estado: 'al_recibir',
+        },
+      };
+    default:
+      throw new ErrorEstado('accion_invalida');
+  }
+}
