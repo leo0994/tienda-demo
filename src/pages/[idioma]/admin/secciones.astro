@@ -1,0 +1,27 @@
+---
+import AdminSecciones from '@/components/admin/AdminSecciones';
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig, obtenerSecciones, productosDeSeccion } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+const secciones = obtenerSecciones();
+const cuentas = Object.fromEntries(secciones.map((s) => [s.id, productosDeSeccion(s.id).length]));
+---
+
+<LayoutAdmin idioma={idioma} actual="secciones" titulo={t('secciones.admin')}>
+  <h1 class="titulo-admin">{t('secciones.admin')}</h1>
+  <AdminSecciones
+    client:only="preact"
+    idioma={idioma}
+    modoDemo={obtenerConfig().modoDemo}
+    secciones={secciones}
+    cuentas={cuentas}
+  />
+</LayoutAdmin>

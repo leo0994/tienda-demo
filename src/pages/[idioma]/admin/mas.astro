@@ -1,0 +1,66 @@
+---
+/** "Más" en el celular: el resto del menú del panel. */
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { menuAdmin } from '@/lib/menuAdmin';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<LayoutAdmin idioma={idioma} actual="mas" titulo={t('admin.mas.titulo')}>
+  <h1 class="titulo-admin">{t('admin.mas.titulo')}</h1>
+  <ul class="lista-mas" role="list">
+    {menuAdmin.map((o) => (
+      <li>
+        <a href={`/${idioma}/admin/${o.ruta}`}>
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d={o.icono} />
+          </svg>
+          {t(o.clave)}
+        </a>
+      </li>
+    ))}
+    <li>
+      <a href={`/${idioma}/tienda/`}>{t('admin.menu.verTienda')} ↗</a>
+    </li>
+  </ul>
+</LayoutAdmin>
+
+<style>
+  .lista-mas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-2);
+  }
+  .lista-mas a {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+    min-height: 56px;
+    padding: 0 var(--espacio-4);
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    color: var(--texto);
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>

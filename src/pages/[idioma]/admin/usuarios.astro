@@ -1,0 +1,19 @@
+---
+import AdminUsuarios from '@/components/admin/AdminUsuarios';
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<LayoutAdmin idioma={idioma} actual="usuarios" titulo={t('usuarios.titulo')}>
+  <h1 class="titulo-admin">{t('usuarios.titulo')}</h1>
+  <AdminUsuarios client:only="preact" idioma={idioma} modoDemo={obtenerConfig().modoDemo} />
+</LayoutAdmin>

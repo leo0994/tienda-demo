@@ -1906,3 +1906,128 @@ button.panel__aviso {
     break-inside: avoid;
   }
 }
+
+/* ── Panel: secciones, entregas y usuarios ────────────────── */
+.admin-secciones {
+  display: grid;
+  gap: var(--espacio-5);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .admin-secciones {
+    grid-template-columns: 1fr 400px;
+  }
+}
+.admin-secciones__aviso {
+  grid-column: 1 / -1;
+}
+.lista-secciones {
+  list-style: none;
+  margin: var(--espacio-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espacio-2);
+}
+.fila-seccion {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--superficie);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+}
+.fila-seccion--activa {
+  border-color: var(--marca);
+}
+.fila-seccion__orden {
+  display: flex;
+  flex-direction: column;
+}
+.fila-seccion__orden button {
+  width: 32px;
+  height: 24px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
+}
+.fila-seccion__orden button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.fila-seccion__datos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fila-seccion__datos small {
+  color: var(--texto-secundario);
+}
+.form-seccion {
+  position: sticky;
+  top: 9rem;
+}
+.campos--dos {
+  grid-template-columns: 1fr 1fr;
+}
+.campo select {
+  min-height: 48px;
+}
+.admin-entregas {
+  display: grid;
+  gap: var(--espacio-5);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .admin-entregas {
+    grid-template-columns: 1.3fr 1fr;
+  }
+}
+.admin-entregas__mapa {
+  position: relative;
+  min-height: 420px;
+  border-radius: var(--radio-grande);
+  border: 1px solid var(--borde);
+  overflow: hidden;
+}
+.admin-entregas__leyenda {
+  position: absolute;
+  left: var(--espacio-3);
+  bottom: var(--espacio-3);
+  right: var(--espacio-3);
+  z-index: 500;
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-chico);
+  background: var(--superficie);
+  font-size: 0.8125rem;
+}
+fieldset.caja {
+  margin: 0;
+  min-width: 0;
+}
+fieldset:disabled {
+  opacity: 0.75;
+}
+.motos__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sin-borde {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.caja__nota {
+  padding: var(--espacio-3) var(--espacio-4);
+}
