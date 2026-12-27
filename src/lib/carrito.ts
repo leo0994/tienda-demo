@@ -78,3 +78,25 @@ export function cambiarCantidad(codigoBarras: string, cantidad: number): void {
 export function vaciar(): void {
   lineas.value = [];
 }
+
+/**
+ * "Volver a pedir": agrega al carrito lo que sigue disponible de un
+ * pedido anterior, con los precios de hoy (el carrito solo guarda
+ * códigos). Devuelve cuántos productos ya no se pueden pedir.
+ */
+export function volverAPedir(
+  anteriores: { productoId: string; codigoBarras: string; cantidad: number }[],
+  disponible: (productoId: string, codigoBarras: string) => boolean,
+): { agregados: number; faltantes: number } {
+  let agregados = 0;
+  let faltantes = 0;
+  for (const l of anteriores) {
+    if (disponible(l.productoId, l.codigoBarras)) {
+      agregar(l.productoId, l.codigoBarras, l.cantidad);
+      agregados += 1;
+    } else {
+      faltantes += 1;
+    }
+  }
+  return { agregados, faltantes };
+}

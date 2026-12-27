@@ -15,7 +15,7 @@ import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '@/lib/firebase';
 import type { Pedido } from '@/lib/pedidos';
 
-export type Vista = 'admin' | 'repartidor';
+export type Vista = 'admin' | 'repartidor' | 'cliente';
 
 /**
  * En la demo se leen los pedidos de la burbuja (ADR-0004); en una tienda
@@ -25,6 +25,7 @@ function consulta(vista: Vista, uid: string, modoDemo: boolean): Query {
   const pedidos = collection(db, 'pedidos');
   if (modoDemo) return query(pedidos, where('demoSesion', '==', uid));
   if (vista === 'repartidor') return query(pedidos, where('repartidorUid', '==', uid));
+  if (vista === 'cliente') return query(pedidos, where('clienteUid', '==', uid));
   return query(pedidos, orderBy('creadoEn', 'desc'), limit(100));
 }
 

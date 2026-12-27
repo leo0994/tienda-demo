@@ -29,6 +29,7 @@ interface Props {
 export default function CheckoutVista({ idioma, productos, config }: Props) {
   const t = usarTraducciones(idioma);
   const c = (n: number) => formatoColones(n, idioma);
+  if (config.entregas.pausadas && modoEntrega.value === 'domicilio') modoEntrega.value = 'retiro';
   const domicilio = modoEntrega.value === 'domicilio';
 
   const [nombre, setNombre] = useState('');
@@ -195,9 +196,13 @@ export default function CheckoutVista({ idioma, productos, config }: Props) {
                 role="radio"
                 aria-checked={modoEntrega.value === modo}
                 class={`pestana${modoEntrega.value === modo ? ' pestana--activa' : ''}`}
+                disabled={modo === 'domicilio' && config.entregas.pausadas}
                 onClick={() => (modoEntrega.value = modo)}
               >
                 {t(modo === 'domicilio' ? 'carrito.domicilio' : 'carrito.retiro')}
+                {modo === 'domicilio' && config.entregas.pausadas && (
+                  <small> · {t('pausadas.noDisponible')}</small>
+                )}
               </button>
             ))}
           </div>
@@ -210,9 +215,17 @@ export default function CheckoutVista({ idioma, productos, config }: Props) {
                 alCambiar={alMoverPin}
               />
               {errorEnvio && (
-                <p class="aviso-error" role="alert">
-                  {errorEnvio}
-                </p>
+                <div class="aviso-error" role="alert">
+                  <p>{errorEnvio}</p>
+                  {/* Fuera de cobertura (wireframe Estados): ofrecer salidas */}
+                  <button
+                    type="button"
+                    class="enlace-boton"
+                    onClick={() => (modoEntrega.value = 'retiro')}
+                  >
+                    {t('checkout.cobertura.retiro')}
+                  </button>
+                </div>
               )}
               <label class="campo">
                 {t('checkout.referencia')}

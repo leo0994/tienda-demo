@@ -1,0 +1,40 @@
+---
+/** Todos los productos (wireframe CatalogoCompleto). */
+import ListaSeccion from '@/components/tienda/ListaSeccion';
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { obtenerProductos, obtenerSecciones } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<LayoutTienda idioma={idioma} titulo={t('catalogo.titulo')}>
+  <div class="contenedor pagina">
+    <p class="migas">
+      <a href={`/${idioma}/tienda/`}>{t('tienda.inicio')}</a> / {t('catalogo.titulo')}
+    </p>
+    <h1>{t('catalogo.titulo')}</h1>
+    <ListaSeccion
+      client:load
+      productos={obtenerProductos()}
+      secciones={obtenerSecciones()}
+      idioma={idioma}
+    />
+  </div>
+</LayoutTienda>
+
+<style>
+  .pagina {
+    padding-block: var(--espacio-6) var(--espacio-8);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    margin-bottom: var(--espacio-5);
+  }
+</style>

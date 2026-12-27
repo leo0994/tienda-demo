@@ -3,7 +3,7 @@ import Buscador from '@/components/tienda/Buscador';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import { idiomas, type Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
-import { obtenerProductos, obtenerSecciones } from '@/lib/catalogo';
+import { obtenerConfig, obtenerProductos, obtenerSecciones } from '@/lib/catalogo';
 
 export function getStaticPaths() {
   return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
@@ -21,6 +21,7 @@ const t = usarTraducciones(idioma);
       productos={obtenerProductos()}
       secciones={obtenerSecciones()}
       idioma={idioma}
+      whatsapp={obtenerConfig().whatsapp}
     />
   </div>
 </LayoutTienda>

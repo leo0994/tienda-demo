@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { agregar, cambiarCantidad, lineas, totalUnidades, vaciar } from '../src/lib/carrito';
+import {
+  agregar,
+  cambiarCantidad,
+  lineas,
+  totalUnidades,
+  vaciar,
+  volverAPedir,
+} from '../src/lib/carrito';
 import { coincide, normalizar } from '../src/lib/texto';
 import { formatear } from '../src/i18n/utils';
 
@@ -18,6 +25,18 @@ describe('carrito', () => {
     agregar('hielo', 'b');
     cambiarCantidad('a', 0);
     expect(lineas.value.map((l) => l.codigoBarras)).toEqual(['b']);
+  });
+
+  it('vuelve a pedir solo lo que sigue disponible', () => {
+    const r = volverAPedir(
+      [
+        { productoId: 'ron', codigoBarras: 'a', cantidad: 2 },
+        { productoId: 'pan', codigoBarras: 'b', cantidad: 1 },
+      ],
+      (id) => id === 'ron',
+    );
+    expect(r).toEqual({ agregados: 1, faltantes: 1 });
+    expect(totalUnidades.value).toBe(2);
   });
 
   it('no pasa de 99 por línea', () => {

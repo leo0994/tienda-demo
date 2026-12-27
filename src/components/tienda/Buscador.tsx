@@ -1,7 +1,7 @@
 /** Resultados de búsqueda: lee ?q= de la URL y busca en nombre, marca y sección. */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Idioma } from '@/i18n/ui';
-import { formatear, usarTraducciones } from '@/i18n/utils';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import type { Producto, Seccion } from '@/lib/modelo';
 import { coincide } from '@/lib/texto';
 import GrillaProductos from './GrillaProductos';
@@ -10,10 +10,12 @@ export default function Buscador({
   productos,
   secciones,
   idioma,
+  whatsapp,
 }: {
   productos: Producto[];
   secciones: Seccion[];
   idioma: Idioma;
+  whatsapp?: string;
 }) {
   const t = usarTraducciones(idioma);
   const [q, setQ] = useState('');
@@ -61,7 +63,26 @@ export default function Buscador({
       {!q.trim() ? (
         <p class="aviso-vacio">{t('buscar.ayuda')}</p>
       ) : resultados.length === 0 ? (
-        <p class="aviso-vacio">{formatear(t('buscar.vacio'), { q })}</p>
+        <div class="aviso-vacio">
+          <p>{formatear(t('buscar.vacio'), { q })}</p>
+          <p>{t('buscar.sugerencias')}</p>
+          <div class="filtros-chips filtros-chips--centro">
+            {secciones.map((s) => (
+              <a key={s.id} class="chip-filtro" href={`/${idioma}/tienda/seccion/${s.id}/`}>
+                {textoEn(s.nombre, idioma)}
+              </a>
+            ))}
+          </div>
+          {whatsapp && (
+            <a
+              href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(q)}`}
+              target="_blank"
+              rel="noopener"
+            >
+              {t('buscar.whatsapp')}
+            </a>
+          )}
+        </div>
       ) : (
         <>
           <p class="catalogo__barra" aria-live="polite">

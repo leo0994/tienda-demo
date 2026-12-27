@@ -43,6 +43,8 @@ export default function CarritoVista({ productos, entregas, idioma }: Props) {
 
   const subtotal = filas.reduce((s, f) => s + precioFinal(f.x) * f.cantidad, 0);
   const ahorro = filas.reduce((s, f) => s + (f.x.precio - precioFinal(f.x)) * f.cantidad, 0);
+  // Entregas pausadas (wireframe EntregasPausadas): solo retiro en tienda
+  if (entregas.pausadas && modoEntrega.value === 'domicilio') modoEntrega.value = 'retiro';
   const domicilio = modoEntrega.value === 'domicilio';
   const gratisDesde = entregas.envioGratisDesde;
   const tieneGratis = gratisDesde !== null && subtotal >= gratisDesde;
@@ -51,6 +53,12 @@ export default function CarritoVista({ productos, entregas, idioma }: Props) {
   return (
     <div class="carrito">
       <div class="carrito__principal">
+        {entregas.pausadas && (
+          <div class="caja caja--alerta">
+            <h2>{t('pausadas.titulo')}</h2>
+            <p>{t('pausadas.texto')}</p>
+          </div>
+        )}
         <div class="pestanas" role="radiogroup" aria-label={t('carrito.envio')}>
           {(['domicilio', 'retiro'] as const).map((modo) => (
             <button
@@ -59,9 +67,13 @@ export default function CarritoVista({ productos, entregas, idioma }: Props) {
               role="radio"
               aria-checked={modoEntrega.value === modo}
               class={`pestana${modoEntrega.value === modo ? ' pestana--activa' : ''}`}
+              disabled={modo === 'domicilio' && entregas.pausadas}
               onClick={() => (modoEntrega.value = modo)}
             >
               {t(modo === 'domicilio' ? 'carrito.domicilio' : 'carrito.retiro')}
+              {modo === 'domicilio' && entregas.pausadas && (
+                <small> · {t('pausadas.noDisponible')}</small>
+              )}
             </button>
           ))}
         </div>
