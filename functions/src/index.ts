@@ -11,6 +11,7 @@ import { HttpsError, onCall, onRequest, type CallableRequest } from 'firebase-fu
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { idInventario, type ConfigTienda, type Inventario, type Producto } from '@/lib/modelo';
 import { borrarConsulta, sembrar } from './demo/sembrar';
+import { aplicarAccion, ErrorEstado, type Papel } from './negocio/estados';
 import {
   calcularEnvio,
   calcularPedido,
@@ -49,6 +50,7 @@ function exigirSesion(req: CallableRequest): string {
 
 /** Convierte un error de negocio en un error que entiende el navegador. */
 function aHttps(error: unknown): never {
+  if (error instanceof ErrorEstado) throw new HttpsError('failed-precondition', error.codigo);
   if (error instanceof ErrorPedido) {
     throw new HttpsError('failed-precondition', error.codigo, error.detalle);
   }
@@ -188,6 +190,133 @@ export const crearPedido = onCall(async (req) => {
     });
 
     if (esDemo) await tocarBurbuja(uid);
+    return resultado;
+  } catch (error) {
+    aHttps(error);
+  }
+});
+
+/**
+ * Cambia el estado de un pedido (panel y repartidor). Las transiciones y
+ * los permisos están en negocio/estados.ts. Al confirmar se descuenta el
+ * stock en la misma transacción; al cancelar se devuelve.
+ *
+ * En la demo, el visitante tiene los papeles de admin y repartidor sobre
+ * los pedidos de su burbuja, y el stock base no se toca: si no, unos
+ * pocos visitantes dejarían la tienda de ejemplo sin productos hasta el
+ * reinicio nocturno.
+ */
+export const cambiarEstadoPedido = onCall(async (req) => {
+  const uid = exigirSesion(req);
+  try {
+    const { pedidoId, accion, cedulaVerificada, motivo } = (req.data ?? {}) as {
+      pedidoId?: string;
+      accion?: string;
+      cedulaVerificada?: boolean;
+      motivo?: string;
+    };
+    if (!pedidoId || !accion) throw new ErrorEstado('accion_invalida');
+    const config = await leerConfig();
+    const ref = db.doc(`pedidos/${pedidoId}`);
+
+    const resultado = await db.runTransaction(async (tx) => {
+      const doc = await tx.get(ref);
+      if (!doc.exists) throw new HttpsError('not-found', 'pedido_no_existe');
+      const pedido = doc.data() as {
+        estado: Parameters<typeof aplicarAccion>[0]['estado'];
+        entrega: { modo: 'domicilio' | 'retiro' };
+        llevaAlcohol: boolean;
+        pago: { metodo: string; estado: string };
+        demoSesion: string | null;
+        repartidorUid: string | null;
+        lineas: { productoId: string; codigoBarras: string; cantidad: number }[];
+      };
+
+      // ¿Qué papeles tiene quien pide el cambio sobre este pedido?
+      const token = req.auth!.token;
+      const enBurbuja = config.modoDemo && token.demo === true && pedido.demoSesion === uid;
+      const papeles: Papel[] = enBurbuja
+        ? ['admin', 'repartidor']
+        : token.demo === true
+          ? []
+          : [
+              ...(token.rol === 'admin' ? (['admin'] as const) : []),
+              ...(token.rol === 'repartidor' && pedido.repartidorUid === uid
+                ? (['repartidor'] as const)
+                : []),
+            ];
+
+      const cambio = aplicarAccion(pedido, accion, papeles, { cedulaVerificada, motivo });
+      const tocarStock = !enBurbuja && (cambio.descontarStock || cambio.devolverStock);
+
+      // Transacción: primero todas las lecturas, después las escrituras.
+      const lecturasStock = tocarStock
+        ? await Promise.all(
+            pedido.lineas.map(async (l) => {
+              const invRef = db.doc(
+                `inventario/${idInventario(config.sucursalPrincipal, l.codigoBarras)}`,
+              );
+              const prodRef = db.doc(`productos/${l.productoId}`);
+              const [inv, prod] = await Promise.all([tx.get(invRef), tx.get(prodRef)]);
+              return { l, invRef, prodRef, inv, prod };
+            }),
+          )
+        : [];
+
+      for (const { l, invRef, prodRef, inv, prod } of lecturasStock) {
+        const cantidad = (inv.data()?.cantidad as number | undefined) ?? 0;
+        const nueva = cambio.descontarStock ? cantidad - l.cantidad : cantidad + l.cantidad;
+        if (nueva < 0) {
+          throw new ErrorPedido('sin_stock_suficiente', {
+            producto: (prod.data() as Producto | undefined)?.nombre.es ?? l.productoId,
+            disponibles: cantidad,
+          });
+        }
+        tx.set(invRef, { cantidad: nueva }, { merge: true });
+        // "Agotado" automático (alcance.md)
+        const producto = prod.data() as Producto | undefined;
+        if (producto && (nueva === 0 || cantidad === 0)) {
+          tx.update(prodRef, {
+            presentaciones: producto.presentaciones.map((p) =>
+              p.codigoBarras === l.codigoBarras ? { ...p, disponible: nueva > 0 } : p,
+            ),
+          });
+        }
+      }
+
+      const ahora = Timestamp.now();
+      const cambios: Record<string, unknown> = {
+        estado: cambio.estado,
+        actualizadoEn: ahora,
+        historial: FieldValue.arrayUnion({
+          estado: cambio.estado,
+          accion,
+          en: ahora,
+          por: uid,
+          ...(motivo ? { nota: String(motivo).slice(0, 200) } : {}),
+        }),
+      };
+      if (accion === 'confirmar' && pedido.pago.metodo === 'sinpe')
+        cambios['pago.estado'] = 'confirmado';
+      if (accion === 'rechazarPago') cambios['pago.estado'] = 'rechazado';
+      if (accion === 'entregar') {
+        if (pedido.pago.metodo !== 'sinpe') cambios['pago.estado'] = 'confirmado';
+        if (pedido.llevaAlcohol) cambios.cedulaVerificada = true;
+      }
+      // Asignación automática de moto (en la demo, la moto es el visitante).
+      // PENDIENTE: en una instalación real, elegir la moto libre.
+      if (
+        accion === 'confirmar' &&
+        pedido.entrega.modo === 'domicilio' &&
+        config.asignacionAutomatica
+      ) {
+        cambios.repartidorUid = enBurbuja ? uid : pedido.repartidorUid;
+      }
+      tx.update(ref, cambios);
+      return { estado: cambio.estado };
+    });
+
+    if (config.modoDemo) await tocarBurbuja(uid);
     return resultado;
   } catch (error) {
     aHttps(error);

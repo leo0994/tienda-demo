@@ -24,7 +24,8 @@ interface Props {
 
 const { idioma, app = 'portada', conVerDemo = false } = Astro.props;
 const enTienda = app === 'cliente';
-const inicio = enTienda ? `/${idioma}/tienda/` : `/${idioma}/`;
+const inicio =
+  app === 'portada' ? `/${idioma}/` : `/${idioma}/${app === 'cliente' ? 'tienda' : app}/`;
 const secciones = enTienda ? obtenerSecciones() : [];
 const actual = Astro.url.pathname;
 const t = usarTraducciones(idioma);

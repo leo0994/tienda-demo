@@ -21,6 +21,7 @@ connectFunctionsEmulator(functions, '127.0.0.1', 5001);
 const llamar = <T>(nombre: string, datos: unknown) =>
   httpsCallable<unknown, T>(functions, nombre)(datos).then((r) => r.data);
 
+let idPedido = '';
 const ron = productos.find((p) => p.id === 'ron-tucan-anejo')!;
 const cerca = { lat: configTienda.ubicacion.lat + 0.009, lng: configTienda.ubicacion.lng };
 
@@ -55,6 +56,20 @@ describe('recorrido del cliente en la demo', () => {
     expect(pedido.data()?.estado).toBe('pendiente');
     expect(pedido.data()?.demoSesion).toBe(auth.currentUser!.uid);
     expect(pedido.data()?.pago.estado).toBe('por_revisar');
+    idPedido = r.id;
+  });
+
+  it('el visitante confirma como admin y entrega como repartidor', async () => {
+    const cambiar = (accion: string, extra = {}) =>
+      llamar<{ estado: string }>('cambiarEstadoPedido', { pedidoId: idPedido, accion, ...extra });
+    expect((await cambiar('confirmar')).estado).toBe('confirmado');
+    const confirmado = (await getDoc(doc(db, 'pedidos', idPedido))).data();
+    expect(confirmado?.repartidorUid).toBe(auth.currentUser!.uid);
+    expect(confirmado?.pago.estado).toBe('confirmado');
+    expect((await cambiar('salir')).estado).toBe('en_camino');
+    // Lleva ron: sin cédula no se entrega
+    await expect(cambiar('entregar')).rejects.toThrow('falta_cedula');
+    expect((await cambiar('entregar', { cedulaVerificada: true })).estado).toBe('entregado');
   });
 
   it('rechaza un pedido fuera de cobertura', async () => {

@@ -1,0 +1,23 @@
+---
+/** Panel de administración: por ahora, pedidos en tiempo real. */
+import PanelPedidos from '@/components/admin/PanelPedidos';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { obtenerConfig } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<Base idioma={idioma} app="admin" titulo={`${t('admin.titulo')} · ${t('marca.nombre')}`}>
+  <div class="contenedor pagina-app">
+    <h1>{t('admin.titulo')}</h1>
+    <PanelPedidos client:only="preact" idioma={idioma} modoDemo={obtenerConfig().modoDemo} />
+    <p class="pagina-app__nota">{t('admin.proximamente')}</p>
+  </div>
+</Base>

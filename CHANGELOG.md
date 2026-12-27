@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Panel de pedidos en tiempo real con aviso sonoro: revisar el SINPE, confirmar, preparar, enviar, entregar o cancelar.
+- App del repartidor: entregas asignadas, monto a cobrar, rutas en Waze o Google Maps, en camino, entregado (con cédula si lleva alcohol) y "no se pudo entregar" con motivo.
+- Function `cambiarEstadoPedido` con la máquina de estados del pedido: el stock se descuenta al confirmar y se devuelve al cancelar; asignación automática de moto en la demo.
 - Sesión de la demo: Ver demo inicia una sesión anónima y `asignarRolDemo` la marca como demo.
 - Checkout con mapa de OpenStreetMap (pin arrastrable, buscador, usar mi ubicación), SINPE con comprobante de ejemplo, datáfono o pago en tienda.
 - Functions `cotizarEnvio` y `crearPedido`: precios, envío, cobertura, compra mínima y stock calculados en el servidor.
