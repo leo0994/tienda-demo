@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Panel con menú lateral (computadora) y barra inferior (celular). Pedidos en tabla con filtros y cifras del día; detalle del pedido con mapa, comprobante para ampliar, notas internas, historial e imprimir; resumen de ventas por día, semana o mes con exportación a CSV.
 - Panel → Productos: cambiar precios y ofertas, marcar agotado, destacar u ocultar. En la demo, los cambios quedan en la burbuja del visitante y se ven en su tienda, su carrito y sus pedidos.
 - Temas de temporada (Navidad, Halloween, Fiestas patrias) que se activan por fecha, con ilustraciones y botones propios; el color de marca no cambia.
 - Selector de temas y botón **Reiniciar demo** en la franja de la demo.

@@ -1,0 +1,203 @@
+---
+/**
+ * Layout del panel: menú lateral en computadora y barra inferior en el
+ * celular (wireframes AdminPedidos y AdminMovilPedidos).
+ */
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { menuAdmin } from '@/lib/menuAdmin';
+
+interface Props {
+  idioma: Idioma;
+  actual: string;
+  titulo: string;
+}
+
+const { idioma, actual, titulo } = Astro.props;
+const t = usarTraducciones(idioma);
+const ruta = (r: string) => `/${idioma}/admin/${r}`;
+const enMovil = menuAdmin.filter((o) => o.movil);
+const enMas = menuAdmin.filter((o) => !o.movil);
+---
+
+<Base idioma={idioma} app="admin" titulo={`${titulo} · ${t('marca.nombre')}`}>
+  <div class="admin">
+    <nav class="admin__lateral" aria-label={t('apps.admin')}>
+      <ul role="list">
+        {menuAdmin.map((o) => (
+          <li>
+            <a href={ruta(o.ruta)} aria-current={actual === o.id ? 'page' : undefined}>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d={o.icono} />
+              </svg>
+              {t(o.clave)}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="admin__ver-tienda" href={`/${idioma}/tienda/`} target="_blank">
+        {t('admin.menu.verTienda')} ↗
+      </a>
+    </nav>
+
+    <div class="admin__contenido">
+      <slot />
+    </div>
+  </div>
+
+  <nav class="admin__inferior" aria-label={t('apps.admin')}>
+    {enMovil.map((o) => (
+      <a href={ruta(o.ruta)} aria-current={actual === o.id ? 'page' : undefined}>
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={o.icono} />
+        </svg>
+        {t(o.clave)}
+      </a>
+    ))}
+    {enMas.length > 0 && (
+      <a
+        href={ruta('mas/')}
+        aria-current={enMas.some((o) => o.id === actual) || actual === 'mas' ? 'page' : undefined}
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
+        </svg>
+        {t('admin.menu.mas')}
+      </a>
+    )}
+  </nav>
+</Base>
+
+<style>
+  .admin {
+    display: grid;
+    min-height: 70vh;
+  }
+  @media (min-width: 900px) {
+    .admin {
+      grid-template-columns: 230px 1fr;
+    }
+  }
+  .admin__lateral {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--negro);
+    padding: var(--espacio-5) var(--espacio-3);
+  }
+  @media (min-width: 900px) {
+    .admin__lateral {
+      display: flex;
+    }
+  }
+  .admin__lateral ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-1);
+    position: sticky;
+    top: 9rem;
+  }
+  .admin__lateral a {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+    padding: var(--espacio-3);
+    border-radius: var(--radio);
+    color: var(--encabezado-secundario);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .admin__lateral a:hover {
+    color: var(--encabezado-texto);
+    background: var(--negro-elevado);
+  }
+  .admin__lateral a[aria-current='page'] {
+    color: var(--marca);
+    background: var(--negro-elevado);
+  }
+  .admin__ver-tienda {
+    font-size: 0.875rem;
+  }
+  .admin__contenido {
+    min-width: 0;
+    padding: var(--espacio-5) var(--espacio-4) var(--espacio-8);
+  }
+  @media (min-width: 900px) {
+    .admin__contenido {
+      padding: var(--espacio-6) var(--espacio-6) var(--espacio-8);
+    }
+  }
+  .admin__inferior {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: var(--negro);
+    border-top: 2px solid var(--marca);
+  }
+  @media (min-width: 900px) {
+    .admin__inferior {
+      display: none;
+    }
+  }
+  .admin__inferior a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--espacio-2) 0 var(--espacio-3);
+    color: var(--encabezado-secundario);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .admin__inferior a[aria-current='page'] {
+    color: var(--marca);
+  }
+  /* En el celular, el botón "volver arriba" sube para no tapar la barra */
+  @media (max-width: 899px) {
+    :global(.boton-subir) {
+      bottom: 84px;
+    }
+  }
+  @media print {
+    .admin__lateral,
+    .admin__inferior {
+      display: none !important;
+    }
+  }
+</style>

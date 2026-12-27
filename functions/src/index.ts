@@ -352,3 +352,27 @@ export const cambiarEstadoPedido = onCall(async (req) => {
     aHttps(error);
   }
 });
+
+/**
+ * Nota interna en un pedido (wireframe AdminPedidoDetalle). Va en una
+ * subcolección para que el cliente, que puede leer su pedido, no la vea.
+ */
+export const anotarPedido = onCall(async (req) => {
+  const uid = exigirSesion(req);
+  const { pedidoId, texto } = (req.data ?? {}) as { pedidoId?: string; texto?: string };
+  const limpio = String(texto ?? '')
+    .trim()
+    .slice(0, 500);
+  if (!pedidoId || !limpio) throw new HttpsError('invalid-argument', 'nota_vacia');
+  const pedido = await db.doc(`pedidos/${pedidoId}`).get();
+  if (!pedido.exists) throw new HttpsError('not-found', 'pedido_no_existe');
+  const token = req.auth!.token;
+  const enBurbuja = token.demo === true && pedido.data()?.demoSesion === uid;
+  if (!enBurbuja && (token.demo === true || token.rol !== 'admin')) {
+    throw new HttpsError('permission-denied', 'sin_permiso');
+  }
+  await pedido.ref
+    .collection('notas')
+    .add({ texto: limpio, por: uid, en: FieldValue.serverTimestamp() });
+  return { ok: true };
+});

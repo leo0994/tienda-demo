@@ -1,10 +1,10 @@
 ---
-/** Panel de administración: por ahora, pedidos en tiempo real. */
-import NavAdmin from '@/components/admin/NavAdmin.astro';
+/** Panel: pedidos en tiempo real. */
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
 import PanelPedidos from '@/components/admin/PanelPedidos';
+import { inventario } from '@/datos/semilla';
 import { idiomas, type Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
-import Base from '@/layouts/Base.astro';
 import { obtenerConfig } from '@/lib/catalogo';
 
 export function getStaticPaths() {
@@ -13,11 +13,16 @@ export function getStaticPaths() {
 
 const idioma = Astro.params.idioma as Idioma;
 const t = usarTraducciones(idioma);
+// PENDIENTE: leer el stock bajo del inventario en vivo (en la demo no se descuenta).
+const stockBajo = new Set(inventario.filter((i) => i.cantidad <= i.minimo).map((i) => i.productoId))
+  .size;
 ---
 
-<Base idioma={idioma} app="admin" titulo={`${t('admin.titulo')} · ${t('marca.nombre')}`}>
-  <div class="contenedor pagina-app">
-    <NavAdmin idioma={idioma} actual="pedidos" />
-    <PanelPedidos client:only="preact" idioma={idioma} modoDemo={obtenerConfig().modoDemo} />
-  </div>
-</Base>
+<LayoutAdmin idioma={idioma} actual="pedidos" titulo={t('admin.titulo')}>
+  <PanelPedidos
+    client:only="preact"
+    idioma={idioma}
+    modoDemo={obtenerConfig().modoDemo}
+    stockBajo={stockBajo}
+  />
+</LayoutAdmin>
