@@ -4,7 +4,7 @@
  *   npm run test:integracion
  */
 import { initializeApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, signInAnonymously } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, signInAnonymously, signOut } from 'firebase/auth';
 import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -74,7 +74,8 @@ describe('recorrido del cliente en la demo', () => {
 
   it('reiniciar la demo borra los pedidos de la burbuja', async () => {
     await llamar('reiniciarBurbuja', {});
-    // La sesión se borró: un usuario nuevo no ve el pedido anterior
+    // La sesión se borró: como en la app, se cierra y entra un usuario nuevo
+    await signOut(auth);
     await signInAnonymously(auth);
     await llamar('asignarRolDemo', {});
     await auth.currentUser!.getIdToken(true);
