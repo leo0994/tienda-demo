@@ -329,6 +329,10 @@ export const cambiarEstadoPedido = onCall(async (req) => {
       if (accion === 'confirmar' && pedido.pago.metodo === 'sinpe')
         cambios['pago.estado'] = 'confirmado';
       if (accion === 'rechazarPago') cambios['pago.estado'] = 'rechazado';
+      if (accion === 'entregarSinAlcohol') {
+        cambios.entregaParcial = 'sin_alcohol';
+        if (pedido.pago.metodo !== 'sinpe') cambios['pago.estado'] = 'confirmado';
+      }
       if (accion === 'entregar') {
         if (pedido.pago.metodo !== 'sinpe') cambios['pago.estado'] = 'confirmado';
         if (pedido.llevaAlcohol) cambios.cedulaVerificada = true;
