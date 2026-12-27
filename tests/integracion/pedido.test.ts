@@ -72,6 +72,15 @@ describe('recorrido del cliente en la demo', () => {
     expect((await cambiar('entregar', { cedulaVerificada: true })).estado).toBe('entregado');
   });
 
+  it('reiniciar la demo borra los pedidos de la burbuja', async () => {
+    await llamar('reiniciarBurbuja', {});
+    // La sesión se borró: un usuario nuevo no ve el pedido anterior
+    await signInAnonymously(auth);
+    await llamar('asignarRolDemo', {});
+    await auth.currentUser!.getIdToken(true);
+    await expect(getDoc(doc(db, 'pedidos', idPedido))).rejects.toThrow();
+  });
+
   it('rechaza un pedido fuera de cobertura', async () => {
     await expect(
       llamar('crearPedido', {

@@ -83,6 +83,23 @@ export const asignarRolDemo = onCall(async (req) => {
   return { ok: true };
 });
 
+/** Borra la burbuja de un visitante: sus pedidos, sus datos y su sesión. */
+async function borrarBurbuja(uid: string) {
+  await borrarConsulta(db, db.collection('pedidos').where('demoSesion', '==', uid));
+  await db.recursiveDelete(db.doc(`demoSesiones/${uid}`));
+  await getAuth()
+    .deleteUser(uid)
+    .catch(() => undefined);
+}
+
+/** Botón "Reiniciar demo" de la franja (ADR-0004). */
+export const reiniciarBurbuja = onCall(async (req) => {
+  const uid = exigirSesion(req);
+  if (req.auth?.token.demo !== true) throw new HttpsError('permission-denied', 'no_es_demo');
+  await borrarBurbuja(uid);
+  return { ok: true };
+});
+
 /** Vuelve a cargar los datos de ejemplo cada noche. */
 export const reiniciarDemo = onSchedule({ schedule: '0 3 * * *', timeZone: ZONA }, async () => {
   const config = await db.doc('config/tienda').get();
@@ -100,13 +117,7 @@ export const limpiarBurbujas = onSchedule(
   async () => {
     const limite = Timestamp.fromMillis(Date.now() - VIDA_BURBUJA_MS);
     const viejas = await db.collection('demoSesiones').where('ultimaActividad', '<', limite).get();
-    for (const burbuja of viejas.docs) {
-      await borrarConsulta(db, db.collection('pedidos').where('demoSesion', '==', burbuja.id));
-      await db.recursiveDelete(burbuja.ref);
-      await getAuth()
-        .deleteUser(burbuja.id)
-        .catch(() => undefined);
-    }
+    for (const burbuja of viejas.docs) await borrarBurbuja(burbuja.id);
     logger.info(`Burbujas borradas: ${viejas.size}`);
   },
 );
