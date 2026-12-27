@@ -1,0 +1,26 @@
+{
+  "name": "Pulpería El Tico · Demo",
+  "short_name": "El Tico",
+  "description": "Demo de tienda en línea para comercios de barrio en Costa Rica.",
+  "lang": "es-CR",
+  "start_url": "/es/tienda/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d0907",
+  "theme_color": "#0d0907",
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/iconos/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Tienda", "url": "/es/tienda/" },
+    { "name": "Panel de pedidos", "url": "/es/admin/" },
+    { "name": "Repartidor", "url": "/es/repartidor/" }
+  ]
+}
