@@ -16,7 +16,8 @@ export type Accion =
   | 'salir'
   | 'entregar'
   | 'noEntregado'
-  | 'cancelar';
+  | 'cancelar'
+  | 'entregarSinAlcohol';
 
 export type Papel = 'admin' | 'repartidor';
 
@@ -46,6 +47,15 @@ export const reglas: Record<Accion, Regla> = {
   noEntregado: {
     desde: ['en_camino'],
     hacia: 'no_entregado',
+    papeles: ['admin', 'repartidor'],
+    modo: 'domicilio',
+  },
+  // Sin cédula y con licor (wireframe RepartidorNoEntregado): se entrega
+  // lo que no es alcohol. PENDIENTE: ajustar el cobro y devolver el licor
+  // al stock; la regla por defecto la define cada comercio.
+  entregarSinAlcohol: {
+    desde: ['en_camino'],
+    hacia: 'entregado',
     papeles: ['admin', 'repartidor'],
     modo: 'domicilio',
   },
@@ -105,6 +115,8 @@ export function aplicarAccion(
     throw new ErrorEstado('falta_cedula');
   }
   if (accion === 'noEntregado' && !opciones.motivo?.trim()) throw new ErrorEstado('falta_motivo');
+  if (accion === 'entregarSinAlcohol' && !pedido.llevaAlcohol)
+    throw new ErrorEstado('transicion_invalida');
 
   const estado = regla.hacia ?? pedido.estado;
   return {

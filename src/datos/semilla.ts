@@ -29,6 +29,7 @@ export const configTienda: ConfigTienda = {
     tarifaBase: 1000,
     precioPorKm: 300,
     radioMaximoKm: 5,
+    sinCedula: 'preguntar',
     compraMinima: 3000,
     envioGratisDesde: 25000,
     pausadas: false,

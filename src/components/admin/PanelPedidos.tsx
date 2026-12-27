@@ -8,11 +8,11 @@ import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { formatear, usarTraducciones } from '@/i18n/utils';
 import { accionesDelPedido, rutaDetalle } from '@/lib/accionesPedido';
 import { mensajeDeError } from '@/lib/errores';
-import { auth } from '@/lib/firebase';
 import { formatoColones } from '@/lib/modelo';
 import type { EstadoPedido, Pedido } from '@/lib/pedidos';
 import { cambiarEstado, escucharPedidos, prepararSonido, sonarAviso } from '@/lib/pedidosEnVivo';
-import { entrarDemo } from '@/lib/sesion';
+import { SinAcceso, sesionDelEquipo } from '@/lib/sesion';
+import AccesoDenegado from './AccesoDenegado';
 
 type Filtro = 'hoy' | 'porConfirmar' | 'enCamino' | 'entregados' | 'todos';
 const FILTROS: Filtro[] = ['hoy', 'porConfirmar', 'enCamino', 'entregados', 'todos'];
@@ -43,6 +43,7 @@ export default function PanelPedidos({ idioma, modoDemo, stockBajo }: Props) {
   const t = usarTraducciones(idioma);
   const c = (n: number) => formatoColones(n, idioma);
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
+  const [sinAcceso, setSinAcceso] = useState<SinAcceso | null>(null);
   const [error, setError] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('hoy');
   const [sonido, setSonido] = useState(false);
@@ -52,14 +53,13 @@ export default function PanelPedidos({ idioma, modoDemo, stockBajo }: Props) {
 
   useEffect(() => {
     let dejar = () => {};
-    void (modoDemo ? entrarDemo() : Promise.resolve(auth.currentUser))
+    void sesionDelEquipo(modoDemo, ['admin'])
       .then((usuario) => {
-        if (!usuario) throw new Error('sin_sesion');
         dejar = escucharPedidos('admin', usuario.uid, modoDemo, setPedidos, () =>
           setError(t('admin.errorCarga')),
         );
       })
-      .catch(() => setError(t('admin.errorCarga')));
+      .catch((e) => (e instanceof SinAcceso ? setSinAcceso(e) : setError(t('admin.errorCarga'))));
     const reloj = setInterval(() => forzar((n) => n + 1), 30_000);
     return () => {
       dejar();
@@ -82,6 +82,7 @@ export default function PanelPedidos({ idioma, modoDemo, stockBajo }: Props) {
     document.title = `${pendientes.length ? `(${pendientes.length}) ` : ''}${t('admin.titulo')} · ${t('marca.nombre')}`;
   }, [pedidos]);
 
+  if (sinAcceso) return <AccesoDenegado idioma={idioma} correo={sinAcceso.correo} />;
   if (error) return <p class="aviso-error">{error}</p>;
   if (!pedidos) return <p class="aviso-vacio">{t('admin.cargando')}</p>;
 

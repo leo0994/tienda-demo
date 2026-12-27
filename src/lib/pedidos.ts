@@ -29,6 +29,8 @@ export interface Pedido {
   envio: number;
   total: number;
   llevaAlcohol: boolean;
+  /** Se entregó solo lo que no es alcohol (no mostró la cédula). */
+  entregaParcial?: 'sin_alcohol';
   repartidorUid: string | null;
   historial: { estado: EstadoPedido; en: Timestamp; nota?: string }[];
   creadoEn: Timestamp;

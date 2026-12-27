@@ -10,12 +10,13 @@ import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { accionesDelPedido, sePuedeCancelar } from '@/lib/accionesPedido';
 import { mensajeDeError } from '@/lib/errores';
-import { auth, db, functions } from '@/lib/firebase';
+import { db, functions } from '@/lib/firebase';
 import { mapas, type MapaControlado } from '@/lib/mapas';
 import { formatoColones } from '@/lib/modelo';
 import type { Pedido } from '@/lib/pedidos';
 import { cambiarEstado, enlacesRuta } from '@/lib/pedidosEnVivo';
-import { entrarDemo } from '@/lib/sesion';
+import { SinAcceso, sesionDelEquipo } from '@/lib/sesion';
+import AccesoDenegado from './AccesoDenegado';
 
 interface Nota {
   id: string;
@@ -41,6 +42,7 @@ export default function PedidoDetalleAdmin({
   const t = usarTraducciones(idioma);
   const c = (n: number) => formatoColones(n, idioma);
   const [pedido, setPedido] = useState<Pedido | null>(null);
+  const [sinAcceso, setSinAcceso] = useState<SinAcceso | null>(null);
   const [notas, setNotas] = useState<Nota[]>([]);
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
   const [ocupado, setOcupado] = useState(false);
@@ -56,7 +58,7 @@ export default function PedidoDetalleAdmin({
     const id = new URLSearchParams(location.search).get('id');
     if (!id) return setEstado('error');
     const dejar: (() => void)[] = [];
-    void (modoDemo ? entrarDemo() : Promise.resolve(auth.currentUser))
+    void sesionDelEquipo(modoDemo, ['admin'])
       .then(() => {
         dejar.push(
           onSnapshot(
@@ -76,7 +78,7 @@ export default function PedidoDetalleAdmin({
           ),
         );
       })
-      .catch(() => setEstado('error'));
+      .catch((e) => (e instanceof SinAcceso ? setSinAcceso(e) : setEstado('error')));
     return () => dejar.forEach((f) => f());
   }, [modoDemo]);
 
@@ -93,6 +95,7 @@ export default function PedidoDetalleAdmin({
     };
   }, [ubicacion?.lat, ubicacion?.lng]);
 
+  if (sinAcceso) return <AccesoDenegado idioma={idioma} correo={sinAcceso.correo} />;
   if (estado === 'cargando') return <p class="aviso-vacio">{t('admin.cargando')}</p>;
   if (estado === 'error' || !pedido) return <p class="aviso-vacio">{t('detalle.noEncontrado')}</p>;
   const p = pedido;
@@ -359,6 +362,7 @@ export default function PedidoDetalleAdmin({
 
           <section class="caja">
             <h2>{t('detalle.acciones')}</h2>
+            {p.entregaParcial && <p class="aviso-envio">{t('pedido.parcialSinAlcohol')}</p>}
             {p.estado === 'en_camino' && p.llevaAlcohol && (
               <label class="casilla casilla--grande">
                 <input

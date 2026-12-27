@@ -234,6 +234,7 @@ export default function SeguimientoPedido({
             {t(`pagoEstado.${pedido.pago.estado}` as ClaveUI)}
           </p>
           {pedido.llevaAlcohol && <p class="nota-alcohol">{t('producto.alcohol')}</p>}
+          {pedido.entregaParcial && <p class="aviso-envio">{t('pedido.parcialSinAlcohol')}</p>}
         </section>
       </div>
 

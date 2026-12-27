@@ -79,6 +79,17 @@ describe('máquina de estados del pedido', () => {
     );
   });
 
+  it('sin cédula, puede entregar solo lo que no es alcohol', () => {
+    const enCamino = { ...base, estado: 'en_camino' as const };
+    expect(error(() => aplicarAccion(enCamino, 'entregarSinAlcohol', ['repartidor']))).toBe(
+      'transicion_invalida',
+    );
+    expect(
+      aplicarAccion({ ...enCamino, llevaAlcohol: true }, 'entregarSinAlcohol', ['repartidor'])
+        .estado,
+    ).toBe('entregado');
+  });
+
   it('rechazar el pago deja el pedido pendiente', () => {
     expect(aplicarAccion(base, 'rechazarPago', ['admin']).estado).toBe('pendiente');
   });
