@@ -5,7 +5,15 @@
  *
  * PENDIENTE: que el admin elija las fechas de cada tema desde el panel.
  */
-export const temas = ['clasico', 'navidad', 'halloween', 'patrias'] as const;
+export const temas = [
+  'clasico',
+  'navidad',
+  'halloween',
+  'patrias',
+  'amor',
+  'madre',
+  'padre',
+] as const;
 export type Tema = (typeof temas)[number];
 
 /** Fechas de cada tema: [mes, día] de inicio y fin, inclusive (mes 1-12). */
@@ -17,6 +25,12 @@ export const rangos: {
   { tema: 'navidad', desde: [12, 1], hasta: [1, 6] },
   { tema: 'halloween', desde: [10, 15], hasta: [10, 31] },
   { tema: 'patrias', desde: [9, 1], hasta: [9, 15] },
+  { tema: 'amor', desde: [2, 1], hasta: [2, 14] },
+  // Día de la Madre en Costa Rica: 15 de agosto
+  { tema: 'madre', desde: [8, 1], hasta: [8, 15] },
+  // PENDIENTE: el Día del Padre es el tercer domingo de junio; por ahora,
+  // un rango fijo que siempre lo incluye.
+  { tema: 'padre', desde: [6, 10], hasta: [6, 21] },
 ];
 
 /** El tema que corresponde a una fecha. Un rango puede cruzar el año (dic → ene). */
