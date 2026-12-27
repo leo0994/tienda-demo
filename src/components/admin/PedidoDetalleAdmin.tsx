@@ -25,12 +25,10 @@ interface Nota {
 
 const hora = (ts: Timestamp | null | undefined, idioma: Idioma) =>
   ts
-    ? ts
-        .toDate()
-        .toLocaleTimeString(idioma === 'es' ? 'es-CR' : 'en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+    ? ts.toDate().toLocaleTimeString(idioma === 'es' ? 'es-CR' : 'en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
 
 export default function PedidoDetalleAdmin({
