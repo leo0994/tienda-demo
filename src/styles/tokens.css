@@ -145,6 +145,10 @@ a {
   }
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .solo-lectores {
   position: absolute;
   width: 1px;

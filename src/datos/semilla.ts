@@ -46,7 +46,13 @@ export const secciones: Seccion[] = [
   { id: 'refrescos', nombre: { es: 'Refrescos', en: 'Soft drinks' } },
   { id: 'panaderia', nombre: { es: 'Panadería', en: 'Bakery' } },
   { id: 'abarrotes', nombre: { es: 'Abarrotes', en: 'Groceries' } },
-].map((s, i) => ({ ...s, orden: i + 1, visible: true, enInicio: true }));
+].map((s, i) => ({
+  ...s,
+  orden: i + 1,
+  visible: true,
+  enInicio: true,
+  requiereEdad: ['licores', 'cervezas', 'vinos'].includes(s.id),
+}));
 
 /** [nombre es, nombre en, precio, oferta?] */
 type FilaPresentacion = [string, string, number, number?];

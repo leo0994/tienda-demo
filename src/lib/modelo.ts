@@ -51,6 +51,9 @@ export interface Seccion {
   visible: boolean;
   /** Si aparece en "Comprá por sección" del inicio. */
   enInicio: boolean;
+  descripcion?: TextoBilingue;
+  /** Pide confirmar la mayoría de edad (licores, cervezas, vinos). */
+  requiereEdad?: boolean;
 }
 
 export interface Presentacion {

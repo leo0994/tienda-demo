@@ -140,9 +140,9 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
         {secciones.map((s) => {
           const ruta = `/${idioma}/tienda/seccion/${s.id}/`;
           return (
-            <li>
+            <li data-seccion={s.id} style={`order: ${s.orden}`}>
               <a href={ruta} aria-current={actual.startsWith(ruta) ? 'page' : undefined}>
-                {textoEn(s.nombre, idioma)}
+                <span data-nombre-seccion>{textoEn(s.nombre, idioma)}</span>
               </a>
             </li>
           );
@@ -154,6 +154,11 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 </header>
 
 <script>
+  // Secciones editadas por el visitante en la demo (solo si entró a la demo)
+  if (document.querySelector('[data-seccion]') && localStorage.getItem('demoActiva') === 'si') {
+    void import('@/lib/seccionesEnVivo');
+  }
+
   // Selector de temas de la franja: solo visual, no cambia datos (ADR-0004)
   const selector = document.querySelector<HTMLSelectElement>('[data-selector-temporada]');
   if (selector) {

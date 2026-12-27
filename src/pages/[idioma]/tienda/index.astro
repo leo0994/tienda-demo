@@ -49,7 +49,7 @@ const ofertas = obtenerProductos()
       </div>
       <ul class="grilla-secciones" role="list">
         {secciones.map((s) => (
-          <li>
+          <li data-seccion={s.id} data-en-inicio style={`order: ${s.orden}`}>
             <TarjetaSeccion seccion={s} idioma={idioma} />
           </li>
         ))}
