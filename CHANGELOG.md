@@ -8,6 +8,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Tienda: menú del celular, Todos los productos, Mi cuenta (mis pedidos y volver a pedir), Iniciar sesión con Google, y los estados especiales: pago rechazado (subir otro comprobante, pagar al recibir o cancelar), pedido cancelado o no entregado, entregas pausadas, búsqueda sin resultados y fuera de cobertura.
+- Function `accionCliente` para que el cliente cancele un pedido pendiente o resuelva un pago rechazado.
 - Panel → formulario completo de producto (textos en los dos idiomas, marca, secciones y presentaciones nuevas con código interno), Contenido, Temas y promos, Crear promoción y Anuncios.
 - Temas nuevos: Amor y amistad, Día de la Madre y Día del Padre.
 - El banner del inicio es un carrusel de diapositivas y su contenido, igual que el orden de los bloques, sale de `src/datos/contenido.ts`.

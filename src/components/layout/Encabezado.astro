@@ -87,6 +87,22 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   </div>
 
   <div class="contenedor encabezado__fila">
+    {enTienda && (
+      <button type="button" class="boton-menu" data-abrir-menu aria-label={t('menu.abrir')}>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    )}
     <a class="marca" href={inicio} aria-label={t('marca.inicio')}>
       <Logo />
       <span class="marca__texto">
@@ -153,11 +169,76 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   <div class="encabezado__linea" aria-hidden="true"></div>
 </header>
 
+{enTienda && (
+  <dialog class="menu-movil" data-menu-movil aria-label={t('menu.abrir')}>
+    <div class="menu-movil__cabecera">
+      <div>
+        <strong>{t('menu.hola')}</strong>
+        <small>{t('menu.demo')}</small>
+      </div>
+      <form method="dialog">
+        <button class="menu-movil__cerrar" aria-label={t('menu.cerrar')}>
+          ×
+        </button>
+      </form>
+    </div>
+    <p class="menu-movil__titulo">{t('menu.secciones')}</p>
+    <ul role="list">
+      {secciones.map((s) => (
+        <li data-seccion={s.id}>
+          <a href={`/${idioma}/tienda/seccion/${s.id}/`}>
+            <span data-nombre-seccion>{textoEn(s.nombre, idioma)}</span>{' '}
+            <span aria-hidden="true">›</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={`/${idioma}/tienda/catalogo/`} class="menu-movil__destacado">
+          {t('menu.todos')}
+        </a>
+      </li>
+    </ul>
+    <p class="menu-movil__titulo">{t('menu.cuenta')}</p>
+    <ul role="list">
+      <li>
+        <a href={`/${idioma}/tienda/cuenta/`}>{t('menu.pedidos')}</a>
+      </li>
+      <li>
+        <a href={`/${idioma}/tienda/entregas/`}>{t('menu.contacto')}</a>
+      </li>
+    </ul>
+    <div class="menu-movil__modo">
+      <span>{t('menu.modo')}</span>
+      <button type="button" data-fijar-tema="oscuro">
+        {t('menu.oscuro')}
+      </button>
+      <button type="button" data-fijar-tema="claro">
+        {t('menu.claro')}
+      </button>
+    </div>
+    <p class="menu-movil__pie">{t('barra.horario')}</p>
+  </dialog>
+)}
+
 <script>
   // Secciones editadas por el visitante en la demo (solo si entró a la demo)
   if (document.querySelector('[data-seccion]') && localStorage.getItem('demoActiva') === 'si') {
     void import('@/lib/seccionesEnVivo');
   }
+
+  // Menú del celular (wireframe MenuMovil)
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu-movil]');
+  document.querySelector('[data-abrir-menu]')?.addEventListener('click', () => menu?.showModal());
+  menu?.addEventListener('click', (evento) => {
+    if (evento.target === menu) menu.close();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fijar-tema]').forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const tema = boton.dataset.fijarTema ?? 'claro';
+      document.documentElement.dataset.tema = tema;
+      localStorage.setItem('tema', tema);
+    }),
+  );
 
   // Selector de temas de la franja: solo visual, no cambia datos (ADR-0004)
   const selector = document.querySelector<HTMLSelectElement>('[data-selector-temporada]');
@@ -261,6 +342,110 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   .franja-demo a {
     color: inherit;
     font-weight: 700;
+  }
+  .boton-menu {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--encabezado-texto);
+    cursor: pointer;
+  }
+  @media (max-width: 899px) {
+    .boton-menu {
+      display: grid;
+    }
+  }
+  .menu-movil {
+    width: min(360px, 88vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: var(--espacio-5);
+    border: 0;
+    background: var(--negro);
+    color: var(--encabezado-texto);
+    overflow-y: auto;
+  }
+  .menu-movil::backdrop {
+    background: rgb(13 9 7 / 70%);
+  }
+  .menu-movil__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--espacio-4);
+  }
+  .menu-movil__cabecera strong {
+    display: block;
+    font-family: var(--fuente-titulos);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    color: var(--marca);
+  }
+  .menu-movil__cabecera small {
+    color: var(--encabezado-secundario);
+  }
+  .menu-movil__cerrar {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--encabezado-borde);
+    border-radius: 50%;
+    background: none;
+    color: var(--encabezado-texto);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+  .menu-movil__titulo {
+    margin: var(--espacio-4) 0 var(--espacio-2);
+    color: var(--marca);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .menu-movil ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .menu-movil li a {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--espacio-3) 0;
+    border-bottom: 1px solid var(--encabezado-borde);
+    color: var(--encabezado-texto);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .menu-movil__destacado {
+    color: var(--marca) !important;
+  }
+  .menu-movil__modo {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    margin-top: var(--espacio-5);
+  }
+  .menu-movil__modo span {
+    flex: 1;
+    color: var(--encabezado-secundario);
+  }
+  .menu-movil__modo button {
+    min-height: 36px;
+    padding: 0 var(--espacio-3);
+    border: 1px solid var(--encabezado-borde);
+    border-radius: 999px;
+    background: none;
+    color: var(--encabezado-texto);
+    font: inherit;
+    cursor: pointer;
+  }
+  .menu-movil__pie {
+    margin-top: var(--espacio-5);
+    color: var(--encabezado-secundario);
+    font-size: 0.8125rem;
   }
   .buscador {
     flex: 1;

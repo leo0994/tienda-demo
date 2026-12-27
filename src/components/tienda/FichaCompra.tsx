@@ -38,6 +38,14 @@ export default function FichaCompra({
       </div>
       <p class={disponible ? 'estado-stock' : 'estado-stock estado-stock--no'}>
         {disponible ? t('producto.disponible') : t('producto.noDisponible')}
+        {!disponible && producto.seccionIds[0] && (
+          <>
+            {' · '}
+            <a href={`/${idioma}/tienda/seccion/${producto.seccionIds[0]}/`}>
+              {t('producto.similares')}
+            </a>
+          </>
+        )}
       </p>
 
       {producto.presentaciones.length > 1 && (

@@ -4,7 +4,7 @@ import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import SeguimientoPedido from '@/components/tienda/SeguimientoPedido';
 import { idiomas, type Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
-import { obtenerConfig } from '@/lib/catalogo';
+import { obtenerConfig, obtenerProductos } from '@/lib/catalogo';
 
 export function getStaticPaths() {
   return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
@@ -16,7 +16,13 @@ const t = usarTraducciones(idioma);
 
 <LayoutTienda idioma={idioma} titulo={t('pedido.detalle')}>
   <div class="contenedor pagina">
-    <SeguimientoPedido client:only="preact" idioma={idioma} modoDemo={obtenerConfig().modoDemo} />
+    <SeguimientoPedido
+      client:only="preact"
+      idioma={idioma}
+      modoDemo={obtenerConfig().modoDemo}
+      productos={obtenerProductos()}
+      whatsapp={obtenerConfig().whatsapp}
+    />
   </div>
 </LayoutTienda>
 

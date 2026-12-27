@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
-import { formatoColones, rangoDePrecio, type Producto } from '@/lib/modelo';
+import { formatoColones, rangoDePrecio, type Producto, type Seccion } from '@/lib/modelo';
 import GrillaProductos from './GrillaProductos';
 
 type Orden = 'recientes' | 'precioAsc' | 'precioDesc' | 'nombre';
@@ -14,9 +14,12 @@ const POR_PAGINA = 12;
 export default function ListaSeccion({
   productos,
   idioma,
+  secciones,
 }: {
   productos: Producto[];
   idioma: Idioma;
+  /** En "Todos los productos": chips para ir a una sección. */
+  secciones?: Seccion[];
 }) {
   const t = usarTraducciones(idioma);
   const techo = useMemo(
@@ -28,9 +31,11 @@ export default function ListaSeccion({
   const [enOferta, setEnOferta] = useState(false);
   const [orden, setOrden] = useState<Orden>('recientes');
   const [visibles, setVisibles] = useState(POR_PAGINA);
+  const [seccion, setSeccion] = useState('');
 
   const filtrados = useMemo(() => {
     const lista = productos.filter((p) => {
+      if (seccion && !p.seccionIds.includes(seccion)) return false;
       if (rangoDePrecio(p).min > precioMax) return false;
       if (conStock && !p.presentaciones.some((x) => x.disponible)) return false;
       if (enOferta && !p.presentaciones.some((x) => x.precioOferta !== null)) return false;
@@ -43,7 +48,7 @@ export default function ListaSeccion({
       nombre: (a, b) => textoEn(a.nombre, idioma).localeCompare(textoEn(b.nombre, idioma), idioma),
     };
     return lista.sort(comparar[orden]);
-  }, [productos, precioMax, conStock, enOferta, orden, idioma]);
+  }, [productos, precioMax, conStock, enOferta, orden, idioma, seccion]);
 
   function limpiar() {
     setPrecioMax(techo);
@@ -98,6 +103,28 @@ export default function ListaSeccion({
       </aside>
 
       <div class="catalogo__resultados">
+        {secciones && (
+          <div class="filtros-chips catalogo__ir">
+            <span>{t('catalogo.irA')}</span>
+            {[
+              { id: '', nombre: { es: t('catalogo.todas'), en: t('catalogo.todas') } },
+              ...secciones,
+            ].map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={seccion === s.id}
+                class={`chip-filtro${seccion === s.id ? ' chip-filtro--activo' : ''}`}
+                onClick={() => {
+                  setSeccion(s.id);
+                  setVisibles(POR_PAGINA);
+                }}
+              >
+                {textoEn(s.nombre, idioma)}
+              </button>
+            ))}
+          </div>
+        )}
         <div class="catalogo__barra">
           <p aria-live="polite">{formatear(t('seccion.productos'), { n: filtrados.length })}</p>
           <label class="catalogo__orden">
