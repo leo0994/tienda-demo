@@ -376,3 +376,45 @@ export const anotarPedido = onCall(async (req) => {
     .add({ texto: limpio, por: uid, en: FieldValue.serverTimestamp() });
   return { ok: true };
 });
+
+/**
+ * Da acceso al equipo (wireframe AdminUsuarios): busca la cuenta de
+ * Google por correo y le pone el rol como custom claim. Solo un admin
+ * real puede hacerlo; en la demo no se dan accesos.
+ */
+export const asignarRol = onCall(async (req) => {
+  exigirSesion(req);
+  const token = req.auth!.token;
+  if (token.demo === true || token.rol !== 'admin') {
+    throw new HttpsError('permission-denied', 'sin_permiso');
+  }
+  const { correo, rol, moto } = (req.data ?? {}) as {
+    correo?: string;
+    rol?: string;
+    moto?: string;
+  };
+  if (!['admin', 'repartidor', 'cliente'].includes(String(rol))) {
+    throw new HttpsError('invalid-argument', 'rol_invalido');
+  }
+  const usuario = await getAuth()
+    .getUserByEmail(
+      String(correo ?? '')
+        .trim()
+        .toLowerCase(),
+    )
+    .catch(() => null);
+  if (!usuario) throw new HttpsError('not-found', 'usuario_no_existe');
+  const claims = rol === 'cliente' ? {} : { rol };
+  await getAuth().setCustomUserClaims(usuario.uid, claims);
+  await db.doc(`usuarios/${usuario.uid}`).set(
+    {
+      nombre: usuario.displayName ?? '',
+      correo: usuario.email,
+      rol,
+      moto: rol === 'repartidor' ? String(moto ?? '').slice(0, 40) : null,
+      actualizadoEn: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  return { ok: true };
+});

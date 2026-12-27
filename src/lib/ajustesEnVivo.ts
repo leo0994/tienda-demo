@@ -8,11 +8,13 @@
  */
 import { signal } from '@preact/signals';
 import { conAjustes, type Ajustes } from '@/lib/ajustes';
-import type { Producto } from '@/lib/modelo';
+import type { Producto, Seccion } from '@/lib/modelo';
 
 export const CLAVE_DEMO_ACTIVA = 'demoActiva';
 
 export const ajustes = signal<Ajustes>(new Map());
+/** Secciones editadas por el visitante en la demo. */
+export const ajustesSecciones = signal<ReadonlyMap<string, Seccion>>(new Map());
 
 /** El producto como lo ve este visitante. Leerlo en un componente lo suscribe. */
 export function productoVisible(producto: Producto): Producto {
@@ -28,19 +30,30 @@ export async function escucharBurbuja(): Promise<void> {
     import('firebase/firestore'),
     import('@/lib/firebase'),
   ]);
-  let dejar = () => {};
+  let dejar: (() => void)[] = [];
   onAuthStateChanged(auth, (usuario) => {
-    dejar();
+    dejar.forEach((f) => f());
+    dejar = [];
     if (!usuario) {
       ajustes.value = new Map();
+      ajustesSecciones.value = new Map();
       return;
     }
-    dejar = onSnapshot(
-      collection(db, 'demoSesiones', usuario.uid, 'productos'),
-      (foto) => {
-        ajustes.value = new Map(foto.docs.map((d) => [d.id, d.data() as Producto]));
-      },
-      () => undefined,
+    dejar.push(
+      onSnapshot(
+        collection(db, 'demoSesiones', usuario.uid, 'productos'),
+        (foto) => {
+          ajustes.value = new Map(foto.docs.map((d) => [d.id, d.data() as Producto]));
+        },
+        () => undefined,
+      ),
+      onSnapshot(
+        collection(db, 'demoSesiones', usuario.uid, 'secciones'),
+        (foto) => {
+          ajustesSecciones.value = new Map(foto.docs.map((d) => [d.id, d.data() as Seccion]));
+        },
+        () => undefined,
+      ),
     );
   });
 }
@@ -79,4 +92,28 @@ export async function restaurarProducto(id: string): Promise<void> {
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error('sin_sesion');
   await deleteDoc(doc(db, 'demoSesiones', uid, 'productos', id));
+}
+
+/** Guarda una sección: en la demo, en la burbuja; en una tienda real, en `secciones`. */
+export async function guardarSeccion(seccion: Seccion, modoDemo: boolean): Promise<void> {
+  const [{ doc, setDoc }, { auth, db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('@/lib/firebase'),
+  ]);
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('sin_sesion');
+  const ruta = modoDemo
+    ? doc(db, 'demoSesiones', uid, 'secciones', seccion.id)
+    : doc(db, 'secciones', seccion.id);
+  await setDoc(ruta, seccion);
+}
+
+export async function restaurarSeccion(id: string): Promise<void> {
+  const [{ deleteDoc, doc }, { auth, db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('@/lib/firebase'),
+  ]);
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('sin_sesion');
+  await deleteDoc(doc(db, 'demoSesiones', uid, 'secciones', id));
 }

@@ -13,6 +13,8 @@ export interface ResultadoDireccion {
 export interface MapaControlado {
   /** Mueve el mapa y el pin a un punto. */
   moverA(punto: Coordenadas, zoom?: number): void;
+  /** Cambia el radio del círculo de cobertura, si hay uno. */
+  cambiarRadio?(km: number): void;
   destruir(): void;
 }
 
@@ -24,6 +26,10 @@ export interface OpcionesMapa {
   alCambiar?: (punto: Coordenadas) => void;
   /** Sin interacción: solo mostrar (seguimiento, repartidor). */
   soloLectura?: boolean;
+  /** Dibuja un círculo de cobertura alrededor del centro, en km. */
+  radioKm?: number;
+  /** Zoom inicial (por defecto 16). */
+  zoom?: number;
 }
 
 export interface ProveedorMapas {
