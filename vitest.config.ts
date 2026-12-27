@@ -7,6 +7,6 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     // Las pruebas de reglas necesitan el emulador de Firestore: npm run test:reglas
-    exclude: ['tests/reglas/**', 'tests/integracion/**'],
+    exclude: ['tests/reglas/**', 'tests/integracion/**', 'tests/e2e/**'],
   },
 });

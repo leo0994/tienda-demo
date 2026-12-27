@@ -21,7 +21,8 @@
     "prepare": "husky",
     "test:reglas": "firebase emulators:exec --only firestore --project demo-tienda \"vitest run --config vitest.reglas.config.ts\"",
     "semilla": "tsx scripts/cargar-semilla.ts",
-    "test:integracion": "npm --prefix functions run build && firebase emulators:exec --only auth,firestore,functions --project demo-tienda \"npm run semilla && vitest run --config vitest.integracion.config.ts\""
+    "test:integracion": "npm --prefix functions run build && firebase emulators:exec --only auth,firestore,functions --project demo-tienda \"npm run semilla && vitest run --config vitest.integracion.config.ts\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.7",
@@ -39,6 +40,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^5.0.2",
+    "@playwright/test": "^1.66.1",
     "@types/leaflet": "^1.9.23",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",

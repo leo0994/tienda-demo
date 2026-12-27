@@ -34,6 +34,9 @@ jobs:
       # Recorrido completo: sesión de la demo, cotizar y crear un pedido
       - run: npm run test:integracion
       - run: npm run build
+      # Pruebas en un navegador real sobre el sitio construido
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         with:
           name: sitio

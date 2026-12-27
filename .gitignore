@@ -34,3 +34,7 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+
+# Playwright
+test-results/
+playwright-report/
