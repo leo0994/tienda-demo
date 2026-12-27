@@ -9,14 +9,14 @@ import type { ProveedorMapas, ResultadoDireccion } from './tipos';
 const cache = new Map<string, ResultadoDireccion[]>();
 
 export const osm: ProveedorMapas = {
-  async mostrarMapa(elemento, { centro, pin, alCambiar, soloLectura = false }) {
+  async mostrarMapa(elemento, { centro, pin, alCambiar, soloLectura = false, radioKm, zoom = 16 }) {
     // Leaflet se carga solo cuando hace falta un mapa (pesa ~40 KB).
     const L = (await import('leaflet')).default;
     await import('leaflet/dist/leaflet.css');
 
     const mapa = L.map(elemento, {
       center: [centro.lat, centro.lng],
-      zoom: 16,
+      zoom,
       dragging: !soloLectura,
       scrollWheelZoom: !soloLectura,
       attributionControl: true,
@@ -39,6 +39,18 @@ export const osm: ProveedorMapas = {
       draggable: !soloLectura,
     }).addTo(mapa);
 
+    const circulo =
+      radioKm === undefined
+        ? null
+        : L.circle([centro.lat, centro.lng], {
+            radius: radioKm * 1000,
+            color: '#0d0907',
+            weight: 2,
+            dashArray: '6 6',
+            fillColor: '#c2a35a',
+            fillOpacity: 0.18,
+          }).addTo(mapa);
+
     const avisar = (p: Coordenadas) => alCambiar?.(p);
     if (!soloLectura) {
       marcador.on('dragend', () => {
@@ -55,6 +67,9 @@ export const osm: ProveedorMapas = {
       moverA(punto, zoom = 17) {
         marcador.setLatLng([punto.lat, punto.lng]);
         mapa.setView([punto.lat, punto.lng], zoom);
+      },
+      cambiarRadio(km) {
+        circulo?.setRadius(km * 1000);
       },
       destruir() {
         mapa.remove();
