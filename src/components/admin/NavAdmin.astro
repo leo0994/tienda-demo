@@ -1,0 +1,48 @@
+---
+/** Pestañas del panel de administración. */
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+interface Props {
+  idioma: Idioma;
+  actual: 'pedidos' | 'productos';
+}
+const { idioma, actual } = Astro.props;
+const t = usarTraducciones(idioma);
+const enlaces = [
+  { id: 'pedidos', ruta: `/${idioma}/admin/`, texto: t('admin.nav.pedidos') },
+  { id: 'productos', ruta: `/${idioma}/admin/productos/`, texto: t('admin.nav.productos') },
+] as const;
+---
+
+<nav class="nav-admin" aria-label={t('apps.admin')}>
+  {enlaces.map((e) => (
+    <a href={e.ruta} aria-current={actual === e.id ? 'page' : undefined}>
+      {e.texto}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .nav-admin {
+    display: flex;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-5);
+    border-bottom: 1px solid var(--borde);
+  }
+  a {
+    padding: var(--espacio-3) var(--espacio-4);
+    color: var(--texto-secundario);
+    text-decoration: none;
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+  }
+  a[aria-current='page'] {
+    color: var(--texto);
+    border-bottom-color: var(--marca);
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+/** Panel: administrar productos. */
+import AdminProductos from '@/components/admin/AdminProductos';
+import NavAdmin from '@/components/admin/NavAdmin.astro';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { obtenerConfig, obtenerProductos, obtenerSecciones } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<Base idioma={idioma} app="admin" titulo={`${t('productos.titulo')} · ${t('marca.nombre')}`}>
+  <div class="contenedor pagina-app">
+    <NavAdmin idioma={idioma} actual="productos" />
+    <AdminProductos
+      client:only="preact"
+      idioma={idioma}
+      modoDemo={obtenerConfig().modoDemo}
+      productos={obtenerProductos()}
+      secciones={obtenerSecciones()}
+    />
+  </div>
+</Base>
