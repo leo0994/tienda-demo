@@ -616,6 +616,13 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
       flex-basis: 100%;
       max-width: none;
     }
+    /* En la tienda: menú, marca y carrito en una fila; el buscador debajo */
+    .encabezado__fila:has(.boton-menu) .marca {
+      flex: 1;
+    }
+    .encabezado__fila:has(.boton-menu) .boton-tema {
+      display: none; /* el modo se cambia desde el menú */
+    }
   }
   @media (max-width: 639px) {
     .barra-superior__fila > span {
