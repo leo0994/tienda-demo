@@ -8,6 +8,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Sesión de la demo: Ver demo inicia una sesión anónima y `asignarRolDemo` la marca como demo.
+- Checkout con mapa de OpenStreetMap (pin arrastrable, buscador, usar mi ubicación), SINPE con comprobante de ejemplo, datáfono o pago en tienda.
+- Functions `cotizarEnvio` y `crearPedido`: precios, envío, cobertura, compra mínima y stock calculados en el servidor.
+- Página del pedido con el estado en tiempo real.
+- Reinicio nocturno de los datos de ejemplo y limpieza de burbujas tras 2 horas sin actividad.
 - Tienda del cliente en `/es/tienda/` y `/en/tienda/`: inicio, secciones con filtros y orden, ficha de producto con presentaciones, buscador y carrito guardado en el navegador.
 - Verificación de mayoría de edad, imágenes provisionales generadas por sección y botón de WhatsApp.
 - Modelo de datos de Firestore (ADR-0007): configuración, secciones, productos con presentaciones e inventario por sucursal.

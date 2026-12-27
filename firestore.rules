@@ -58,11 +58,15 @@ service cloud.firestore {
     // ── Pedidos ────────────────────────────────────────────
     // Se crean y cambian solo con Functions (precios y stock en el servidor).
     match /pedidos/{pedidoId} {
-      allow read: if conSesion() && (
-        resource.data.clienteUid == request.auth.uid
-        || esAdmin()
-        || (esRepartidor() && resource.data.repartidorUid == request.auth.uid)
-      );
+      // En la demo, cada visitante juega los 3 papeles con la misma
+      // sesión, así que ve todos los pedidos de su burbuja y nada más.
+      allow read: if esDemo()
+        ? resource.data.demoSesion == request.auth.uid
+        : conSesion() && (
+          resource.data.clienteUid == request.auth.uid
+          || esAdmin()
+          || (esRepartidor() && resource.data.repartidorUid == request.auth.uid)
+        );
       allow write: if false;
     }
 

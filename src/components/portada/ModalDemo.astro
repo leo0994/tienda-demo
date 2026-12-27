@@ -4,8 +4,8 @@
  * maneja el foco, la tecla Escape y el fondo oscuro, sin framework.
  * Cualquier elemento con [data-abrir-demo] lo abre.
  *
- * PENDIENTE: al elegir una app, iniciar sesión anónima y pedir el rol
- * a la Function asignarRolDemo. Por ahora solo lleva a la página.
+ * Al elegir una app se inicia la sesión anónima de la demo
+ * (src/lib/sesion.ts) y después se navega a la app.
  */
 import Icono from '@/components/ui/Icono.astro';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
@@ -32,7 +32,7 @@ const t = usarTraducciones(idioma);
   <ul class="modal__opciones" role="list">
     {apps.map((app) => (
       <li>
-        <a href={`/${idioma}/${app.ruta}/`} class="opcion">
+        <a href={`/${idioma}/${app.ruta}/`} class="opcion" data-opcion-demo>
           <span class="opcion__icono">
             <Icono nombre={app.icono} tamano={26} />
           </span>
@@ -48,7 +48,23 @@ const t = usarTraducciones(idioma);
 </dialog>
 
 <script>
+  import { entrarDemo } from '@/lib/sesion';
+
   const modal = document.querySelector<HTMLDialogElement>('[data-modal-demo]');
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-opcion-demo]').forEach((enlace) => {
+    enlace.addEventListener('click', async (evento) => {
+      evento.preventDefault();
+      enlace.setAttribute('aria-busy', 'true');
+      try {
+        await entrarDemo();
+      } catch (error) {
+        // La tienda funciona igual sin sesión; el checkout la vuelve a pedir.
+        console.warn('No se pudo iniciar la sesión de la demo', error);
+      }
+      location.href = enlace.href;
+    });
+  });
   document.querySelectorAll('[data-abrir-demo]').forEach((boton) => {
     boton.addEventListener('click', () => modal?.showModal());
   });
@@ -118,6 +134,10 @@ const t = usarTraducciones(idioma);
     transition:
       border-color 0.15s,
       background-color 0.15s;
+  }
+  .opcion[aria-busy='true'] {
+    opacity: 0.6;
+    pointer-events: none;
   }
   .opcion:hover,
   .opcion:focus-visible {

@@ -17,6 +17,10 @@ La tienda usa un mapa en tres lugares: el cliente marca su ubicación, el servid
 
 **Proveedor intercambiable.** La demo usa OpenStreetMap: Leaflet con mosaicos de OSM para el mapa, un servicio de geocodificación compatible con OSM para el buscador y un servicio de rutas gratuito para la distancia, llamado desde una Cloud Function. Una instalación real puede elegir Google Maps con una variable de configuración.
 
+## Actualización (2026-12-26): distancia aproximada
+
+Mientras no haya un servicio de rutas, `crearPedido` calcula la distancia en línea recta (haversine) y la multiplica por **1.3**, un factor que aproxima el recorrido por calles. El cálculo está en `functions/src/negocio/pedido.ts`, marcado como `PENDIENTE`, y es el único lugar que hay que cambiar.
+
 ## Consecuencias
 
 - La demo no necesita facturación de Google Maps.

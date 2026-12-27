@@ -35,6 +35,13 @@ export interface ConfigTienda {
     pausadas: boolean;
   };
   sucursalPrincipal: string;
+  /** Punto de salida de las motos, para calcular el envío. */
+  ubicacion: Coordenadas;
+}
+
+export interface Coordenadas {
+  lat: number;
+  lng: number;
 }
 
 export interface Seccion {

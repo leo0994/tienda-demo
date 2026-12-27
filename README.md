@@ -173,6 +173,13 @@ La web se publica sola con GitHub Actions en Firebase Hosting (proyecto `tienda-
 
 Antes de publicar se corren lint, formato, pruebas y build. La configuración web pública está en `.env.production`; la llave de la cuenta de servicio vive solo en el secret `FIREBASE_SERVICE_ACCOUNT` del repo.
 
+**Functions y reglas de Firestore** se publican a mano, desde tu compu (requieren el plan Blaze):
+
+```bash
+npx firebase login
+npx firebase deploy --only functions,firestore --project produccion
+```
+
 Al hacer commit, `husky` corre `commitlint`: si el mensaje no sigue [Conventional Commits](docs/guias/commits.md), el commit se rechaza.
 
 ## Estructura del proyecto
