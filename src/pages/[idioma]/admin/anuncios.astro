@@ -1,0 +1,101 @@
+---
+/** Panel: anuncios y videos (wireframe AdminAnuncios). PENDIENTE: subida con Cloudinary. */
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { anunciosEjemplo } from '@/datos/ejemplosPanel';
+import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+const chip = {
+  publicado: 'chip--entregado',
+  programado: 'chip--pendiente',
+  oculto: 'chip--cancelado',
+  borrador: '',
+} as const;
+---
+
+<LayoutAdmin idioma={idioma} actual="anuncios" titulo={t('anuncios.titulo')}>
+  <div class="panel__titulo">
+    <h1>{t('anuncios.titulo')}</h1>
+    <button type="button" class="boton-principal-grande" disabled>
+      {t('anuncios.subir')}
+    </button>
+  </div>
+  <p class="aviso-envio">{t('anuncios.pendiente')}</p>
+  <div class="filtros-chips">
+    <span class="chip-filtro chip-filtro--activo">{t('anuncios.todos')}</span>
+    <span class="chip-filtro">{t('anuncios.cortos')}</span>
+    <span class="chip-filtro">{t('anuncios.emergentes')}</span>
+    <span class="chip-filtro">{t('anuncios.programados')}</span>
+  </div>
+
+  <div class="detalle-admin__grilla anuncios">
+    <ul class="grilla-anuncios" role="list">
+      {anunciosEjemplo.map((a) => (
+        <li class={`anuncio anuncio--${a.formato}`}>
+          <div class="anuncio__miniatura" aria-hidden="true">
+            ▶
+          </div>
+          <strong>{textoEn(a.titulo, idioma)}</strong>
+          <small>
+            {a.detalle}
+            {a.vistas !== undefined && ` · ${formatear(t('anuncios.vistas'), { n: a.vistas })}`}
+          </small>
+          <span class={`chip ${chip[a.estado]}`}>{t(`anuncios.${a.estado}` as ClaveUI)}</span>
+        </li>
+      ))}
+    </ul>
+
+    <fieldset class="caja" disabled>
+      <h2>{t('anuncios.nuevo')}</h2>
+      <div class="fotos-producto__subir fotos-producto__subir--ancho">
+        <strong>{t('anuncios.arrastra')}</strong>
+        <small>{t('anuncios.comprime')}</small>
+      </div>
+      <small class="ficha__descripcion">{t('anuncios.enlaceExterno')}</small>
+      <label class="campo">
+        {t('contenido.tituloCampo')}
+        <input />
+      </label>
+      <label class="campo">
+        {t('anuncios.botonEnlaza')}
+        <select>
+          <option>—</option>
+        </select>
+      </label>
+      <div class="campo">
+        {t('anuncios.donde')}
+        <label class="casilla">
+          <input type="checkbox" checked />
+          {t('anuncios.carrusel')}
+        </label>
+        <label class="casilla">
+          <input type="checkbox" />
+          {t('anuncios.emergente')}
+        </label>
+        <label class="casilla">
+          <input type="checkbox" />
+          {t('anuncios.ficha')}
+        </label>
+      </div>
+      <div class="campos campos--dos">
+        <label class="campo">
+          {t('promo.desde')}
+          <input type="date" />
+        </label>
+        <label class="campo">
+          {t('promo.hasta')}
+          <input type="date" />
+        </label>
+      </div>
+      <button type="button" class="boton-principal-grande">
+        {t('anuncios.publicar')}
+      </button>
+    </fieldset>
+  </div>
+</LayoutAdmin>

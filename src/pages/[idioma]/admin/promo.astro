@@ -1,0 +1,142 @@
+---
+/** Panel: crear promoción (wireframe AdminPromoForm). PENDIENTE: el motor de promociones. */
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
+import { textoEn, usarTraducciones } from '@/i18n/utils';
+import { obtenerSecciones } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+const tipos = ['porcentaje', 'monto', 'dosxuno', 'combo', 'envio'] as const;
+const dias =
+  idioma === 'es' ? ['L', 'K', 'M', 'J', 'V', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+---
+
+<LayoutAdmin idioma={idioma} actual="temas" titulo={t('promo.titulo')}>
+  <div class="detalle-admin">
+    <div class="detalle-admin__cabecera">
+      <div>
+        <p class="migas">
+          <a href={`/${idioma}/admin/temas/`}>{t('admin.menu.temas')}</a> / {t('promo.titulo')}
+        </p>
+        <h1>{t('promo.titulo')}</h1>
+      </div>
+      <div class="detalle-admin__botones">
+        <button type="button" class="boton-borde" disabled>
+          {t('promo.borrador')}
+        </button>
+        <button type="button" class="boton-principal-grande" disabled>
+          {t('promo.activar')}
+        </button>
+      </div>
+    </div>
+    <p class="aviso-envio">{t('promo.pendiente')}</p>
+    <div class="detalle-admin__grilla">
+      <fieldset class="caja" disabled>
+        <label class="campo">
+          {t('promo.nombre')}
+          <input value={idioma === 'es' ? 'Cervezas -20 %' : 'Beer 20% off'} />
+        </label>
+        <div class="campo">
+          {t('promo.tipo')}
+          <div class="opciones-pago">
+            {tipos.map((tipo, i) => (
+              <label class={`opcion-pago${i === 0 ? ' opcion-pago--activa' : ''}`}>
+                <input type="radio" name="tipo" checked={i === 0} />
+                <strong>
+                  {tipo === 'porcentaje'
+                    ? '%'
+                    : tipo === 'monto'
+                      ? '₡'
+                      : tipo === 'dosxuno'
+                        ? '2x1'
+                        : tipo === 'combo'
+                          ? 'Combo'
+                          : t('promo.tipo.envio')}
+                </strong>
+                <span>{t(`promo.tipo.${tipo}` as ClaveUI)}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div class="campos campos--dos">
+          <label class="campo">
+            {t('promo.descuento')}
+            <input value="20 %" />
+          </label>
+          <label class="campo">
+            {t('promo.maximo')}
+            <input value="2" />
+          </label>
+        </div>
+        <div class="campo">
+          {t('promo.aplica')}
+          <div class="pestanas pestanas--tres">
+            <span class="pestana">{t('promo.toda')}</span>
+            <span class="pestana pestana--activa">{t('promo.seccion')}</span>
+            <span class="pestana">{t('promo.productos')}</span>
+          </div>
+          <div class="chips-secciones">
+            <span class="chip-seccion">
+              {textoEn(obtenerSecciones().find((s) => s.id === 'cervezas')!.nombre, idioma)}
+            </span>
+          </div>
+        </div>
+        <div class="campos campos--dos">
+          <label class="campo">
+            {t('promo.desde')}
+            <input type="date" />
+          </label>
+          <label class="campo">
+            {t('promo.hasta')}
+            <input type="date" />
+          </label>
+        </div>
+        <div class="campo">
+          {t('promo.dias')}
+          <div class="chips-secciones">
+            {dias.map((d, i) => (
+              <span class={`chip-seccion${i >= 4 && i <= 5 ? '' : ' chip-seccion--apagado'}`}>
+                {d}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div class="campo">
+          {t('promo.donde')}
+          <label class="casilla">
+            <input type="checkbox" checked />
+            {t('promo.barra')}
+          </label>
+          <label class="casilla">
+            <input type="checkbox" checked />
+            {t('promo.etiqueta')}
+          </label>
+          <label class="casilla">
+            <input type="checkbox" checked />
+            {t('promo.seccionOfertas')}
+          </label>
+        </div>
+      </fieldset>
+      <section class="caja">
+        <h2>{t('promo.vistaPrevia')}</h2>
+        <div class="tarjeta-producto tarjeta-producto--muestra">
+          <div class="tarjeta-producto__imagen">
+            <span class="insignia-producto">-20%</span>
+          </div>
+          <strong>
+            {idioma === 'es' ? 'Cerveza Quetzal Lager · Six pack' : 'Quetzal Lager Beer · Six pack'}
+          </strong>
+          <span class="precio">
+            <span class="precio__actual">₡4 160</span>
+            <del class="precio__antes">₡5 200</del>
+          </span>
+        </div>
+      </section>
+    </div>
+  </div>
+</LayoutAdmin>

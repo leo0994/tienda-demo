@@ -1,0 +1,27 @@
+---
+/** Panel: formulario completo de producto (/admin/producto/?id=...). */
+import AdminProductoForm from '@/components/admin/AdminProductoForm';
+import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
+import { inventario } from '@/datos/semilla';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig, obtenerProductos, obtenerSecciones } from '@/lib/catalogo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const t = usarTraducciones(idioma);
+---
+
+<LayoutAdmin idioma={idioma} actual="productos" titulo={t('productos.titulo')}>
+  <AdminProductoForm
+    client:only="preact"
+    idioma={idioma}
+    modoDemo={obtenerConfig().modoDemo}
+    productos={obtenerProductos()}
+    secciones={obtenerSecciones()}
+    minimo={inventario[0]?.minimo ?? 5}
+  />
+</LayoutAdmin>
