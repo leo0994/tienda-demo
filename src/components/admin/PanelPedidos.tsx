@@ -1,39 +1,52 @@
 /**
- * Panel de pedidos en tiempo real (alcance.md, administración): aviso
- * sonoro, revisión del SINPE, confirmación y cambios de estado.
+ * Pedidos en tiempo real (wireframes AdminPedidos y AdminMovilPedidos):
+ * cifras del día, filtros, tabla en computadora, tarjetas en el celular
+ * y aviso sonoro de pedidos nuevos.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
-import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
+import { formatear, usarTraducciones } from '@/i18n/utils';
+import { accionesDelPedido, rutaDetalle } from '@/lib/accionesPedido';
 import { mensajeDeError } from '@/lib/errores';
 import { auth } from '@/lib/firebase';
 import { formatoColones } from '@/lib/modelo';
 import type { EstadoPedido, Pedido } from '@/lib/pedidos';
-import {
-  cambiarEstado,
-  enlacesRuta,
-  escucharPedidos,
-  prepararSonido,
-  sonarAviso,
-} from '@/lib/pedidosEnVivo';
+import { cambiarEstado, escucharPedidos, prepararSonido, sonarAviso } from '@/lib/pedidosEnVivo';
 import { entrarDemo } from '@/lib/sesion';
 
-type Pestana = 'nuevos' | 'proceso' | 'terminados';
-const GRUPOS: Record<Pestana, EstadoPedido[]> = {
-  nuevos: ['pendiente'],
-  proceso: ['confirmado', 'preparando', 'listo_retiro', 'en_camino'],
-  terminados: ['entregado', 'no_entregado', 'cancelado'],
+type Filtro = 'hoy' | 'porConfirmar' | 'enCamino' | 'entregados' | 'todos';
+const FILTROS: Filtro[] = ['hoy', 'porConfirmar', 'enCamino', 'entregados', 'todos'];
+const ESTADOS: Partial<Record<Filtro, EstadoPedido[]>> = {
+  porConfirmar: ['pendiente'],
+  enCamino: ['en_camino'],
+  entregados: ['entregado'],
 };
 
-export default function PanelPedidos({ idioma, modoDemo }: { idioma: Idioma; modoDemo: boolean }) {
+function inicioDeHoy(): number {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+export function haceCuanto(pedido: Pedido, t: ReturnType<typeof usarTraducciones>): string {
+  const min = Math.floor((Date.now() - pedido.creadoEn.toMillis()) / 60_000);
+  return min < 1 ? t('admin.ahora') : formatear(t('admin.hace'), { n: min });
+}
+
+interface Props {
+  idioma: Idioma;
+  modoDemo: boolean;
+  stockBajo: number;
+}
+
+export default function PanelPedidos({ idioma, modoDemo, stockBajo }: Props) {
   const t = usarTraducciones(idioma);
   const c = (n: number) => formatoColones(n, idioma);
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
   const [error, setError] = useState('');
-  const [pestana, setPestana] = useState<Pestana>('nuevos');
-  const [abierto, setAbierto] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<Filtro>('hoy');
   const [sonido, setSonido] = useState(false);
-  const [aviso, setAviso] = useState(false);
+  const [nuevos, setNuevos] = useState(0);
   const conocidos = useRef<Set<string> | null>(null);
   const [, forzar] = useState(0);
 
@@ -47,7 +60,6 @@ export default function PanelPedidos({ idioma, modoDemo }: { idioma: Idioma; mod
         );
       })
       .catch(() => setError(t('admin.errorCarga')));
-    // Refrescar el "hace X min" cada medio minuto
     const reloj = setInterval(() => forzar((n) => n + 1), 30_000);
     return () => {
       dejar();
@@ -55,88 +67,105 @@ export default function PanelPedidos({ idioma, modoDemo }: { idioma: Idioma; mod
     };
   }, [modoDemo]);
 
-  // Aviso de pedido nuevo: sonido, título de la pestaña y franja
+  // Aviso de pedido nuevo: sonido, contador y título de la pestaña
   useEffect(() => {
     if (!pedidos) return;
     const pendientes = pedidos.filter((p) => p.estado === 'pendiente');
     if (conocidos.current) {
-      const nuevos = pendientes.filter((p) => !conocidos.current!.has(p.id));
-      if (nuevos.length > 0) {
+      const llegaron = pendientes.filter((p) => !conocidos.current!.has(p.id)).length;
+      if (llegaron > 0) {
         sonarAviso();
-        setAviso(true);
-        setPestana('nuevos');
-        setTimeout(() => setAviso(false), 6000);
+        setNuevos((n) => n + llegaron);
       }
     }
     conocidos.current = new Set(pedidos.map((p) => p.id));
-    document.title = `${pendientes.length ? `(${pendientes.length}) ` : ''}${t('admin.titulo')} · Pulpería El Tico`;
+    document.title = `${pendientes.length ? `(${pendientes.length}) ` : ''}${t('admin.titulo')} · ${t('marca.nombre')}`;
   }, [pedidos]);
-
-  function activarSonido() {
-    prepararSonido();
-    sonarAviso();
-    setSonido(true);
-  }
 
   if (error) return <p class="aviso-error">{error}</p>;
   if (!pedidos) return <p class="aviso-vacio">{t('admin.cargando')}</p>;
 
-  const inicioDelDia = new Date();
-  inicioDelDia.setHours(0, 0, 0, 0);
-  const deHoy = pedidos.filter((p) => p.creadoEn.toMillis() >= inicioDelDia.getTime());
-  const ventas = deHoy.filter((p) => p.estado !== 'cancelado').reduce((s, p) => s + p.total, 0);
-  const visibles = pedidos.filter((p) => GRUPOS[pestana].includes(p.estado));
-  const cuenta = (g: Pestana) => pedidos.filter((p) => GRUPOS[g].includes(p.estado)).length;
+  const deHoy = pedidos.filter((p) => p.creadoEn.toMillis() >= inicioDeHoy());
+  const ventasHoy = deHoy.filter((p) => p.estado !== 'cancelado').reduce((s, p) => s + p.total, 0);
+  const sinpe = pedidos.filter(
+    (p) => p.pago.metodo === 'sinpe' && p.pago.estado === 'por_revisar',
+  ).length;
+  const lista = (f: Filtro) =>
+    f === 'hoy'
+      ? deHoy
+      : f === 'todos'
+        ? pedidos
+        : pedidos.filter((p) => ESTADOS[f]!.includes(p.estado));
+  const visibles = lista(filtro);
+  const etiquetaFiltro: Record<Filtro, ClaveUI> = {
+    hoy: 'admin.filtro.hoy',
+    porConfirmar: 'admin.filtro.porConfirmar',
+    enCamino: 'admin.filtro.enCamino',
+    entregados: 'admin.filtro.entregados',
+    todos: 'admin.filtro.todos',
+  };
 
   return (
     <div class="panel">
-      {aviso && (
-        <p class="panel__aviso" role="alert">
-          {t('admin.nuevo')}
-        </p>
-      )}
-      <div class="panel__barra">
-        <dl class="panel__cifras">
-          <div>
-            <dt>
-              {t('admin.pedidos')} · {t('admin.hoy')}
-            </dt>
-            <dd>{deHoy.length}</dd>
-          </div>
-          <div>
-            <dt>
-              {t('admin.ventas')} · {t('admin.hoy')}
-            </dt>
-            <dd>{c(ventas)}</dd>
-          </div>
-          <div>
-            <dt>{t('admin.porConfirmar')}</dt>
-            <dd>{cuenta('nuevos')}</dd>
-          </div>
-        </dl>
-        <button type="button" class="boton-borde" onClick={activarSonido} aria-pressed={sonido}>
-          {sonido ? t('admin.sonido.activo') : t('admin.sonido.activar')}
-        </button>
+      <div class="panel__titulo">
+        <h1>{t('admin.titulo')}</h1>
+        {nuevos > 0 ? (
+          <button
+            type="button"
+            class="panel__aviso"
+            onClick={() => {
+              setNuevos(0);
+              setFiltro('porConfirmar');
+            }}
+          >
+            ● {formatear(t('admin.nuevos.n'), { n: nuevos })}
+          </button>
+        ) : (
+          <button
+            type="button"
+            class="boton-borde"
+            aria-pressed={sonido}
+            onClick={() => {
+              prepararSonido();
+              sonarAviso();
+              setSonido(true);
+            }}
+          >
+            {sonido ? t('admin.sonido.activo') : t('admin.sonido.activar')}
+          </button>
+        )}
       </div>
 
-      <div class="pestanas pestanas--tres" role="tablist">
-        {(['nuevos', 'proceso', 'terminados'] as const).map((g) => (
+      <dl class="panel__cifras">
+        <div>
+          <dt>{t('admin.kpi.pedidosHoy')}</dt>
+          <dd>{deHoy.length}</dd>
+        </div>
+        <div>
+          <dt>{t('admin.kpi.ventasHoy')}</dt>
+          <dd>{c(ventasHoy)}</dd>
+        </div>
+        <div>
+          <dt>{t('admin.kpi.sinpe')}</dt>
+          <dd>{sinpe}</dd>
+        </div>
+        <div>
+          <dt>{t('admin.kpi.stockBajo')}</dt>
+          <dd>{formatear(t('admin.kpi.stockBajo.n'), { n: stockBajo })}</dd>
+        </div>
+      </dl>
+
+      <div class="filtros-chips" role="tablist">
+        {FILTROS.map((f) => (
           <button
-            key={g}
+            key={f}
             type="button"
             role="tab"
-            aria-selected={pestana === g}
-            class={`pestana${pestana === g ? ' pestana--activa' : ''}`}
-            onClick={() => setPestana(g)}
+            aria-selected={filtro === f}
+            class={`chip-filtro${filtro === f ? ' chip-filtro--activo' : ''}`}
+            onClick={() => setFiltro(f)}
           >
-            {t(
-              g === 'nuevos'
-                ? 'admin.nuevos'
-                : g === 'proceso'
-                  ? 'admin.enProceso'
-                  : 'admin.terminados',
-            )}{' '}
-            <span class="pestana__cuenta">{cuenta(g)}</span>
+            {t(etiquetaFiltro[f])} <span>{lista(f).length}</span>
           </button>
         ))}
       </div>
@@ -144,7 +173,7 @@ export default function PanelPedidos({ idioma, modoDemo }: { idioma: Idioma; mod
       {visibles.length === 0 ? (
         <div class="aviso-vacio">
           <p>{t('admin.vacio')}</p>
-          {modoDemo && pestana === 'nuevos' && (
+          {modoDemo && (
             <>
               <p>{t('admin.vacio.demo')}</p>
               <a href={`/${idioma}/tienda/`} target="_blank" class="boton-principal-grande">
@@ -154,56 +183,88 @@ export default function PanelPedidos({ idioma, modoDemo }: { idioma: Idioma; mod
           )}
         </div>
       ) : (
-        <ul class="lista-pedidos" role="list">
-          {visibles.map((p) => (
-            <li key={p.id}>
-              <TarjetaPedidoAdmin
-                pedido={p}
-                idioma={idioma}
-                modoDemo={modoDemo}
-                abierto={abierto === p.id}
-                alAbrir={() => setAbierto(abierto === p.id ? null : p.id)}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <table class="tabla-pedidos">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">{t('admin.col.cliente')}</th>
+                <th scope="col">{t('admin.col.tipo')}</th>
+                <th scope="col">{t('admin.col.pago')}</th>
+                <th scope="col">{t('admin.col.total')}</th>
+                <th scope="col">{t('admin.col.repartidor')}</th>
+                <th scope="col">{t('admin.col.estado')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibles.map((p) => (
+                <tr key={p.id} class={p.estado === 'pendiente' ? 'fila-nueva' : ''}>
+                  <td>
+                    <a href={rutaDetalle(idioma, p.id)} class="pedido-admin__numero">
+                      #{p.numero}
+                    </a>
+                  </td>
+                  <td>
+                    {p.cliente.nombre}
+                    <small>
+                      {p.entrega.distanciaKm !== null ? ` · ${p.entrega.distanciaKm} km` : ''} ·{' '}
+                      {haceCuanto(p, t)}
+                    </small>
+                  </td>
+                  <td>
+                    {t(p.entrega.modo === 'domicilio' ? 'carrito.domicilio' : 'carrito.retiro')}
+                  </td>
+                  <td>
+                    <span class={`chip chip--pago-${p.pago.estado}`}>
+                      {t(`pago.${p.pago.metodo}` as ClaveUI)}
+                    </span>
+                  </td>
+                  <td>
+                    <strong>{c(p.total)}</strong>
+                  </td>
+                  <td>
+                    {p.entrega.modo === 'retiro'
+                      ? '—'
+                      : p.repartidorUid
+                        ? modoDemo
+                          ? t('detalle.motoDemo')
+                          : p.repartidorUid
+                        : t('admin.sinMoto')}
+                  </td>
+                  <td>
+                    <span class={`chip chip--${p.estado}`}>
+                      {t(`estado.${p.estado}` as ClaveUI)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <ul class="tarjetas-pedidos" role="list">
+            {visibles.map((p) => (
+              <li key={p.id}>
+                <TarjetaMovil pedido={p} idioma={idioma} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
 }
 
-export function haceCuanto(pedido: Pedido, t: ReturnType<typeof usarTraducciones>): string {
-  const min = Math.floor((Date.now() - pedido.creadoEn.toMillis()) / 60_000);
-  return min < 1 ? t('admin.ahora') : formatear(t('admin.hace'), { n: min });
-}
-
-function TarjetaPedidoAdmin({
-  pedido: p,
-  idioma,
-  modoDemo,
-  abierto,
-  alAbrir,
-}: {
-  pedido: Pedido;
-  idioma: Idioma;
-  modoDemo: boolean;
-  abierto: boolean;
-  alAbrir: () => void;
-}) {
+function TarjetaMovil({ pedido: p, idioma }: { pedido: Pedido; idioma: Idioma }) {
   const t = usarTraducciones(idioma);
-  const c = (n: number) => formatoColones(n, idioma);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
-  const [comprobante, setComprobante] = useState(false);
-  const [cedula, setCedula] = useState(false);
-  const [confirmarCancelar, setConfirmarCancelar] = useState(false);
+  const principal = accionesDelPedido(p).find((a) => a.principal && a.accion !== 'entregar');
 
-  async function hacer(accion: string, extra = {}) {
+  async function hacer(accion: string) {
     setOcupado(true);
     setError('');
     try {
-      await cambiarEstado(p.id, accion, extra);
-      setConfirmarCancelar(false);
+      await cambiarEstado(p.id, accion);
     } catch (e) {
       setError(mensajeDeError(e, idioma));
     } finally {
@@ -211,188 +272,42 @@ function TarjetaPedidoAdmin({
     }
   }
 
-  const domicilio = p.entrega.modo === 'domicilio';
-  const acciones: { accion: string; etiqueta: ClaveUI; principal?: boolean }[] = [];
-  if (p.estado === 'pendiente') {
-    acciones.push({
-      accion: 'confirmar',
-      etiqueta: p.pago.metodo === 'sinpe' ? 'accion.confirmarSinpe' : 'accion.confirmar',
-      principal: true,
-    });
-    if (p.pago.metodo === 'sinpe' && p.pago.estado === 'por_revisar') {
-      acciones.push({ accion: 'rechazarPago', etiqueta: 'accion.rechazarPago' });
-    }
-  }
-  if (p.estado === 'confirmado')
-    acciones.push({ accion: 'preparar', etiqueta: 'accion.preparar', principal: true });
-  if ((p.estado === 'confirmado' || p.estado === 'preparando') && domicilio) {
-    acciones.push({
-      accion: 'salir',
-      etiqueta: 'accion.salir',
-      principal: p.estado === 'preparando',
-    });
-  }
-  if (p.estado === 'preparando' && !domicilio) {
-    acciones.push({ accion: 'listo', etiqueta: 'accion.listo', principal: true });
-  }
-  if (p.estado === 'en_camino' || p.estado === 'listo_retiro') {
-    acciones.push({ accion: 'entregar', etiqueta: 'accion.entregar', principal: true });
-  }
-  const cancelable = ['pendiente', 'confirmado', 'preparando', 'listo_retiro'].includes(p.estado);
-  const ruta = p.entrega.ubicacion
-    ? enlacesRuta(p.entrega.ubicacion.lat, p.entrega.ubicacion.lng)
-    : null;
-
   return (
-    <article class={`pedido-admin pedido-admin--${p.estado}`}>
-      <button
-        type="button"
-        class="pedido-admin__cabecera"
-        onClick={alAbrir}
-        aria-expanded={abierto}
-      >
-        <span class="pedido-admin__numero">#{p.numero}</span>
-        <span class="pedido-admin__cliente">
-          {p.cliente.nombre}
-          <small>
-            {haceCuanto(p, t)} · {t(domicilio ? 'carrito.domicilio' : 'carrito.retiro')}
-          </small>
-        </span>
-        <span class="pedido-admin__chips">
-          <span class={`chip chip--${p.estado}`}>{t(`estado.${p.estado}` as ClaveUI)}</span>
-          <span class={`chip chip--pago-${p.pago.estado}`}>
-            {t(`pago.${p.pago.metodo}` as ClaveUI)}
-          </span>
-        </span>
-        <span class="pedido-admin__total">{c(p.total)}</span>
-      </button>
-
-      {abierto && (
-        <div class="pedido-admin__detalle">
-          <ul class="resumen__lineas" role="list">
-            {p.lineas.map((l) => (
-              <li key={l.codigoBarras}>
-                <span>
-                  {l.cantidad} × {textoEn(l.nombre, idioma)}
-                  <small> · {textoEn(l.presentacion, idioma)}</small>
-                </span>
-                <span>{c(l.precioUnitario * l.cantidad)}</span>
-              </li>
-            ))}
-            <li>
-              <span>{t('carrito.envio')}</span>
-              <span>{p.envio === 0 ? t('carrito.envio.gratis') : c(p.envio)}</span>
-            </li>
-          </ul>
-
-          <div class="pedido-admin__datos">
-            <p>
-              <strong>{t('admin.cliente')}:</strong> {p.cliente.nombre} ·{' '}
-              <a href={`tel:${p.cliente.telefono}`}>{p.cliente.telefono}</a>
-            </p>
-            {domicilio && (
-              <p>
-                <strong>{t('pedido.entrega')}:</strong> {p.entrega.distanciaKm} km
-                {p.entrega.referencia && ` · ${p.entrega.referencia}`}
-                {ruta && (
-                  <>
-                    {' · '}
-                    <a href={ruta.osm} target="_blank" rel="noopener">
-                      {t('admin.verMapa')}
-                    </a>
-                  </>
-                )}
-              </p>
-            )}
-            {domicilio && p.estado !== 'pendiente' && (
-              <p>
-                <strong>{t('admin.moto')}:</strong>{' '}
-                {p.repartidorUid
-                  ? modoDemo
-                    ? t('admin.motoDemo')
-                    : p.repartidorUid
-                  : t('admin.sinMoto')}
-              </p>
-            )}
-            <p>
-              <strong>{t('pedido.pago')}:</strong> {t(`pago.${p.pago.metodo}` as ClaveUI)} ·{' '}
-              {t(`pagoEstado.${p.pago.estado}` as ClaveUI)}
-              {p.pago.comprobante && (
-                <>
-                  {' · '}
-                  <button
-                    type="button"
-                    class="enlace-boton"
-                    onClick={() => setComprobante(!comprobante)}
-                  >
-                    {t(comprobante ? 'admin.ocultarComprobante' : 'admin.verComprobante')}
-                  </button>
-                </>
-              )}
-            </p>
-            {comprobante && p.pago.comprobante && (
-              <img
-                class="pedido-admin__comprobante"
-                src={p.pago.comprobante}
-                alt={t('admin.verComprobante')}
-              />
-            )}
-            {p.llevaAlcohol && <p class="nota-alcohol">{t('repartidor.conAlcohol')}</p>}
-          </div>
-
-          {p.estado === 'en_camino' && p.llevaAlcohol && (
-            <label class="casilla">
-              <input
-                type="checkbox"
-                checked={cedula}
-                onChange={(e) => setCedula(e.currentTarget.checked)}
-              />
-              {t('repartidor.cedula')}
-            </label>
-          )}
-
-          {error && (
-            <p class="aviso-error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <div class="pedido-admin__acciones">
-            {acciones.map((a) => (
-              <button
-                key={a.accion}
-                type="button"
-                class={a.principal ? 'boton-principal-grande' : 'boton-borde'}
-                disabled={ocupado}
-                onClick={() =>
-                  hacer(a.accion, a.accion === 'entregar' ? { cedulaVerificada: cedula } : {})
-                }
-              >
-                {ocupado ? t('accion.enviando') : t(a.etiqueta)}
-              </button>
-            ))}
-            {cancelable &&
-              (confirmarCancelar ? (
-                <button
-                  type="button"
-                  class="boton-peligro"
-                  disabled={ocupado}
-                  onClick={() => hacer('cancelar', { motivo: 'admin' })}
-                >
-                  {t('accion.cancelar')} ✓
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  class="enlace-boton"
-                  onClick={() => setConfirmarCancelar(true)}
-                >
-                  {t('accion.cancelar')}
-                </button>
-              ))}
-          </div>
-        </div>
+    <article class={`pedido-admin pedido-admin--${p.estado} tarjeta-pedido`}>
+      <div class="tarjeta-pedido__fila">
+        <strong>
+          #{p.numero} · {p.cliente.nombre}
+        </strong>
+        <span class={`chip chip--${p.estado}`}>{t(`estado.${p.estado}` as ClaveUI)}</span>
+      </div>
+      <p class="tarjeta-pedido__desc">
+        {t(p.entrega.modo === 'domicilio' ? 'carrito.domicilio' : 'carrito.retiro')} ·{' '}
+        {t(`pago.${p.pago.metodo}` as ClaveUI)} · {t(`pagoEstado.${p.pago.estado}` as ClaveUI)}
+      </p>
+      <div class="tarjeta-pedido__fila">
+        <strong class="tarjeta-pedido__total">{formatoColones(p.total, idioma)}</strong>
+        <small>{haceCuanto(p, t)}</small>
+      </div>
+      {error && (
+        <p class="aviso-error" role="alert">
+          {error}
+        </p>
       )}
+      <div class="tarjeta-pedido__acciones">
+        <a href={rutaDetalle(idioma, p.id)} class="boton-borde">
+          {t('admin.ver')}
+        </a>
+        {principal && (
+          <button
+            type="button"
+            class="boton-principal-grande"
+            disabled={ocupado}
+            onClick={() => hacer(principal.accion)}
+          >
+            {ocupado ? t('accion.enviando') : t(principal.clave)}
+          </button>
+        )}
+      </div>
     </article>
   );
 }
