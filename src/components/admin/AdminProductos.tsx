@@ -18,6 +18,7 @@ import { coincide } from '@/lib/texto';
 import { entrarDemo } from '@/lib/sesion';
 import ImagenProducto from '@/components/tienda/ImagenProducto';
 import { rutaProducto } from '@/components/tienda/TarjetaProducto';
+import ImportarProductos from './ImportarProductos';
 
 const POR_PAGINA = 20;
 
@@ -60,6 +61,14 @@ export default function AdminProductos({ idioma, modoDemo, productos, secciones 
   return (
     <div class="admin-productos">
       {modoDemo && <p class="aviso-envio">{t('productos.demo')}</p>}
+      {listo && (
+        <ImportarProductos
+          idioma={idioma}
+          modoDemo={modoDemo}
+          productos={productos}
+          secciones={secciones}
+        />
+      )}
       <div class="admin-productos__filtros">
         <input
           type="search"
