@@ -6,8 +6,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- En el celular, el encabezado de la tienda vuelve a quedar en una fila: menú, marca y carrito.
+
 ### Agregado
 
+- Capturas de la tienda y del panel en el README.
 - Pruebas de punta a punta con Playwright (computadora y celular) en CI.
 - Panel → Productos: descargar el catálogo en CSV e importar un CSV con vista previa (nuevos, actualizados y con errores) que solo guarda al confirmar.
 - Tienda: menú del celular, Todos los productos, Mi cuenta (mis pedidos y volver a pedir), Iniciar sesión con Google, y los estados especiales: pago rechazado (subir otro comprobante, pagar al recibir o cancelar), pedido cancelado o no entregado, entregas pausadas, búsqueda sin resultados y fuera de cobertura.
