@@ -112,13 +112,15 @@ flowchart LR
 
 ### Requisitos
 
-| Herramienta                        | Versión                      | Para qué                             |
-| ---------------------------------- | ---------------------------- | ------------------------------------ |
-| [Node.js](https://nodejs.org)      | 22 o superior (ver `.nvmrc`) | Astro y Cloud Functions              |
-| [Java (JDK)](https://adoptium.net) | **25 o superior**            | Los emuladores de Firebase lo exigen |
-| Git                                | cualquiera reciente          | Control de versiones                 |
+| Herramienta                        | Versión                         | Para qué                             |
+| ---------------------------------- | ------------------------------- | ------------------------------------ |
+| [Node.js](https://nodejs.org)      | 24.12 o superior (ver `.nvmrc`) | Astro, Firebase y las pruebas        |
+| [Java (JDK)](https://adoptium.net) | **25 o superior**               | Los emuladores de Firebase lo exigen |
+| Git                                | cualquiera reciente             | Control de versiones                 |
 
 No hace falta instalar Firebase CLI globalmente: viene como dependencia del proyecto.
+
+Las Cloud Functions corren en la nube con Node 22 (`functions/package.json`), aunque en tu compu uses Node 24: el runtime lo elige Firebase.
 
 ### Instalación
 

@@ -6,7 +6,7 @@
   "description": "Tienda en línea autoadministrable para comercios de barrio en Costa Rica",
   "author": "Leo Barrantes",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.12"
   },
   "scripts": {
     "dev": "astro dev",
