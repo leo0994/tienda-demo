@@ -34,6 +34,8 @@ export const configTienda: ConfigTienda = {
     pausadas: false,
   },
   sucursalPrincipal: SUCURSAL,
+  // Ficticia: centro de San José
+  ubicacion: { lat: 9.9325, lng: -84.0795 },
 };
 
 export const secciones: Seccion[] = [
