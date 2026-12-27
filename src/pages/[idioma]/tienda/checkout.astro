@@ -1,9 +1,9 @@
 ---
-/** PENDIENTE: checkout con mapa y pago (siguiente issue). */
+import CheckoutVista from '@/components/tienda/CheckoutVista';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
-import Insignia from '@/components/ui/Insignia.astro';
 import { idiomas, type Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig, obtenerProductos } from '@/lib/catalogo';
 
 export function getStaticPaths() {
   return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
@@ -11,33 +11,31 @@ export function getStaticPaths() {
 
 const idioma = Astro.params.idioma as Idioma;
 const t = usarTraducciones(idioma);
+const { entregas, ubicacion, sinpe, modoDemo } = obtenerConfig();
 ---
 
 <LayoutTienda idioma={idioma} titulo={t('checkout.titulo')}>
   <div class="contenedor pagina">
-    <Insignia variante="oscura">{t('construccion.titulo')}</Insignia>
+    <p class="migas">
+      <a href={`/${idioma}/tienda/carrito/`}>{t('carrito.titulo')}</a> / {t('checkout.titulo')}
+    </p>
     <h1>{t('checkout.titulo')}</h1>
-    <p>{t('checkout.texto')}</p>
-    <a href={`/${idioma}/tienda/carrito/`} class="boton-borde">
-      ← {t('carrito.titulo')}
-    </a>
+    <CheckoutVista
+      client:only="preact"
+      idioma={idioma}
+      productos={obtenerProductos()}
+      config={{ entregas, ubicacion, sinpe, modoDemo }}
+    />
   </div>
 </LayoutTienda>
 
 <style>
   .pagina {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--espacio-4);
-    padding-block: var(--espacio-8);
+    padding-block: var(--espacio-6) var(--espacio-8);
     min-height: 60vh;
   }
   h1 {
     font-size: 2.5rem;
-  }
-  p {
-    color: var(--texto-secundario);
-    margin: 0;
+    margin-bottom: var(--espacio-5);
   }
 </style>
