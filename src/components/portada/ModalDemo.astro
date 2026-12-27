@@ -48,8 +48,6 @@ const t = usarTraducciones(idioma);
 </dialog>
 
 <script>
-  import { entrarDemo } from '@/lib/sesion';
-
   const modal = document.querySelector<HTMLDialogElement>('[data-modal-demo]');
 
   document.querySelectorAll<HTMLAnchorElement>('[data-opcion-demo]').forEach((enlace) => {
@@ -57,6 +55,8 @@ const t = usarTraducciones(idioma);
       evento.preventDefault();
       enlace.setAttribute('aria-busy', 'true');
       try {
+        // Firebase se carga solo al elegir una app: la portada queda liviana
+        const { entrarDemo } = await import('@/lib/sesion');
         await entrarDemo();
       } catch (error) {
         // La tienda funciona igual sin sesión; el checkout la vuelve a pedir.
