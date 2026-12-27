@@ -96,6 +96,27 @@ describe('pedidos', () => {
   });
 });
 
+describe('pedidos en la demo', () => {
+  beforeEach(async () => {
+    await entorno.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'pedidos/demoA'), { clienteUid: 'anonA', demoSesion: 'anonA' });
+      await setDoc(doc(db, 'pedidos/demoB'), { clienteUid: 'anonB', demoSesion: 'anonB' });
+    });
+  });
+  const visitanteDemo = (uid: string) =>
+    entorno.authenticatedContext(uid, { demo: true }).firestore();
+
+  it('cada visitante ve solo los pedidos de su burbuja', async () => {
+    await assertSucceeds(getDoc(doc(visitanteDemo('anonA'), 'pedidos/demoA')));
+    await assertFails(getDoc(doc(visitanteDemo('anonA'), 'pedidos/demoB')));
+  });
+
+  it('un admin de la demo no ve pedidos reales', async () => {
+    await assertFails(getDoc(doc(adminDemo(), 'pedidos/p1')));
+  });
+});
+
 describe('usuarios', () => {
   it('cada quien edita sus datos pero no su rol', async () => {
     await assertSucceeds(setDoc(doc(cliente('ana'), 'usuarios/ana'), { nombre: 'Ana' }));
