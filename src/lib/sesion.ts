@@ -28,6 +28,12 @@ export async function entrarDemo(): Promise<User> {
     // Pedir un token nuevo para que traiga el claim recién puesto
     await usuario.getIdToken(true);
   }
+  try {
+    // La tienda escucha los cambios del admin solo si hay sesión de demo
+    localStorage.setItem('demoActiva', 'si');
+  } catch {
+    // sin almacenamiento
+  }
   return usuario;
 }
 

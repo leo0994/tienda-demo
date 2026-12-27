@@ -3,16 +3,25 @@ import { useState } from 'preact/hooks';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones } from '@/i18n/utils';
 import { agregar } from '@/lib/carrito';
+import { productoVisible } from '@/lib/ajustesEnVivo';
 import type { Producto } from '@/lib/modelo';
 import { PrecioPresentacion } from './Precio';
 
-export default function FichaCompra({ producto, idioma }: { producto: Producto; idioma: Idioma }) {
+export default function FichaCompra({
+  producto: base,
+  idioma,
+}: {
+  producto: Producto;
+  idioma: Idioma;
+}) {
   const t = usarTraducciones(idioma);
+  const producto = productoVisible(base);
   const primera = producto.presentaciones.find((p) => p.disponible) ?? producto.presentaciones[0]!;
   const [codigo, setCodigo] = useState(primera.codigoBarras);
   const [cantidad, setCantidad] = useState(1);
   const [listo, setListo] = useState(false);
   const elegida = producto.presentaciones.find((p) => p.codigoBarras === codigo)!;
+  const disponible = elegida.disponible && producto.activo;
 
   function alAgregar() {
     agregar(producto.id, elegida.codigoBarras, cantidad);
@@ -27,8 +36,8 @@ export default function FichaCompra({ producto, idioma }: { producto: Producto; 
           <span class="insignia-producto insignia-producto--en-linea">{t('producto.oferta')}</span>
         )}
       </div>
-      <p class={elegida.disponible ? 'estado-stock' : 'estado-stock estado-stock--no'}>
-        {elegida.disponible ? t('producto.disponible') : t('producto.noDisponible')}
+      <p class={disponible ? 'estado-stock' : 'estado-stock estado-stock--no'}>
+        {disponible ? t('producto.disponible') : t('producto.noDisponible')}
       </p>
 
       {producto.presentaciones.length > 1 && (
@@ -81,10 +90,10 @@ export default function FichaCompra({ producto, idioma }: { producto: Producto; 
         <button
           type="button"
           class="boton-principal-grande"
-          disabled={!elegida.disponible}
+          disabled={!disponible}
           onClick={alAgregar}
         >
-          {elegida.disponible ? t('producto.agregarCarrito') : t('producto.agotado')}
+          {disponible ? t('producto.agregarCarrito') : t('producto.agotado')}
         </button>
       </div>
       {listo && (
