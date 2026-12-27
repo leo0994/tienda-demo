@@ -50,6 +50,8 @@ Al implementarlo, apareció un problema: la sesión anónima se comparte entre p
 
 Por eso `asignarRolDemo` pone solo `demo: true`. En la demo, cada visitante juega los tres papeles con la misma sesión. Las reglas le dejan leer **todos los pedidos de su burbuja** (`demoSesion == uid`) y nada más, y las Functions de admin y repartidor revisan lo mismo antes de cambiar un pedido. Así, el pedido que hace como cliente le llega al panel y a la moto, igual que en la tienda real.
 
+**Stock en la demo:** las acciones del visitante no descuentan el inventario base. Si lo hicieran, unos pocos visitantes dejarían la tienda de ejemplo sin productos hasta el reinicio nocturno. En una instalación real, el stock se descuenta al confirmar, en una transacción.
+
 ## Consecuencias
 
 - El visitante prueba las tres apps en segundos, sin registrarse, y ve el efecto real de sus cambios.
