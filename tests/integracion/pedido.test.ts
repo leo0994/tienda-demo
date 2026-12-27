@@ -5,7 +5,15 @@
  */
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInAnonymously, signOut } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc } from 'firebase/firestore';
+import {
+  collection,
+  connectFirestoreEmulator,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  setDoc,
+} from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { configTienda, productos } from '../../src/datos/semilla';
@@ -70,6 +78,12 @@ describe('recorrido del cliente en la demo', () => {
     // Lleva ron: sin cédula no se entrega
     await expect(cambiar('entregar')).rejects.toThrow('falta_cedula');
     expect((await cambiar('entregar', { cedulaVerificada: true })).estado).toBe('entregado');
+  });
+
+  it('el equipo agrega notas internas al pedido', async () => {
+    await llamar('anotarPedido', { pedidoId: idPedido, texto: 'Llamar al llegar' });
+    const notas = await getDocs(collection(db, 'pedidos', idPedido, 'notas'));
+    expect(notas.docs[0]?.data().texto).toBe('Llamar al llegar');
   });
 
   it('reiniciar la demo borra los pedidos de la burbuja', async () => {

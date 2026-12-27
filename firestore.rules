@@ -68,6 +68,14 @@ service cloud.firestore {
           || (esRepartidor() && resource.data.repartidorUid == request.auth.uid)
         );
       allow write: if false;
+
+      // Notas internas del equipo: el cliente no las ve
+      match /notas/{notaId} {
+        allow read: if esDemo()
+          ? get(/databases/$(database)/documents/pedidos/$(pedidoId)).data.demoSesion == request.auth.uid
+          : esAdmin();
+        allow write: if false;
+      }
     }
 
     // ── Usuarios ───────────────────────────────────────────

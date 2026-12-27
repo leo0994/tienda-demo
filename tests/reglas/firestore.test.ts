@@ -112,6 +112,14 @@ describe('pedidos en la demo', () => {
     await assertFails(getDoc(doc(visitanteDemo('anonA'), 'pedidos/demoB')));
   });
 
+  it('las notas internas las ve el equipo, no el cliente', async () => {
+    await entorno.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'pedidos/p1/notas/n1'), { texto: 'Llamar antes' });
+    });
+    await assertSucceeds(getDoc(doc(admin(), 'pedidos/p1/notas/n1')));
+    await assertFails(getDoc(doc(cliente('ana'), 'pedidos/p1/notas/n1')));
+  });
+
   it('un admin de la demo no ve pedidos reales', async () => {
     await assertFails(getDoc(doc(adminDemo(), 'pedidos/p1')));
   });
