@@ -167,6 +167,25 @@ export const crearPedido = onCall(async (req) => {
         docsInventario.filter((d) => d.exists).map((d) => [d.id, d.data() as Inventario]),
       );
 
+      // Demo: los productos que el visitante editó como admin mandan para
+      // él (ADR-0004). Si marcó disponible algo agotado en la base, se le
+      // deja pedirlo: en la demo el stock base no se descuenta.
+      if (esDemo) {
+        const docsBurbuja = await tx.getAll(
+          ...idsProducto.map((id) => db.doc(`demoSesiones/${uid}/productos/${id}`)),
+        );
+        for (const d of docsBurbuja.filter((x) => x.exists)) {
+          const editado = d.data() as Producto;
+          productos.set(d.id, editado);
+          for (const pres of editado.presentaciones.filter((x) => x.disponible)) {
+            const id = idInventario(config.sucursalPrincipal, pres.codigoBarras);
+            if ((inventario.get(id)?.cantidad ?? 0) === 0) {
+              inventario.set(id, { cantidad: 99 } as Inventario);
+            }
+          }
+        }
+      }
+
       const calculo = calcularPedido(config, productos, inventario, entrada);
 
       // Número de pedido corto y correlativo
