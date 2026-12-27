@@ -11,6 +11,8 @@ import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import '@/styles/tokens.css';
 import '@/styles/tienda.css';
+import '@/styles/temas.css';
+import { rangos } from '@/lib/temas';
 
 interface Props {
   idioma: Idioma;
@@ -33,8 +35,32 @@ const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } 
     <!-- Demo en desarrollo: que no la indexen como una tienda real -->
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
     <title>{titulo}</title>
-    <!-- Aplica el tema guardado antes de pintar, para que no parpadee -->
+    <!-- Tema de temporada: el elegido en la franja de la demo o el de la fecha -->
+    <script is:inline define:vars={{ rangos }}>
+      let elegido = null;
+      try {
+        elegido = localStorage.getItem('temaDemo');
+      } catch {
+        // sin almacenamiento: se usa la fecha
+      }
+      let temporada = 'clasico';
+      if (elegido && elegido !== 'auto') {
+        temporada = elegido;
+      } else {
+        const f = new Date();
+        const hoy = (f.getMonth() + 1) * 100 + f.getDate();
+        for (const { tema, desde, hasta } of rangos) {
+          const a = desde[0] * 100 + desde[1];
+          const b = hasta[0] * 100 + hasta[1];
+          if (a <= b ? hoy >= a && hoy <= b : hoy >= a || hoy <= b) temporada = tema;
+        }
+      }
+      document.documentElement.dataset.temporada = temporada;
+    </script>
+    <!-- Aplica el modo claro u oscuro guardado antes de pintar, para que no parpadee -->
     <script is:inline>
       try {
         const tema = localStorage.getItem('tema');
@@ -50,5 +76,11 @@ const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } 
       <slot />
     </main>
     <Pie idioma={idioma} conWhatsApp={app === 'cliente'} />
+    <script>
+      // PWA: se puede instalar en el celular (public/sw.js)
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        void navigator.serviceWorker.register('/sw.js');
+      }
+    </script>
   </body>
 </html>

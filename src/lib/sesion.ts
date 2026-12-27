@@ -6,7 +6,7 @@
  * apps, así un visitante ve en el panel el pedido que hizo como cliente.
  * Firebase guarda la sesión en el navegador: se comparte entre pestañas.
  */
-import { onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth';
+import { onAuthStateChanged, signInAnonymously, signOut, type User } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
 import { auth, functions } from '@/lib/firebase';
 
@@ -29,4 +29,13 @@ export async function entrarDemo(): Promise<User> {
     await usuario.getIdToken(true);
   }
   return usuario;
+}
+
+/** "Reiniciar demo": borra la burbuja en el servidor y cierra la sesión. */
+export async function reiniciarDemo(): Promise<void> {
+  const usuario = await usuarioListo();
+  if (usuario) {
+    await httpsCallable(functions, 'reiniciarBurbuja')({});
+    await signOut(auth);
+  }
 }

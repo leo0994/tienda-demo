@@ -2,8 +2,9 @@
 /** Pie de 4 columnas sobre negro, como en los wireframes. */
 import Icono from '@/components/ui/Icono.astro';
 import type { Idioma } from '@/i18n/ui';
-import { usarTraducciones } from '@/i18n/utils';
+import { textoEn, usarTraducciones } from '@/i18n/utils';
 import { portafolio, repositorio } from '@/lib/apps';
+import { paginas } from '@/datos/paginas';
 import { obtenerConfig } from '@/lib/catalogo';
 
 interface Props {
@@ -23,6 +24,12 @@ const anio = new Date().getFullYear();
       <h2>{t('pie.tienda')}</h2>
       <p>{t('pie.tienda.1')}</p>
       <p>{t('pie.tienda.2')}</p>
+      {conWhatsApp &&
+        paginas.map((p) => (
+          <p>
+            <a href={`/${idioma}/tienda/${p.id}/`}>{textoEn(p.titulo, idioma)}</a>
+          </p>
+        ))}
     </section>
     <section>
       <h2>{t('pie.demo')}</h2>

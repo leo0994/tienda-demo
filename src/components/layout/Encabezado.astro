@@ -12,6 +12,7 @@ import BotonCarrito from '@/components/tienda/BotonCarrito';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { rutaEnIdioma, textoEn, usarTraducciones } from '@/i18n/utils';
 import type { AppDemo } from '@/lib/apps';
+import { temas } from '@/lib/temas';
 import { obtenerSecciones } from '@/lib/catalogo';
 
 interface Props {
@@ -34,14 +35,39 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 ---
 
 <div class="franja-demo" role="note">
-  {app === 'portada' ? (
-    t('demo.franja')
-  ) : (
-    <>
-      {t('franja.viendo')} <strong>{nombreApp}</strong> ·{' '}
-      <a href={`/${idioma}/?elegir`}>{t('franja.cambiar')}</a>
-    </>
-  )}
+  <div class="contenedor franja-demo__fila">
+    <span>
+      {app === 'portada' ? (
+        t('demo.franja')
+      ) : (
+        <>
+          {t('franja.viendo')} <strong>{nombreApp}</strong> ·{' '}
+          <a href={`/${idioma}/?elegir`}>{t('franja.cambiar')}</a>
+        </>
+      )}
+    </span>
+    <span class="franja-demo__controles">
+      <label>
+        {t('franja.tema')}
+        <select data-selector-temporada>
+          <option value="auto">{t('tema.auto')}</option>
+          {temas.map((tema) => (
+            <option value={tema}>{t(`temporada.${tema}` as ClaveUI)}</option>
+          ))}
+        </select>
+      </label>
+      {app !== 'portada' && (
+        <button
+          type="button"
+          data-reiniciar-demo
+          data-confirmar={t('franja.reiniciarConfirmar')}
+          data-texto-ocupado={t('franja.reiniciando')}
+        >
+          {t('franja.reiniciar')}
+        </button>
+      )}
+    </span>
+  </div>
 </div>
 
 <header class="encabezado">
@@ -128,6 +154,48 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 </header>
 
 <script>
+  // Selector de temas de la franja: solo visual, no cambia datos (ADR-0004)
+  const selector = document.querySelector<HTMLSelectElement>('[data-selector-temporada]');
+  if (selector) {
+    try {
+      selector.value = localStorage.getItem('temaDemo') ?? 'auto';
+    } catch {
+      // sin almacenamiento
+    }
+    selector.addEventListener('change', () => {
+      localStorage.setItem('temaDemo', selector.value);
+      location.reload();
+    });
+  }
+
+  // Reiniciar demo: borra la burbuja del visitante y empieza de cero
+  const reiniciar = document.querySelector<HTMLButtonElement>('[data-reiniciar-demo]');
+  reiniciar?.addEventListener('click', async () => {
+    // Pregunta en dos toques, sin diálogos del navegador
+    if (reiniciar.dataset.armado !== 'si') {
+      reiniciar.dataset.armado = 'si';
+      reiniciar.dataset.textoOriginal = reiniciar.textContent ?? '';
+      reiniciar.textContent = reiniciar.dataset.confirmar ?? '';
+      setTimeout(() => {
+        if (reiniciar.dataset.armado === 'si' && !reiniciar.disabled) {
+          reiniciar.dataset.armado = '';
+          reiniciar.textContent = reiniciar.dataset.textoOriginal ?? '';
+        }
+      }, 5000);
+      return;
+    }
+    reiniciar.disabled = true;
+    reiniciar.textContent = reiniciar.dataset.textoOcupado ?? '';
+    try {
+      const { reiniciarDemo } = await import('@/lib/sesion');
+      await reiniciarDemo();
+    } catch (error) {
+      console.warn('No se pudo reiniciar la burbuja', error);
+    }
+    for (const clave of ['carrito', 'datosCliente', 'temaDemo']) localStorage.removeItem(clave);
+    location.href = `/${document.documentElement.lang}/`;
+  });
+
   // Interruptor de modo claro/oscuro. La elección se guarda en el
   // navegador; sin elección, manda el modo del dispositivo.
   const boton = document.querySelector<HTMLButtonElement>('[data-boton-tema]');
@@ -150,6 +218,40 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 </script>
 
 <style>
+  .franja-demo__fila {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--espacio-1) var(--espacio-4);
+  }
+  .franja-demo__controles {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+  }
+  .franja-demo label {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-1);
+  }
+  .franja-demo select,
+  .franja-demo button {
+    min-height: 28px;
+    padding: 0 var(--espacio-2);
+    border: 1px solid rgb(13 9 7 / 35%);
+    border-radius: var(--radio-chico);
+    background: rgb(255 255 255 / 35%);
+    color: var(--sobre-marca);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (max-width: 639px) {
+    .franja-demo__fila {
+      justify-content: center;
+    }
+  }
   .franja-demo a {
     color: inherit;
     font-weight: 700;
@@ -207,7 +309,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     text-align: center;
     font-size: 0.8125rem;
     font-weight: 600;
-    padding: var(--espacio-1) var(--espacio-4);
+    padding: var(--espacio-1) 0;
   }
   .encabezado {
     position: sticky;

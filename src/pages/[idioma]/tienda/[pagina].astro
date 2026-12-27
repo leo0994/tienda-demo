@@ -1,0 +1,54 @@
+---
+/** Páginas de contenido: Nosotros, Entregas, Términos y Privacidad. */
+import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
+import { paginas, type PaginaContenido } from '@/datos/paginas';
+import { idiomas, type Idioma } from '@/i18n/ui';
+import { formatear, textoEn } from '@/i18n/utils';
+import { obtenerConfig } from '@/lib/catalogo';
+import { formatoColones } from '@/lib/modelo';
+
+export function getStaticPaths() {
+  return Object.keys(idiomas).flatMap((idioma) =>
+    paginas.map((pagina) => ({ params: { idioma, pagina: pagina.id }, props: { pagina } })),
+  );
+}
+
+const idioma = Astro.params.idioma as Idioma;
+const { pagina } = Astro.props as { pagina: PaginaContenido };
+const { entregas } = obtenerConfig();
+const c = (n: number) => formatoColones(n, idioma);
+const valores = {
+  tarifaBase: c(entregas.tarifaBase),
+  precioPorKm: c(entregas.precioPorKm),
+  radio: entregas.radioMaximoKm,
+  minimo: c(entregas.compraMinima),
+  gratis: entregas.envioGratisDesde === null ? '—' : c(entregas.envioGratisDesde),
+};
+const titulo = textoEn(pagina.titulo, idioma);
+---
+
+<LayoutTienda idioma={idioma} titulo={titulo}>
+  <article class="contenedor contenido">
+    <h1>{titulo}</h1>
+    {pagina.parrafos.map((p) => (
+      <p>{formatear(textoEn(p, idioma), valores)}</p>
+    ))}
+  </article>
+</LayoutTienda>
+
+<style>
+  .contenido {
+    max-width: 760px;
+    padding-block: var(--espacio-7) var(--espacio-8);
+    min-height: 60vh;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 3.25rem);
+    margin-bottom: var(--espacio-5);
+  }
+  p {
+    font-size: 1.0625rem;
+    color: var(--texto-secundario);
+    margin: 0 0 var(--espacio-4);
+  }
+</style>
