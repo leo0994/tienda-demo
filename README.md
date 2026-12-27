@@ -5,7 +5,7 @@
 **Tienda en línea autoadministrable para comercios de barrio en Costa Rica**
 Mini súper, licorera, panadería o lo que sea: catálogo, pedidos con entrega en moto propia y pagos por SINPE Móvil.
 
-![Estado](https://img.shields.io/badge/estado-en%20desarrollo-C2A35A)
+![Estado](https://img.shields.io/badge/estado-demo%20funcional-C2A35A)
 ![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?logo=cloudinary&logoColor=white)
@@ -43,28 +43,37 @@ Una tienda en línea pensada para comercios pequeños que **ya venden por WhatsA
 
 🔗 **[demo-tienda.leobarrantes.dev](https://demo-tienda.leobarrantes.dev)**
 
-En la portada, **Ver demo** abre un selector para entrar como cliente, administrador o repartidor. Por ahora las tres apps están en construcción.
+La demo es **Pulpería El Tico**, un mini súper y licorera ficticio, en español e inglés. En la portada, **Ver demo** abre un selector para elegir qué app probar:
 
-La demo es **Pulpería El Tico**, un mini súper y licorera ficticio, en español e inglés. Tocá **Ver demo** y elegí qué app querés probar:
+| 🛒 Cliente                                                        | 🗂️ Administración                                  | 🛵 Repartidor                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------- |
+| Comprá, marcá tu ubicación en el mapa y pagá con SINPE (simulado) | Confirmá pagos, cambiá precios y revisá las ventas | Mirá tus entregas, abrí la ruta y marcá "entregado" |
 
-| 🛒 Cliente                                                        | 🗂️ Administración                              | 🛵 Repartidor                                       |
-| ----------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
-| Comprá, marcá tu ubicación en el mapa y pagá con SINPE (simulado) | Confirmá pagos, asigná motos y revisá el panel | Mirá tus entregas, abrí la ruta y marcá "entregado" |
+Podés cambiar de app en cualquier momento desde la franja de arriba. Probá el recorrido completo: hacé un pedido como cliente, confirmalo como administración y entregalo como repartidor. Todo lo que hagás queda en tu propia burbuja: solo lo ves vos, se borra después de 2 horas sin actividad y lo podés reiniciar cuando querás. Más detalles en el [ADR-0004](docs/adr/0004-modo-demo.md).
 
-Podés cambiar de app en cualquier momento desde la franja de arriba. Probá el recorrido completo: hacé un pedido como cliente, confirmalo como administración y entregalo como repartidor. Todo lo que hagás (pedidos y cambios como admin) queda en tu propia burbuja: solo lo ves vos, y podés reiniciarlo cuando querás. Más detalles en [ADR-0004](docs/adr/0004-modo-demo.md).
+### Capturas
+
+| Tienda                                             | Celular (tema de Navidad, modo oscuro)                           | Panel                                                        |
+| -------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| ![Inicio de la tienda](docs/capturas/tienda.webp)  | ![Tienda en el celular](docs/capturas/tienda-movil-navidad.webp) | ![Panel: productos](docs/capturas/admin-productos.webp)      |
+| ![Sección con filtros](docs/capturas/seccion.webp) | ![Ficha de producto](docs/capturas/producto-movil.webp)          | ![Panel: temas de temporada](docs/capturas/admin-temas.webp) |
 
 ## Funcionalidades
 
-| Para los clientes                               | Para los repartidores                        | Para la administración                    |
-| ----------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
-| Catálogo por secciones con buscador y filtros   | Lista de entregas asignadas                  | Pedidos en tiempo real con aviso sonoro   |
-| Inicio de sesión con Google                     | Ubicación exacta que abre Waze o Google Maps | Productos con presentaciones y stock      |
-| Ubicación en el mapa y envío por distancia real | Monto a cobrar y método de pago              | Carga masiva desde Excel / CSV            |
-| Pago por SINPE Móvil, datáfono o en la tienda   | "No se pudo entregar" con motivo             | Secciones, banners y contenido editables  |
-| Estado del pedido en tiempo real                | Verificación de cédula (si vende alcohol)    | Promociones por fecha, día y horario      |
-| Se instala como app (PWA)                       |                                              | Temas de temporada en modo claro y oscuro |
+| Para los clientes                                         | Para los repartidores                   | Para la administración                                     |
+| --------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------- |
+| Catálogo por secciones, buscador sin tildes y filtros     | Entregas asignadas en tiempo real       | Pedidos en tiempo real con aviso sonoro                    |
+| Ficha con presentaciones (cada una con su código)         | Ruta en Waze o Google Maps              | Detalle del pedido: comprobante, notas internas, historial |
+| Carrito compartido entre pestañas                         | Monto a cobrar y método de pago         | Resumen de ventas por día, semana o mes, exportable        |
+| Ubicación en el mapa y envío por distancia                | Verificación de cédula si lleva alcohol | Productos: precios, ofertas, agotado, formulario completo  |
+| Pago por SINPE Móvil, datáfono o en la tienda             | "No se pudo entregar" con motivo        | Importar y exportar productos en CSV                       |
+| Estado del pedido en tiempo real; volver a pedir          |                                         | Secciones, entregas y tarifas, usuarios y roles            |
+| Pago rechazado: subir otro comprobante o pagar al recibir |                                         | Temas de temporada en modo claro y oscuro                  |
+| Se instala como app (PWA)                                 |                                         |                                                            |
 
-Módulo opcional **"Vende alcohol"**: verificación +18 al entrar, cédula al entregar y regla configurable para pedidos sin cédula.
+Módulo opcional **"Vende alcohol"**: verificación +18 al entrar y cédula al entregar.
+
+**Todavía pendiente** (marcado `PENDIENTE` en el código): fotos con Cloudinary, motor de promociones, editor de contenido, distancia real de manejo (hoy es aproximada) y algunas reglas que define cada comercio.
 
 ## Stack
 
@@ -77,7 +86,7 @@ Módulo opcional **"Vende alcohol"**: verificación +18 al entrar, cédula al en
 | Fotos             | Cloudinary (plan gratuito, solo fotos)                                             |
 | Mapas             | Proveedor intercambiable: OpenStreetMap (Leaflet) en la demo, Google Maps opcional |
 | Idiomas           | Español e inglés (i18n de Astro)                                                   |
-| Pruebas           | Vitest, Jest, Firebase Emulator Suite, Playwright                                  |
+| Pruebas           | Vitest, `@firebase/rules-unit-testing`, Firebase Emulator Suite y Playwright       |
 
 ¿Por qué este stack? Ver [docs/adr](docs/adr).
 
@@ -224,11 +233,11 @@ tienda-demo/
 
 ## Roadmap
 
-- [ ] **v0.1 · Base**: proyecto Astro + Firebase, login con Google, roles, sistema de diseño
-- [ ] **v0.2 · Catálogo y compra**: productos, secciones, importación desde Excel, carrito, pagos
-- [ ] **v0.3 · Entregas y panel**: mapa, tarifas, motos, vista de repartidor, editor de contenido
-- [ ] **v0.4 · Temas y promociones**: temas de temporada, promos, anuncios
-- [ ] **v1.0 · Demo pública**: datos de ejemplo, modo demo, pruebas completas
+- [x] **v0.1 · Base**: proyecto Astro + Firebase, modo demo, sistema de diseño, las 3 apps
+- [x] **v0.2 · Catálogo y compra**: productos, secciones, importación CSV, carrito, checkout y pagos
+- [x] **v0.3 · Entregas y panel**: mapa, tarifas, vista de repartidor, resumen de ventas
+- [ ] **v0.4 · Temas y promociones**: temas listos; faltan el motor de promos, los anuncios y Cloudinary
+- [ ] **v1.0 · Demo pública**: publicar las Functions y probar el recorrido en el dominio
 
 El detalle de cada etapa está en los [milestones](../../milestones) del repo.
 
