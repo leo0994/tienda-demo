@@ -25,12 +25,12 @@
   min-height: 52px;
   padding: 0 var(--espacio-6);
   border: 0;
-  background: var(--marca);
-  color: var(--sobre-marca);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
   font-size: 1.0625rem;
 }
 .boton-principal-grande:hover {
-  background: var(--marca-hover);
+  background: var(--boton-fondo-hover);
 }
 .boton-borde {
   min-height: 44px;
@@ -46,11 +46,11 @@
   width: 100%;
   min-height: 44px;
   border: 0;
-  background: var(--marca);
-  color: var(--sobre-marca);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
 }
 .boton-agregar:hover {
-  background: var(--marca-hover);
+  background: var(--boton-fondo-hover);
 }
 .boton-agregar--listo {
   background: var(--negro);
@@ -80,14 +80,14 @@
   min-height: 44px;
   padding: 0 var(--espacio-4);
   border-radius: var(--radio);
-  background: var(--marca);
-  color: var(--sobre-marca);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 .boton-carrito:hover {
-  background: var(--marca-hover);
+  background: var(--boton-fondo-hover);
 }
 .boton-carrito__cantidad {
   display: grid;

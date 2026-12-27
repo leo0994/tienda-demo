@@ -4,6 +4,7 @@ import Pasos from '@/components/portada/Pasos.astro';
 import GrillaProductos from '@/components/tienda/GrillaProductos';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import TarjetaSeccion from '@/components/tienda/TarjetaSeccion.astro';
+import IlustracionTemporada from '@/components/ui/IlustracionTemporada.astro';
 import Insignia from '@/components/ui/Insignia.astro';
 import { idiomas, type Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
@@ -23,6 +24,7 @@ const ofertas = obtenerProductos()
 
 <LayoutTienda idioma={idioma}>
   <section class="banner">
+    <IlustracionTemporada />
     <div class="contenedor banner__fila">
       <div>
         <Insignia>{t('tienda.hero.etiqueta')}</Insignia>
@@ -85,10 +87,14 @@ const ofertas = obtenerProductos()
 
 <style>
   .banner {
+    position: relative;
     padding-block: var(--espacio-7);
     background:
       radial-gradient(circle at 85% 30%, rgb(194 163 90 / 25%), transparent 55%),
       linear-gradient(160deg, var(--hero-fondo-1) 0%, var(--hero-fondo-2) 75%);
+  }
+  .banner__fila {
+    position: relative;
   }
   .banner h1 {
     font-size: clamp(2.5rem, 6.5vw, 4.25rem);

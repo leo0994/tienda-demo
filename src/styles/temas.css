@@ -1,0 +1,88 @@
+/*
+ * Temas de temporada (src/lib/temas.ts). Se activan con el atributo
+ * data-temporada en <html>. Solo cambian fondos y botones: el color de
+ * marca se queda igual en todos.
+ */
+
+/* ── Navidad ── */
+:root[data-temporada='navidad'] {
+  --boton-fondo: #b3202a;
+  --boton-fondo-hover: #911a22;
+  --boton-texto: #ffffff;
+  --hero-fondo-1: #e6efe6;
+  --hero-fondo-2: #fafaf7;
+}
+:root[data-temporada='navidad'][data-tema='oscuro'] {
+  --hero-fondo-1: #0f2a1a;
+  --hero-fondo-2: #0d0907;
+}
+
+/* ── Halloween ── */
+:root[data-temporada='halloween'] {
+  --boton-fondo: #e0701b;
+  --boton-fondo-hover: #c25d12;
+  --boton-texto: #1a0f05;
+  --hero-fondo-1: #f1e6f3;
+  --hero-fondo-2: #fafaf7;
+}
+:root[data-temporada='halloween'][data-tema='oscuro'] {
+  --hero-fondo-1: #2a1433;
+  --hero-fondo-2: #0d0907;
+}
+
+/* ── Fiestas patrias (15 de setiembre) ── */
+:root[data-temporada='patrias'] {
+  --boton-fondo: #002b7f;
+  --boton-fondo-hover: #001f5c;
+  --boton-texto: #ffffff;
+  --hero-fondo-1: #e8edf7;
+  --hero-fondo-2: #fafaf7;
+}
+:root[data-temporada='patrias'][data-tema='oscuro'] {
+  --hero-fondo-1: #0b1a3a;
+  --hero-fondo-2: #0d0907;
+}
+
+/* Modo oscuro del dispositivo (sin elección manual) */
+@media (prefers-color-scheme: dark) {
+  :root[data-temporada='navidad']:not([data-tema='claro']) {
+    --hero-fondo-1: #0f2a1a;
+    --hero-fondo-2: #0d0907;
+  }
+  :root[data-temporada='halloween']:not([data-tema='claro']) {
+    --hero-fondo-1: #2a1433;
+    --hero-fondo-2: #0d0907;
+  }
+  :root[data-temporada='patrias']:not([data-tema='claro']) {
+    --hero-fondo-1: #0b1a3a;
+    --hero-fondo-2: #0d0907;
+  }
+}
+
+/* Ilustraciones: cada banner trae las tres y se ve la del tema activo */
+.ilustracion-temporada {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+:root[data-temporada='navidad'] .ilustracion-temporada--navidad,
+:root[data-temporada='halloween'] .ilustracion-temporada--halloween,
+:root[data-temporada='patrias'] .ilustracion-temporada--patrias {
+  display: block;
+}
+.ilustracion-temporada svg {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  width: min(42%, 420px);
+  height: auto;
+  transform: translateY(-50%);
+}
+@media (max-width: 899px) {
+  .ilustracion-temporada svg {
+    opacity: 0.25;
+    width: 70%;
+  }
+}

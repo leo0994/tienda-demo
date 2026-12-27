@@ -11,6 +11,10 @@
   --marca: #c2a35a;
   --marca-hover: #a88a45;
   --sobre-marca: #0d0907;
+  /* Botones principales: los cambia cada tema de temporada (temas.css) */
+  --boton-fondo: var(--marca);
+  --boton-fondo-hover: var(--marca-hover);
+  --boton-texto: var(--sobre-marca);
   --negro: #0d0907;
   --negro-elevado: #1a120d;
   --blanco: #f7f5f0;
