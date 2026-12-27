@@ -44,6 +44,12 @@ Opción descartada: formularios simulados que no guardan. Era más simple, pero 
 
 Para la demo, Astro genera **páginas estáticas**: los datos se leen desde el navegador con el SDK de Firebase y toda escritura con reglas de negocio pasa por Cloud Functions. Así todo vive en Firebase Hosting, sin Cloud Run.
 
+## Actualización (2026-12-26): una sesión para las 3 apps
+
+Al implementarlo, apareció un problema: la sesión anónima se comparte entre pestañas, pero un usuario de Firebase tiene **un solo** juego de claims. Si `asignarRolDemo` pusiera `rol: 'admin'` al entrar al panel, la pestaña de la tienda dejaría de ser "cliente".
+
+Por eso `asignarRolDemo` pone solo `demo: true`. En la demo, cada visitante juega los tres papeles con la misma sesión. Las reglas le dejan leer **todos los pedidos de su burbuja** (`demoSesion == uid`) y nada más, y las Functions de admin y repartidor revisan lo mismo antes de cambiar un pedido. Así, el pedido que hace como cliente le llega al panel y a la moto, igual que en la tienda real.
+
 ## Consecuencias
 
 - El visitante prueba las tres apps en segundos, sin registrarse, y ve el efecto real de sus cambios.
