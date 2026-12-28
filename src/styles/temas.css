@@ -352,13 +352,6 @@
 }
 
 /* ── Día del Padre ── */
-.rayas-padre {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: repeating-linear-gradient(100deg, transparent 0 46px, var(--borde) 46px 47px);
-  opacity: 0.45;
-}
 .temporada--padre .banner-tema__titulo,
 .temporada--padre .especial__titulo,
 .tarjeta-tema__nombre:where(.temporada--padre *) {
@@ -391,60 +384,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.sello-padre {
-  width: 430px;
-  height: 300px;
-}
-.sello {
-  position: absolute;
-  left: 0;
-  top: 30px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 2px;
-  width: 176px;
-  height: 176px;
-  border: 2px solid var(--marca-texto);
-  outline: 1px solid var(--marca-texto);
-  outline-offset: 6px;
-  border-radius: 50%;
-  background: var(--fondo);
-  transform: rotate(-8deg);
-}
-.sello__estrellas {
-  font-size: 0.75rem;
-  letter-spacing: 0.4em;
-  color: var(--marca-texto);
-}
-.sello__nombre {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 3.1rem;
-  line-height: 1;
-  letter-spacing: 0.06em;
-}
-.sello__sub {
-  font-size: 0.625rem;
-  letter-spacing: 0.2em;
-  color: var(--texto-secundario);
-}
-.vaso {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 240px;
-}
-.vaso__trago {
-  opacity: 0.9;
-}
-.hielo {
-  fill: color-mix(in srgb, var(--fondo) 25%, transparent);
-  stroke: var(--texto-secundario);
-  stroke-width: 2;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 /* ───────────────────────────── Sección especial ───────────────────────────── */
 .especial {
   padding-top: var(--espacio-6);
@@ -681,21 +620,6 @@
   .reloj__texto {
     flex-basis: 100%;
   }
-  .sello-padre {
-    width: 260px;
-    height: 180px;
-  }
-  .sello {
-    top: 10px;
-    width: 120px;
-    height: 120px;
-  }
-  .sello__nombre {
-    font-size: 2rem;
-  }
-  .vaso {
-    width: 140px;
-  }
   .temporada--halloween .banner-tema__texto {
     padding-bottom: 90px;
   }
@@ -824,15 +748,13 @@
     animation-delay: calc(var(--i) * -0.7s);
   }
 
-  /* Padre */
-  .sello {
-    animation: tema-sello 6s ease-in-out infinite;
+  /* Padre: el título entra como en el cine y la línea del subtítulo crece */
+  .temporada--padre .banner-tema__titulo {
+    animation: tema-cine 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
   }
-  .hielo {
-    animation: tema-hielo 5s ease-in-out infinite;
-  }
-  .hielo--2 {
-    animation-delay: -2.5s;
+  .banner-tema__sub--padre span {
+    animation: tema-linea 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.6s both;
+    transform-origin: left center;
   }
   .franja-tema--padre {
     animation: tema-cuadros 12s linear infinite;
@@ -915,6 +837,18 @@
     box-shadow: none;
   }
 }
+@keyframes tema-cine {
+  from {
+    opacity: 0;
+    letter-spacing: 0.4em;
+    filter: blur(6px);
+  }
+}
+@keyframes tema-linea {
+  from {
+    scale: 0 1;
+  }
+}
 @keyframes tema-subir {
   from {
     opacity: 0;
@@ -968,20 +902,6 @@
 @keyframes tema-girar {
   to {
     rotate: 360deg;
-  }
-}
-@keyframes tema-sello {
-  0%,
-  100% {
-    transform: rotate(-8deg) translateY(0);
-  }
-  50% {
-    transform: rotate(-4deg) translateY(-6px);
-  }
-}
-@keyframes tema-hielo {
-  50% {
-    translate: 0 -6px;
   }
 }
 @keyframes tema-cuadros {

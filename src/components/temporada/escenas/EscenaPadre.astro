@@ -1,0 +1,517 @@
+---
+/**
+ * Escena del Día del Padre: un trago bien servido. Capas:
+ *  1. Rayas de madera de fondo y polvo dorado que flota en la luz (canvas).
+ *  2. El sello "PAPÁ · Edición especial" que se estampa al entrar y luego
+ *     gira despacio su anillo de texto.
+ *  3. La botella entra, se inclina y sirve: cae el chorro, el vaso se
+ *     llena con la superficie ondulando y los hielos suben flotando.
+ *     Después el nivel baja de a poco (alguien se lo está tomando) y el
+ *     ciclo vuelve a empezar.
+ *  4. Gotas de condensación que resbalan por el vaso y el aroma que sube.
+ */
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = usarTraducciones(idioma);
+const anillo = `★ ${t('temporada.sello.edicion')} ★ ${t('temporada.sello.papa')} `;
+const gotas = [
+  { x: 82, y: 200, d: 0 },
+  { x: 222, y: 180, d: -2.2 },
+  { x: 96, y: 250, d: -4.1 },
+];
+---
+
+<div class="escena" aria-hidden="true">
+  <span class="rayas"></span>
+  <canvas class="lienzo" data-polvo></canvas>
+
+  <div class="capa sello-escena">
+    <svg viewBox="0 0 200 200" class="sello-svg">
+      <defs>
+        <path id="anillo-sello" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"></path>
+      </defs>
+      <circle cx="100" cy="100" r="92" class="sello__fondo"></circle>
+      <circle cx="100" cy="100" r="92" class="sello__borde"></circle>
+      <circle cx="100" cy="100" r="84" class="sello__borde sello__borde--fino"></circle>
+      <g class="sello__anillo">
+        <text>
+          <textPath href="#anillo-sello" textLength="460">
+            {anillo}
+            {anillo}
+          </textPath>
+        </text>
+      </g>
+      <circle cx="100" cy="100" r="56" class="sello__borde sello__borde--fino"></circle>
+      <text x="100" y="80" class="sello__estrellas">
+        ★ ★ ★
+      </text>
+      <text x="100" y="118" class="sello__nombre">
+        {t('temporada.sello.papa')}
+      </text>
+      <path d="M70 130 H130" class="sello__filete"></path>
+    </svg>
+  </div>
+
+  <svg class="capa barra" viewBox="0 -70 320 410">
+    <defs>
+      <clipPath id="vaso-interior">
+        <path d="M64 120 L76 298 Q78 306 88 306 L212 306 Q222 306 224 298 L236 120Z"></path>
+      </clipPath>
+      <linearGradient id="whisky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e9a94a"></stop>
+        <stop offset="1" stop-color="#9a5418"></stop>
+      </linearGradient>
+      <linearGradient id="chorro" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f0b860"></stop>
+        <stop offset="1" stop-color="#c47a2c"></stop>
+      </linearGradient>
+    </defs>
+
+    <!-- Chorro (debajo de la botella) -->
+    <rect class="chorro" x="146" y="70" width="7" height="236" rx="3.5" fill="url(#chorro)"></rect>
+
+    <!-- Contenido del vaso: sube y baja como un todo -->
+    <g clip-path="url(#vaso-interior)">
+      <g class="nivel">
+        <g class="ola">
+          <path
+            d="M0 0 Q25 -7 50 0 T100 0 T150 0 T200 0 T250 0 T300 0 T350 0 T400 0 V240 H0Z"
+            fill="url(#whisky)"
+            opacity="0.92"
+          ></path>
+        </g>
+        <rect class="hielo-c" x="96" y="-18" width="46" height="44" rx="9"></rect>
+        <rect class="hielo-c hielo-c--2" x="150" y="-10" width="40" height="38" rx="8"></rect>
+      </g>
+    </g>
+
+    <!-- Vaso -->
+    <path
+      class="vaso-vidrio"
+      d="M60 120 L72 300 Q74 312 86 312 L214 312 Q226 312 228 300 L240 120"
+    ></path>
+    <rect class="vaso-base" x="70" y="306" width="160" height="12" rx="5"></rect>
+    <path class="vaso-brillo" d="M74 140 L84 290"></path>
+    {gotas.map((g) => (
+      <ellipse class="gota" cx={g.x} cy={g.y} rx="2.4" ry="3.6" style={`animation-delay:${g.d}s`} />
+    ))}
+
+    <!-- Aroma -->
+    <g class="aroma">
+      <path d="M130 110 C120 90 140 80 130 60 C122 44 136 34 132 20" pathLength="1"></path>
+      <path d="M168 112 C178 92 158 82 168 62 C176 46 162 36 166 22" pathLength="1"></path>
+    </g>
+
+    <!-- Botella: la boca está en (0,0); el cuerpo hacia abajo -->
+    <g class="botella">
+      <rect x="-8" y="-6" width="16" height="10" rx="2" class="botella__tapa"></rect>
+      <path
+        class="botella__vidrio"
+        d="M-7 4 H7 V44 Q7 52 26 64 Q30 67 30 76 V176 Q30 186 20 186 H-20 Q-30 186 -30 176 V76 Q-30 67 -26 64 Q-7 52 -7 44Z"
+      ></path>
+      <path
+        class="botella__liquido"
+        d="M-28 110 H28 V176 Q28 184 20 184 H-20 Q-28 184 -28 176Z"
+      ></path>
+      <rect x="-24" y="98" width="48" height="50" rx="3" class="botella__etiqueta"></rect>
+      <text x="0" y="128" class="botella__estrella">
+        ★
+      </text>
+      <path d="M-18 140 H18" class="botella__linea"></path>
+    </g>
+  </svg>
+</div>
+
+<script>
+  import { crearLuciernagas } from '@/lib/escenas/luciernagas';
+  import { montarEfecto, vivificarBanner } from '@/lib/escenas/motor';
+
+  for (const lienzo of document.querySelectorAll<HTMLCanvasElement>('[data-polvo]')) {
+    montarEfecto(
+      lienzo,
+      crearLuciernagas({
+        densidad: 0.1,
+        colores: {
+          oscuro: ['#e8b56a', '#c8873a', '#fff1d0'],
+          claro: ['#c8873a', '#a8742f', '#e3b778'],
+        },
+        tamano: [0.8, 1.8],
+        subida: [3, 9],
+      }),
+    );
+    const banner = lienzo.closest<HTMLElement>('.banner-tema');
+    if (banner) vivificarBanner(banner);
+  }
+</script>
+
+<style>
+  .escena {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+    --px: 0;
+    --py: 0;
+  }
+  .capa {
+    position: absolute;
+    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .rayas {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(100deg, transparent 0 46px, var(--borde) 46px 47px);
+    opacity: 0.45;
+  }
+
+  /* Sello */
+  .sello-escena {
+    z-index: 1;
+    right: calc(4% + min(300px, 26cqw));
+    top: 12%;
+    width: clamp(120px, 15cqw, 180px);
+    translate: calc(var(--px) * -8px) calc(var(--py) * -6px);
+  }
+  .sello-svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    rotate: -8deg;
+  }
+  .sello__fondo {
+    fill: var(--fondo);
+  }
+  .sello__borde {
+    fill: none;
+    stroke: var(--marca-texto);
+    stroke-width: 2.5;
+  }
+  .sello__borde--fino {
+    stroke-width: 1;
+  }
+  .sello__anillo {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+  }
+  .sello__anillo text {
+    fill: var(--marca-texto);
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .sello__estrellas {
+    fill: var(--marca-texto);
+    font-size: 12px;
+    letter-spacing: 6px;
+    text-anchor: middle;
+  }
+  .sello__nombre {
+    fill: var(--texto);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    text-anchor: middle;
+  }
+  .sello__filete {
+    stroke: var(--marca-texto);
+  }
+
+  /* Barra: vaso y botella */
+  .barra {
+    z-index: 2;
+    right: 4%;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    max-width: 30%;
+    overflow: visible;
+    translate: calc(var(--px) * -14px) calc(var(--py) * -5px);
+  }
+  .chorro {
+    clip-path: inset(0 0 100% 0);
+  }
+  .nivel {
+    transform: translateY(196px);
+  }
+  .ola {
+    transform: translateX(-100px);
+  }
+  .hielo-c {
+    fill: rgb(255 255 255 / 32%);
+    stroke: color-mix(in srgb, var(--texto) 45%, transparent);
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: -10deg;
+  }
+  .hielo-c--2 {
+    rotate: 12deg;
+  }
+  .vaso-vidrio {
+    fill: color-mix(in srgb, var(--texto) 6%, transparent);
+    stroke: var(--texto);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .vaso-base {
+    fill: var(--texto);
+  }
+  .vaso-brillo {
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.25;
+  }
+  .gota {
+    fill: rgb(255 255 255 / 60%);
+    opacity: 0;
+  }
+  .aroma path {
+    fill: none;
+    stroke: var(--texto-secundario);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.3 0.7;
+    opacity: 0;
+  }
+  .botella {
+    transform: translate(360px, -80px) rotate(-40deg);
+    opacity: 0;
+  }
+  .botella__vidrio {
+    fill: color-mix(in srgb, #2b1d10 70%, var(--tema-acento));
+    stroke: color-mix(in srgb, var(--tema-acento) 60%, #000);
+    stroke-width: 2;
+  }
+  .botella__liquido {
+    fill: #b8691f;
+    opacity: 0.8;
+  }
+  .botella__tapa {
+    fill: var(--marca);
+  }
+  .botella__etiqueta {
+    fill: #efe3c8;
+    stroke: var(--marca);
+    stroke-width: 2;
+  }
+  .botella__estrella {
+    fill: var(--marca-texto);
+    font-size: 22px;
+    text-anchor: middle;
+  }
+  .botella__linea {
+    stroke: #8a6a3a;
+    stroke-width: 2;
+  }
+
+  @media (max-width: 767px) {
+    .barra {
+      height: 52%;
+      max-width: 52%;
+    }
+    .sello-escena {
+      right: auto;
+      left: 6%;
+      top: auto;
+      bottom: 4%;
+      width: 108px;
+    }
+  }
+
+  /* Sin movimiento: el vaso se ve servido */
+  @media (prefers-reduced-motion: reduce) {
+    .nivel {
+      transform: translateY(176px);
+    }
+  }
+
+  /* ── Movimiento: ciclo de 11 s ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .sello-svg {
+      animation:
+        pad-estampar 0.8s cubic-bezier(0.5, 0, 0.2, 1.4) 0.3s both,
+        pad-flotar 6s ease-in-out 1.2s infinite;
+    }
+    .sello__anillo {
+      animation: pad-girar 30s linear infinite;
+    }
+    .botella {
+      animation: pad-botella 11s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+      animation-delay: 0.8s;
+    }
+    .chorro {
+      animation: pad-chorro 11s linear infinite;
+      animation-delay: 0.8s;
+    }
+    .nivel {
+      animation: pad-nivel 11s ease-in-out infinite;
+      animation-delay: 0.8s;
+    }
+    .ola {
+      animation: pad-ola 1.6s linear infinite;
+    }
+    .hielo-c {
+      animation: pad-hielo 2.4s ease-in-out infinite;
+    }
+    .hielo-c--2 {
+      animation-delay: -1.2s;
+    }
+    .gota {
+      animation: pad-gota 6s ease-in infinite;
+    }
+    .aroma path {
+      animation: pad-aroma 11s ease-in-out infinite;
+      animation-delay: 0.8s;
+    }
+    .aroma path:nth-child(2) {
+      animation-delay: 1.4s;
+    }
+  }
+
+  @keyframes pad-estampar {
+    from {
+      opacity: 0;
+      scale: 2.6;
+      rotate: -24deg;
+    }
+    70% {
+      opacity: 1;
+      scale: 0.94;
+    }
+    to {
+      scale: 1;
+      rotate: -8deg;
+    }
+  }
+  @keyframes pad-flotar {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -6px;
+    }
+  }
+  @keyframes pad-girar {
+    to {
+      rotate: 360deg;
+    }
+  }
+  /* La botella entra, se inclina para servir y se va */
+  @keyframes pad-botella {
+    0% {
+      opacity: 0;
+      transform: translate(360px, -80px) rotate(-40deg);
+    }
+    8% {
+      opacity: 1;
+      transform: translate(150px, 70px) rotate(-100deg);
+    }
+    14%,
+    42% {
+      opacity: 1;
+      transform: translate(150px, 70px) rotate(-138deg);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(130px, 50px) rotate(-90deg);
+    }
+    58%,
+    100% {
+      opacity: 0;
+      transform: translate(360px, -80px) rotate(-40deg);
+    }
+  }
+  @keyframes pad-chorro {
+    0%,
+    13% {
+      clip-path: inset(0 0 100% 0);
+    }
+    17%,
+    41% {
+      clip-path: inset(0 0 0 0);
+    }
+    46%,
+    100% {
+      clip-path: inset(100% 0 0 0);
+    }
+  }
+  /* El nivel: vacío → lleno mientras sirve → se lo toman de a poco */
+  @keyframes pad-nivel {
+    0%,
+    14% {
+      transform: translateY(276px);
+    }
+    44% {
+      transform: translateY(176px);
+    }
+    48% {
+      transform: translateY(170px);
+    }
+    52%,
+    70% {
+      transform: translateY(176px);
+    }
+    100% {
+      transform: translateY(276px);
+    }
+  }
+  @keyframes pad-ola {
+    from {
+      transform: translateX(-100px);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes pad-hielo {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 5px;
+      rotate: 4deg;
+    }
+  }
+  @keyframes pad-gota {
+    0%,
+    30% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 60px;
+    }
+  }
+  @keyframes pad-aroma {
+    0%,
+    45% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+    55% {
+      opacity: 0.6;
+    }
+    80%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -0.4;
+    }
+  }
+</style>
