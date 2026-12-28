@@ -321,36 +321,10 @@
 .temporada--madre .banner-tema__boton {
   border-radius: 999px;
 }
-.confeti {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+/* Título escrito a mano: se revela de izquierda a derecha */
+.temporada--amor .banner-tema__titulo {
+  padding-bottom: 0.1em;
 }
-.confeti svg {
-  position: absolute;
-  bottom: -30px;
-  height: auto;
-  opacity: 0.35;
-}
-.copas__halo {
-  opacity: 0.12;
-}
-.copa {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-}
-.copa--izq {
-  transform: rotate(-16deg);
-}
-.copa--der {
-  transform: rotate(16deg);
-}
-.latido {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 /* ── Día de la Madre ── */
 .temporada--madre .banner-tema {
   justify-content: center;
@@ -836,26 +810,14 @@
     animation: tema-quince 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both;
   }
 
-  /* Amor */
-  .confeti svg {
-    animation: tema-flotar linear infinite;
+  /* Amor: el título se escribe solo */
+  .temporada--amor .banner-tema__titulo {
+    animation: tema-escribir 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.15s both;
   }
-  .copa--izq {
-    animation: tema-brindis-izq 3.2s ease-in-out infinite;
-  }
-  .copa--der {
-    animation: tema-brindis-der 3.2s ease-in-out infinite;
-  }
-  .latido,
   .franja-tema--amor svg {
     animation: tema-latido 1.6s ease-in-out infinite;
-  }
-  .franja-tema--amor svg {
     animation-delay: calc(var(--i) * -0.13s);
     transform-origin: center;
-  }
-  .chispas {
-    animation: tema-titilar 3.2s ease-in-out infinite;
   }
 
   /* Madre */
@@ -943,6 +905,14 @@
     transform: scale(2.2) rotate(-8deg);
   }
 }
+@keyframes tema-escribir {
+  from {
+    clip-path: inset(-20% 100% -40% -5%);
+  }
+  to {
+    clip-path: inset(-20% -10% -40% -5%);
+  }
+}
 @keyframes tema-subir {
   from {
     opacity: 0;
@@ -978,34 +948,6 @@
 @keyframes tema-aletear {
   to {
     transform: scaleY(0.55);
-  }
-}
-@keyframes tema-flotar {
-  from {
-    transform: translateY(0) rotate(0);
-  }
-  to {
-    transform: translateY(-460px) rotate(40deg);
-  }
-}
-@keyframes tema-brindis-izq {
-  0%,
-  60%,
-  100% {
-    transform: rotate(-16deg);
-  }
-  75% {
-    transform: rotate(-4deg) translateX(10px);
-  }
-}
-@keyframes tema-brindis-der {
-  0%,
-  60%,
-  100% {
-    transform: rotate(16deg);
-  }
-  75% {
-    transform: rotate(4deg) translateX(-10px);
   }
 }
 @keyframes tema-latido {
