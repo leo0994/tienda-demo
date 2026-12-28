@@ -350,11 +350,6 @@
 .temporada--madre .cuenta-dias {
   justify-content: center;
 }
-.flor {
-  position: absolute;
-  z-index: 0;
-  height: auto;
-}
 
 /* ── Día del Padre ── */
 .rayas-padre {
@@ -708,14 +703,11 @@
     padding-left: calc(28px + var(--espacio-4));
   }
   .temporada--madre .banner-tema {
-    padding: var(--espacio-4);
+    padding: var(--espacio-4) var(--espacio-4) 130px;
   }
   .temporada--madre .banner-tema__texto {
     padding: var(--espacio-6) var(--espacio-4) var(--espacio-5);
     border-radius: 200px 200px 16px 16px;
-  }
-  .flor {
-    opacity: 0.6;
   }
 }
 
@@ -820,9 +812,12 @@
     transform-origin: center;
   }
 
-  /* Madre */
-  .flor {
-    animation: tema-girar 18s linear infinite;
+  /* Madre: el arco aparece y el título se escribe solo */
+  .temporada--madre .banner-tema__texto {
+    animation: tema-arco 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .temporada--madre .banner-tema__titulo {
+    animation: tema-escribir 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.5s both;
   }
   .franja-tema--madre svg {
     animation: tema-girar 8s linear infinite;
@@ -911,6 +906,13 @@
   }
   to {
     clip-path: inset(-20% -10% -40% -5%);
+  }
+}
+@keyframes tema-arco {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+    box-shadow: none;
   }
 }
 @keyframes tema-subir {

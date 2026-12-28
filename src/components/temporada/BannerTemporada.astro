@@ -13,6 +13,7 @@
  */
 import EscenaAmor from './escenas/EscenaAmor.astro';
 import EscenaHalloween from './escenas/EscenaHalloween.astro';
+import EscenaMadre from './escenas/EscenaMadre.astro';
 import EscenaNavidad from './escenas/EscenaNavidad.astro';
 import EscenaPatrias from './escenas/EscenaPatrias.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
@@ -53,14 +54,6 @@ const temas = orden.map((id) => {
 });
 
 // Partículas con posiciones fijas (mismo HTML en cada build)
-const flores = [
-  { x: 3, y: 10, w: 80, d: 0 },
-  { x: 9, y: 58, w: 54, d: -3 },
-  { x: 4, y: 76, w: 70, d: -6 },
-  { x: 88, y: 8, w: 70, d: -2 },
-  { x: 91, y: 52, w: 54, d: -5 },
-  { x: 86, y: 74, w: 80, d: -8 },
-];
 const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
 ---
 
@@ -77,22 +70,7 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
 
         {id === 'amor' && <EscenaAmor />}
 
-        {id === 'madre' &&
-          flores.map((f) => (
-            <svg
-              class="flor"
-              viewBox="0 0 40 40"
-              aria-hidden="true"
-              style={`left:${f.x}%;top:${f.y}%;width:${f.w}px;animation-delay:${f.d}s`}
-            >
-              <circle class="t-acento" cx="20" cy="8" r="8" opacity="0.75" />
-              <circle class="t-acento" cx="32" cy="17" r="8" opacity="0.75" />
-              <circle class="t-acento" cx="27" cy="31" r="8" opacity="0.75" />
-              <circle class="t-acento" cx="13" cy="31" r="8" opacity="0.75" />
-              <circle class="t-acento" cx="8" cy="17" r="8" opacity="0.75" />
-              <circle class="t-oro" cx="20" cy="20" r="6" />
-            </svg>
-          ))}
+        {id === 'madre' && <EscenaMadre />}
 
         {id === 'padre' && (
           <>
