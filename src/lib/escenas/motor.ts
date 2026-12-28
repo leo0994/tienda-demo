@@ -25,6 +25,8 @@ export interface Lienzo {
   puntero: { x: number; y: number } | null;
   /** Modo oscuro activo (para elegir colores). */
   oscuro: boolean;
+  /** Toques o clics en la escena desde el último cuadro (el efecto los vacía). */
+  toques: { x: number; y: number }[];
 }
 
 export interface Efecto {
@@ -52,7 +54,7 @@ export const azar = (a: number, b: number) => a + Math.random() * (b - a);
 export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
-  const l: Lienzo = { ctx, ancho: 0, alto: 0, puntero: null, oscuro: modoOscuro() };
+  const l: Lienzo = { ctx, ancho: 0, alto: 0, puntero: null, oscuro: modoOscuro(), toques: [] };
   let enPantalla = false;
   let cuadro = 0;
   let anterior = 0;
@@ -129,8 +131,15 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
     l.puntero = { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const salir = () => (l.puntero = null);
+  // Un toque en la escena (no en un botón o enlace) se le pasa al efecto
+  const tocar = (e: PointerEvent) => {
+    if ((e.target as Element).closest('a, button, input, select, label')) return;
+    const r = canvas.getBoundingClientRect();
+    if (l.toques.length < 5) l.toques.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+  };
   banner.addEventListener('pointermove', mover);
   banner.addEventListener('pointerleave', salir);
+  banner.addEventListener('pointerdown', tocar);
 
   return () => {
     cancelAnimationFrame(cuadro);
@@ -140,6 +149,7 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
     document.removeEventListener('visibilitychange', revisar);
     banner.removeEventListener('pointermove', mover);
     banner.removeEventListener('pointerleave', salir);
+    banner.removeEventListener('pointerdown', tocar);
   };
 }
 
