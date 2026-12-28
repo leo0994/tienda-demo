@@ -15,6 +15,7 @@ import EscenaAmor from './escenas/EscenaAmor.astro';
 import EscenaHalloween from './escenas/EscenaHalloween.astro';
 import EscenaMadre from './escenas/EscenaMadre.astro';
 import EscenaNavidad from './escenas/EscenaNavidad.astro';
+import EscenaPadre from './escenas/EscenaPadre.astro';
 import EscenaPatrias from './escenas/EscenaPatrias.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
@@ -72,48 +73,7 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
 
         {id === 'madre' && <EscenaMadre />}
 
-        {id === 'padre' && (
-          <>
-            <span class="rayas-padre" aria-hidden="true" />
-            <div class="banner-tema__ilustracion sello-padre" aria-hidden="true">
-              <div class="sello">
-                <span class="sello__estrellas">★ ★ ★</span>
-                <span class="sello__nombre">{t('temporada.sello.papa')}</span>
-                <span class="sello__sub">{t('temporada.sello.edicion')}</span>
-              </div>
-              <svg class="vaso" viewBox="0 0 240 270">
-                <path
-                  class="t-acento vaso__trago"
-                  d="M38 150L46 250Q47 258 57 258L183 258Q193 258 194 250L202 150Z"
-                />
-                <rect
-                  class="hielo"
-                  x="74"
-                  y="112"
-                  width="54"
-                  height="54"
-                  rx="8"
-                  transform="rotate(-12 101 139)"
-                />
-                <rect
-                  class="hielo hielo--2"
-                  x="124"
-                  y="122"
-                  width="46"
-                  height="46"
-                  rx="8"
-                  transform="rotate(10 147 145)"
-                />
-                <path
-                  class="t-borde-texto"
-                  d="M28 60L46 250Q47 262 59 262L181 262Q193 262 194 250L212 60"
-                  fill="none"
-                />
-                <rect class="t-texto" x="44" y="258" width="152" height="10" rx="4" />
-              </svg>
-            </div>
-          </>
-        )}
+        {id === 'padre' && <EscenaPadre idioma={idioma} />}
 
         {/* ── Texto ── */}
         <div class="banner-tema__texto">

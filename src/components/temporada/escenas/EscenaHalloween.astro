@@ -246,9 +246,21 @@ const ventanas = [
       var(--tema-acento) 62%,
       color-mix(in srgb, var(--tema-acento) 70%, #000)
     );
-    box-shadow:
-      0 0 50px color-mix(in srgb, var(--tema-acento) 55%, transparent),
-      0 0 140px color-mix(in srgb, var(--tema-acento) 30%, transparent);
+    box-shadow: 0 0 50px color-mix(in srgb, var(--tema-acento) 55%, transparent);
+  }
+  /* El resplandor es una capa aparte: animar su opacidad es barato,
+     animar box-shadow obliga a repintar en cada cuadro. */
+  .luna::after {
+    content: '';
+    position: absolute;
+    inset: -45%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--tema-acento) 40%, transparent) 30%,
+      transparent 68%
+    );
+    z-index: -1;
   }
   .crater {
     position: absolute;
@@ -316,7 +328,6 @@ const ventanas = [
   .ventanas rect,
   .puerta {
     fill: #ffcf5a;
-    filter: drop-shadow(0 0 6px #ffb627);
   }
   .puerta {
     fill: #ff9a3c;
@@ -345,7 +356,6 @@ const ventanas = [
   }
   :global(:root[data-tema='oscuro']) .murcielago-vuelo svg {
     fill: #0a050d;
-    filter: drop-shadow(0 0 1px rgb(255 160 80 / 50%));
   }
   .ala {
     transform-box: view-box;
@@ -373,7 +383,6 @@ const ventanas = [
   .fantasma__cuerpo {
     fill: #f6f2ff;
     opacity: 0.88;
-    filter: drop-shadow(0 0 14px rgb(220 210 255 / 60%));
   }
   :global(:root[data-tema='claro']) .fantasma__cuerpo {
     fill: #ffffff;
@@ -447,9 +456,7 @@ const ventanas = [
     position: relative;
     height: auto;
   }
-  .cara {
-    filter: drop-shadow(0 0 4px #ffb627);
-  }
+
   .resplandor {
     position: absolute;
     left: -30%;
@@ -463,6 +470,7 @@ const ventanas = [
   /* 8. Neblina */
   .niebla {
     position: absolute;
+    will-change: translate;
     left: 0;
     bottom: 0;
     width: 200%;
@@ -513,7 +521,7 @@ const ventanas = [
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
-    .luna {
+    .luna::after {
       animation: hal-luna 6s ease-in-out infinite;
     }
     .nube--1 {
@@ -591,9 +599,8 @@ const ventanas = [
 
   @keyframes hal-luna {
     50% {
-      box-shadow:
-        0 0 70px color-mix(in srgb, var(--tema-acento) 70%, transparent),
-        0 0 180px color-mix(in srgb, var(--tema-acento) 40%, transparent);
+      opacity: 0.45;
+      scale: 0.92;
     }
   }
   @keyframes hal-nube {
