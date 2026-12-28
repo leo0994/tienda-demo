@@ -1,0 +1,831 @@
+---
+/**
+ * Escena de Halloween. Capas, de atrás hacia adelante:
+ *  1. Luna enorme con cráteres y nubes que le pasan por delante.
+ *  2. Relámpago: cada tanto el cielo se ilumina dos veces.
+ *  3. Colina con la casa embrujada (ventanas que parpadean), árbol seco,
+ *     cerca y lápidas.
+ *  4. Bandada de murciélagos que sale de la casa y cruza el cielo
+ *     aleteando.
+ *  5. Un fantasma que flota, parpadea y se desvanece.
+ *  6. Una araña que baja por su hilo desde la telaraña.
+ *  7. Calabazas con vela que titila y alumbra el suelo.
+ *  8. Neblina que corre por el piso y almas (canvas) que suben despacio
+ *     y se acercan al mouse.
+ */
+const murcielagos = [
+  { ruta: 'a', dur: 11, d: 0, s: 1 },
+  { ruta: 'b', dur: 13, d: -2.5, s: 0.7 },
+  { ruta: 'c', dur: 10, d: -5, s: 0.85 },
+  { ruta: 'a', dur: 12, d: -7, s: 0.55 },
+  { ruta: 'b', dur: 14, d: -9.5, s: 0.95 },
+  { ruta: 'c', dur: 12.5, d: -3.8, s: 0.6 },
+  { ruta: 'a', dur: 15, d: -11, s: 0.75 },
+];
+const ventanas = [
+  { x: 322, y: 196, w: 16, h: 22, d: 0 },
+  { x: 356, y: 196, w: 16, h: 22, d: -1.3 },
+  { x: 322, y: 236, w: 16, h: 22, d: -2.1 },
+  { x: 404, y: 150, w: 12, h: 18, d: -0.6 },
+];
+---
+
+<div class="escena" aria-hidden="true">
+  <div class="capa cielo">
+    <span class="luna">
+      <i class="crater" style="left:22%;top:30%;width:18%"></i>
+      <i class="crater" style="left:58%;top:52%;width:12%"></i>
+      <i class="crater" style="left:40%;top:70%;width:9%"></i>
+      <i class="crater" style="left:62%;top:22%;width:8%"></i>
+    </span>
+    <span class="nube nube--1"></span>
+    <span class="nube nube--2"></span>
+  </div>
+
+  <span class="relampago"></span>
+
+  <svg class="capa colina" viewBox="0 0 520 360" preserveAspectRatio="xMaxYMax meet">
+    <path class="rayo" d="M150 0 L132 60 L150 62 L120 140 L160 70 L140 68 L168 0Z"></path>
+    <!-- Árbol seco -->
+    <g class="silueta arbol-seco">
+      <path
+        d="M96 300 C98 260 92 230 102 200 C108 182 104 168 96 150 M101 214 C120 200 132 186 150 182 M150 182 C160 176 166 166 170 158 M150 182 C162 186 172 184 180 190 M99 188 C84 176 70 172 58 160 M58 160 C50 152 48 142 46 132 M58 160 C46 160 38 156 30 150 M97 160 C102 140 112 126 126 118 M126 118 C132 110 132 102 130 94"
+        fill="none"
+        stroke-width="7"
+        stroke-linecap="round"
+      ></path>
+    </g>
+    <!-- Colina -->
+    <path class="silueta" d="M0 360 L0 300 Q120 254 262 266 Q400 276 520 240 L520 360Z"></path>
+    <!-- Casa embrujada -->
+    <g class="silueta casa">
+      <path d="M300 272 L300 182 L292 182 L345 132 L398 182 L390 182 L390 272Z"></path>
+      <path d="M392 272 L392 162 L386 162 L410 104 L434 162 L428 162 L428 272Z"></path>
+      <rect x="322" y="140" width="12" height="30" transform="rotate(-8 328 155)"></rect>
+      <path d="M402 104 L410 80 L418 104Z"></path>
+    </g>
+    <g class="ventanas">
+      {ventanas.map((v) => (
+        <rect x={v.x} y={v.y} width={v.w} height={v.h} rx="2" style={`animation-delay:${v.d}s`} />
+      ))}
+      <path class="puerta" d="M346 272 L346 244 Q354 232 362 244 L362 272Z"></path>
+    </g>
+    <!-- Cerca y lápidas -->
+    <g class="silueta">
+      <path d="M180 284 h96 M180 296 h96" stroke-width="3" fill="none"></path>
+      <path d="M184 300 v-26 l3 -5 l3 5 v26z M200 300 v-26 l3 -5 l3 5 v26z M216 300 v-26 l3 -5 l3 5 v26z M232 300 v-26 l3 -5 l3 5 v26z M248 300 v-26 l3 -5 l3 5 v26z M264 300 v-26 l3 -5 l3 5 v26z"></path>
+      <path d="M452 266 v-18 q10 -14 20 0 v18z M484 260 v-14 q8 -11 16 0 v14z"></path>
+      <path d="M150 296 v-20 h-8 v-6 h8 v-8 h6 v8 h8 v6 h-8 v20z"></path>
+    </g>
+  </svg>
+
+  <div class="capa vuelo">
+    {murcielagos.map((m) => (
+      <span
+        class={`murcielago-vuelo ruta-${m.ruta}`}
+        style={`animation-duration:${m.dur}s;animation-delay:${m.d}s;--s:${m.s}`}
+      >
+        <svg viewBox="0 0 60 30">
+          <path
+            class="ala ala--izq"
+            d="M27 14 Q18 1 3 5 Q8 9 6 14 Q12 12 14 18 Q18 14 22 19 Q24 15 27 17Z"
+          />
+          <path
+            class="ala ala--der"
+            d="M33 14 Q42 1 57 5 Q52 9 54 14 Q48 12 46 18 Q42 14 38 19 Q36 15 33 17Z"
+          />
+          <ellipse cx="30" cy="17" rx="4" ry="6" />
+          <circle cx="30" cy="10" r="3.6" />
+          <path d="M27.5 8 L27 4 L29.5 7Z M32.5 8 L33 4 L30.5 7Z" />
+        </svg>
+      </span>
+    ))}
+  </div>
+
+  <div class="capa fantasma-vuelo">
+    <svg class="fantasma" viewBox="0 0 80 100">
+      <path
+        class="fantasma__cuerpo"
+        d="M40 4 C18 4 8 22 8 44 L8 88 Q16 80 22 90 Q30 80 36 92 Q44 80 50 92 Q58 80 64 90 Q70 80 72 88 L72 44 C72 22 62 4 40 4Z"
+      ></path>
+      <g class="fantasma__ojos">
+        <ellipse cx="30" cy="40" rx="5" ry="7"></ellipse>
+        <ellipse cx="50" cy="40" rx="5" ry="7"></ellipse>
+      </g>
+      <ellipse class="fantasma__boca" cx="40" cy="58" rx="5" ry="6"></ellipse>
+    </svg>
+  </div>
+
+  <svg class="telarana-esquina" viewBox="0 0 160 160">
+    <g fill="none" stroke-width="1">
+      <path d="M160 0L10 150M160 0L80 160M160 0L0 80M160 0L130 160M160 0L0 30"></path>
+      <path d="M150 40Q130 30 120 10M140 80Q105 60 80 20M130 120Q80 90 40 30M120 152Q60 120 8 52"></path>
+    </g>
+  </svg>
+  <div class="arana">
+    <svg viewBox="0 0 40 40">
+      <g class="patas-arana" fill="none" stroke-width="2" stroke-linecap="round">
+        <path d="M14 18 L4 10 L1 16 M14 22 L3 22 L0 28 M15 25 L6 32 L5 38 M16 16 L8 6 L8 1"></path>
+        <path d="M26 18 L36 10 L39 16 M26 22 L37 22 L40 28 M25 25 L34 32 L35 38 M24 16 L32 6 L32 1"></path>
+      </g>
+      <ellipse cx="20" cy="22" rx="7" ry="8"></ellipse>
+      <circle cx="20" cy="13" r="4.5"></circle>
+      <circle class="ojo-arana" cx="18.4" cy="12.6" r="1"></circle>
+      <circle class="ojo-arana" cx="21.6" cy="12.6" r="1"></circle>
+    </svg>
+  </div>
+
+  <div class="capa calabazas-escena">
+    <span class="resplandor"></span>
+    {[64, 92, 56].map((w, i) => (
+      <svg viewBox="0 0 60 56" style={`width:${w}px;--d:${-i * 0.37}s`}>
+        <defs>
+          <radialGradient id={`vela-${i}`} cx="50%" cy="60%" r="60%">
+            <stop offset="0" stop-color="#fff3b0" />
+            <stop offset="0.5" stop-color="#ffb627" />
+            <stop offset="1" stop-color="#e2600b" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M29 9 Q27 2 33 0"
+          stroke="#4c6b2f"
+          stroke-width="4"
+          fill="none"
+          stroke-linecap="round"
+        />
+        <ellipse class="t-calabaza" cx="18" cy="35" rx="16" ry="19" />
+        <ellipse class="t-calabaza" cx="42" cy="35" rx="16" ry="19" />
+        <ellipse class="t-acento" cx="30" cy="35" rx="14" ry="20" />
+        <path
+          class="cara"
+          fill={`url(#vela-${i})`}
+          d="M17 31 l6 -8 l5 8z M32 31 l6 -8 l5 8z M27 37 l3 -4 l3 4z M16 42 q14 12 28 0 l-4 1 -3 4 -3 -3 -4 3 -4 -3 -3 3 -3 -4z"
+        />
+      </svg>
+    ))}
+  </div>
+
+  <div class="niebla niebla--atras"></div>
+  <canvas class="lienzo" data-almas></canvas>
+  <div class="niebla niebla--frente"></div>
+</div>
+
+<script>
+  import { crearLuciernagas } from '@/lib/escenas/luciernagas';
+  import { montarEfecto, vivificarBanner } from '@/lib/escenas/motor';
+
+  for (const lienzo of document.querySelectorAll<HTMLCanvasElement>('[data-almas]')) {
+    montarEfecto(
+      lienzo,
+      crearLuciernagas({
+        densidad: 0.11,
+        colores: {
+          oscuro: ['#ff9a3c', '#ffb85c', '#b388ff'],
+          claro: ['#e8761c', '#a84a08', '#7e57c2'],
+        },
+        tamano: [1.4, 3],
+        subida: [6, 20],
+        curiosas: true,
+      }),
+    );
+    const banner = lienzo.closest<HTMLElement>('.banner-tema');
+    if (banner) vivificarBanner(banner);
+  }
+</script>
+
+<style>
+  .escena {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+    --px: 0;
+    --py: 0;
+    --sil: #120a17;
+    --niebla: 200 190 220;
+  }
+  :global(:root[data-tema='claro']) .escena {
+    --sil: #3b2347;
+    --niebla: 120 100 140;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-tema='oscuro'])) .escena {
+      --sil: #3b2347;
+      --niebla: 120 100 140;
+    }
+  }
+  .capa {
+    position: absolute;
+    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+
+  /* 1. Luna y nubes */
+  .cielo {
+    inset: 0;
+    translate: calc(var(--px) * -5px) calc(var(--py) * -4px);
+  }
+  .luna {
+    position: absolute;
+    right: 14%;
+    top: 6%;
+    width: min(230px, 62cqh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 38% 34%,
+      color-mix(in srgb, var(--tema-acento) 35%, #fff3d6),
+      var(--tema-acento) 62%,
+      color-mix(in srgb, var(--tema-acento) 70%, #000)
+    );
+    box-shadow:
+      0 0 50px color-mix(in srgb, var(--tema-acento) 55%, transparent),
+      0 0 140px color-mix(in srgb, var(--tema-acento) 30%, transparent);
+  }
+  .crater {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tema-acento) 70%, #000);
+    opacity: 0.35;
+    box-shadow: inset 2px 2px 4px rgb(0 0 0 / 30%);
+  }
+  .nube {
+    position: absolute;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(var(--niebla) / 55%), transparent 70%);
+  }
+  .nube--1 {
+    top: 18%;
+    width: 260px;
+    right: -260px;
+  }
+  .nube--2 {
+    top: 34%;
+    width: 200px;
+    right: -200px;
+    height: 26px;
+  }
+
+  /* 2. Relámpago */
+  .relampago {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(
+      ellipse at 70% 0%,
+      rgb(255 255 255 / 55%),
+      rgb(200 180 255 / 15%) 60%,
+      transparent
+    );
+    opacity: 0;
+  }
+  .rayo {
+    fill: #fff6d8;
+    opacity: 0;
+  }
+
+  /* 3. Colina y casa */
+  .colina {
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    max-width: 60%;
+    translate: calc(var(--px) * -10px) 0;
+  }
+  .silueta,
+  .silueta path,
+  .silueta rect {
+    fill: var(--sil);
+    stroke: var(--sil);
+  }
+  .arbol-seco path {
+    fill: none;
+  }
+  .ventanas rect,
+  .puerta {
+    fill: #ffcf5a;
+    filter: drop-shadow(0 0 6px #ffb627);
+  }
+  .puerta {
+    fill: #ff9a3c;
+  }
+
+  /* 4. Murciélagos */
+  .vuelo {
+    inset: 0;
+    z-index: 2;
+    translate: calc(var(--px) * -16px) calc(var(--py) * -8px);
+  }
+  .murcielago-vuelo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 54px;
+    translate: 80cqw 60cqh;
+    scale: var(--s);
+    opacity: 0;
+  }
+  .murcielago-vuelo svg {
+    display: block;
+    width: 100%;
+    fill: var(--sil);
+    overflow: visible;
+  }
+  :global(:root[data-tema='oscuro']) .murcielago-vuelo svg {
+    fill: #0a050d;
+    filter: drop-shadow(0 0 1px rgb(255 160 80 / 50%));
+  }
+  .ala {
+    transform-box: view-box;
+  }
+  .ala--izq {
+    transform-origin: 27px 15px;
+  }
+  .ala--der {
+    transform-origin: 33px 15px;
+  }
+
+  /* 5. Fantasma */
+  .fantasma-vuelo {
+    z-index: 2;
+    left: 47%;
+    top: 22%;
+    width: clamp(54px, 7cqw, 84px);
+    translate: calc(var(--px) * -22px) calc(var(--py) * -12px);
+  }
+  .fantasma {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .fantasma__cuerpo {
+    fill: #f6f2ff;
+    opacity: 0.88;
+    filter: drop-shadow(0 0 14px rgb(220 210 255 / 60%));
+  }
+  :global(:root[data-tema='claro']) .fantasma__cuerpo {
+    fill: #ffffff;
+    stroke: #3b2347;
+    stroke-width: 2;
+  }
+  .fantasma__ojos ellipse,
+  .fantasma__boca {
+    fill: #1a0f22;
+  }
+  .fantasma__ojos {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* 6. Araña */
+  .telarana-esquina {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 140px;
+    opacity: 0.55;
+  }
+  .telarana-esquina path {
+    stroke: var(--texto-secundario);
+  }
+  .arana {
+    position: absolute;
+    z-index: 2;
+    right: 64px;
+    top: 0;
+    width: 30px;
+    translate: 0 30px;
+  }
+  .arana::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 60%;
+    width: 1px;
+    height: 400px;
+    background: var(--texto-secundario);
+    opacity: 0.7;
+  }
+  .arana svg {
+    display: block;
+    width: 100%;
+    fill: var(--sil);
+    stroke: var(--sil);
+  }
+  :global(:root[data-tema='oscuro']) .arana svg {
+    fill: #0a050d;
+    stroke: #3a2a40;
+  }
+  .ojo-arana {
+    fill: #ff5a3c;
+    stroke: none;
+  }
+
+  /* 7. Calabazas */
+  .calabazas-escena {
+    z-index: 2;
+    left: 50%;
+    bottom: 10px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    translate: calc(var(--px) * -20px) 0;
+  }
+  .calabazas-escena svg {
+    position: relative;
+    height: auto;
+  }
+  .cara {
+    filter: drop-shadow(0 0 4px #ffb627);
+  }
+  .resplandor {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    bottom: -20px;
+    height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(255 160 50 / 40%), transparent 70%);
+  }
+
+  /* 8. Neblina */
+  .niebla {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    height: 38%;
+    background:
+      radial-gradient(ellipse 18% 60% at 10% 80%, rgb(var(--niebla) / 22%), transparent 70%),
+      radial-gradient(ellipse 22% 50% at 35% 90%, rgb(var(--niebla) / 18%), transparent 70%),
+      radial-gradient(ellipse 16% 55% at 60% 85%, rgb(var(--niebla) / 22%), transparent 70%),
+      radial-gradient(ellipse 20% 50% at 85% 90%, rgb(var(--niebla) / 18%), transparent 70%);
+  }
+  .niebla--atras {
+    z-index: 1;
+    opacity: 0.8;
+  }
+  .niebla--frente {
+    z-index: 3;
+    height: 22%;
+    opacity: 0.5;
+  }
+
+  @media (max-width: 767px) {
+    .colina {
+      height: 62%;
+      max-width: 100%;
+    }
+    .luna {
+      right: -12%;
+      top: auto;
+      bottom: 22%;
+      width: 180px;
+      opacity: 0.7;
+    }
+    .fantasma-vuelo {
+      left: 70%;
+      top: 38%;
+    }
+    .calabazas-escena {
+      left: 4%;
+      scale: 0.7;
+      transform-origin: bottom left;
+    }
+    .murcielago-vuelo:nth-child(n + 5),
+    .telarana-esquina,
+    .arana {
+      display: none;
+    }
+  }
+
+  /* ── Movimiento ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .luna {
+      animation: hal-luna 6s ease-in-out infinite;
+    }
+    .nube--1 {
+      animation: hal-nube 38s linear infinite;
+    }
+    .nube--2 {
+      animation: hal-nube 52s linear infinite;
+      animation-delay: -20s;
+    }
+    .relampago {
+      animation: hal-relampago 13s linear infinite;
+      animation-delay: 4s;
+    }
+    .rayo {
+      animation: hal-rayo 13s linear infinite;
+      animation-delay: 4s;
+    }
+    .ventanas rect {
+      animation: hal-ventana 5s steps(1, end) infinite;
+    }
+    .murcielago-vuelo {
+      animation: hal-ruta-a 12s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+    .ruta-b {
+      animation-name: hal-ruta-b;
+    }
+    .ruta-c {
+      animation-name: hal-ruta-c;
+    }
+    .ala--izq {
+      animation: hal-ala-izq 0.22s ease-in-out infinite alternate;
+    }
+    .ala--der {
+      animation: hal-ala-der 0.22s ease-in-out infinite alternate;
+    }
+    .fantasma {
+      animation:
+        hal-flotar 4s ease-in-out infinite,
+        hal-aparecer 14s ease-in-out infinite;
+    }
+    .fantasma__cuerpo {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: hal-ondular 1.6s ease-in-out infinite alternate;
+    }
+    .fantasma__ojos {
+      animation: hal-parpadeo 4.5s ease-in-out infinite;
+    }
+    .arana {
+      animation: hal-arana 9s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+    }
+    .patas-arana {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hal-patas 0.3s ease-in-out infinite alternate;
+    }
+    .calabazas-escena svg {
+      animation: hal-calabaza 4s ease-in-out infinite;
+      animation-delay: var(--d);
+    }
+    .cara {
+      animation: hal-vela 1.3s steps(2, end) infinite;
+      animation-delay: var(--d);
+    }
+    .resplandor {
+      animation: hal-resplandor 1.9s ease-in-out infinite;
+    }
+    .niebla--atras {
+      animation: hal-niebla 46s linear infinite;
+    }
+    .niebla--frente {
+      animation: hal-niebla 30s linear infinite reverse;
+    }
+  }
+
+  @keyframes hal-luna {
+    50% {
+      box-shadow:
+        0 0 70px color-mix(in srgb, var(--tema-acento) 70%, transparent),
+        0 0 180px color-mix(in srgb, var(--tema-acento) 40%, transparent);
+    }
+  }
+  @keyframes hal-nube {
+    to {
+      translate: calc(-100cqw - 300px) 0;
+    }
+  }
+  @keyframes hal-relampago {
+    0%,
+    90%,
+    92%,
+    94%,
+    100% {
+      opacity: 0;
+    }
+    91% {
+      opacity: 0.9;
+    }
+    93% {
+      opacity: 0.6;
+    }
+  }
+  @keyframes hal-rayo {
+    0%,
+    90%,
+    93.5%,
+    100% {
+      opacity: 0;
+    }
+    90.5%,
+    93% {
+      opacity: 0.9;
+    }
+  }
+  @keyframes hal-ventana {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    30% {
+      opacity: 0.35;
+    }
+    34% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.6;
+    }
+    72% {
+      opacity: 1;
+    }
+  }
+  /* Rutas de vuelo: salen de la casa (derecha, abajo) y cruzan el cielo */
+  @keyframes hal-ruta-a {
+    0% {
+      translate: 82cqw 62cqh;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    35% {
+      translate: 60cqw 18cqh;
+    }
+    65% {
+      translate: 30cqw 30cqh;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      translate: -10cqw 8cqh;
+      opacity: 0;
+    }
+  }
+  @keyframes hal-ruta-b {
+    0% {
+      translate: 80cqw 58cqh;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    30% {
+      translate: 88cqw 20cqh;
+    }
+    60% {
+      translate: 64cqw 6cqh;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      translate: 105cqw -5cqh;
+      opacity: 0;
+    }
+  }
+  @keyframes hal-ruta-c {
+    0% {
+      translate: 78cqw 60cqh;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    40% {
+      translate: 46cqw 40cqh;
+    }
+    70% {
+      translate: 40cqw 12cqh;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      translate: 12cqw -10cqh;
+      opacity: 0;
+    }
+  }
+  @keyframes hal-ala-izq {
+    from {
+      rotate: 22deg;
+    }
+    to {
+      rotate: -38deg;
+    }
+  }
+  @keyframes hal-ala-der {
+    from {
+      rotate: -22deg;
+    }
+    to {
+      rotate: 38deg;
+    }
+  }
+  @keyframes hal-flotar {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-3deg);
+    }
+    50% {
+      transform: translate(14px, -14px) rotate(4deg);
+    }
+  }
+  @keyframes hal-aparecer {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    12%,
+    70% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 0.2;
+    }
+    84% {
+      opacity: 0.8;
+    }
+  }
+  @keyframes hal-ondular {
+    from {
+      transform: skewX(-3deg);
+    }
+    to {
+      transform: skewX(3deg);
+    }
+  }
+  @keyframes hal-parpadeo {
+    0%,
+    92%,
+    100% {
+      scale: 1 1;
+    }
+    95% {
+      scale: 1 0.1;
+    }
+  }
+  @keyframes hal-arana {
+    0%,
+    100% {
+      translate: 0 20px;
+    }
+    40%,
+    60% {
+      translate: 0 150px;
+    }
+    48% {
+      translate: 0 140px;
+    }
+  }
+  @keyframes hal-patas {
+    to {
+      scale: 1.08 0.94;
+    }
+  }
+  @keyframes hal-calabaza {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(-3deg) translateY(-2px);
+    }
+  }
+  @keyframes hal-vela {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+  @keyframes hal-resplandor {
+    0%,
+    100% {
+      opacity: 0.9;
+      scale: 1;
+    }
+    40% {
+      opacity: 0.6;
+      scale: 0.95;
+    }
+    70% {
+      opacity: 1;
+      scale: 1.05;
+    }
+  }
+  @keyframes hal-niebla {
+    to {
+      translate: -50% 0;
+    }
+  }
+</style>
