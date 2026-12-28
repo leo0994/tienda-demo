@@ -1,0 +1,443 @@
+---
+/**
+ * Banner y sección especial de cada tema (wireframes Tema, InicioHalloween
+ * y TemaNavidadMovil). Se dibujan los seis y el CSS de temas.css muestra
+ * solo el del tema activo, así el selector de la demo cambia al instante
+ * sin recargar. Mientras hay un tema, reemplaza al carrusel del inicio.
+ *
+ * Cada banner lleva su propio h1: solo uno se ve a la vez (los demás están
+ * ocultos con display: none y no cuentan para los lectores de pantalla).
+ *
+ * Las ilustraciones son SVG con clases (t-acento, t-promo, t-oro…) para
+ * que tomen los colores del tema en modo claro y oscuro.
+ */
+import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
+import type { Idioma } from '@/i18n/ui';
+import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
+import { obtenerProductos } from '@/lib/catalogo';
+import { formatoColones, precioFinal } from '@/lib/modelo';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = usarTraducciones(idioma);
+const productos = new Map(obtenerProductos().map((p) => [p.id, p]));
+const tx = (x: TextoBilingue) => textoEn(x, idioma);
+
+/** Precio "desde" del producto de una tarjeta. */
+function precioDe(id?: string) {
+  const p = id ? productos.get(id) : undefined;
+  if (!p) return null;
+  const min = Math.min(...p.presentaciones.map(precioFinal));
+  return {
+    nombreProducto: tx(p.nombre),
+    precio: formatoColones(min, idioma),
+    url: `/${idioma}/tienda/producto/${p.id}/`,
+  };
+}
+
+const orden: Temporada[] = ['navidad', 'halloween', 'patrias', 'amor', 'madre', 'padre'];
+const temas = orden.map((id) => {
+  const c = contenidoTemporadas[id];
+  return {
+    id,
+    c,
+    enlace: `/${idioma}/tienda/${c.enlace}`,
+    tarjetas: c.especial.tarjetas.map((k) => ({ ...k, ...precioDe(k.producto) })),
+  };
+});
+
+// Partículas con posiciones fijas (mismo HTML en cada build)
+const nieve = Array.from({ length: 22 }, (_, i) => ({
+  x: (i * 47) % 100,
+  tam: 4 + (i % 3) * 2,
+  dur: 7 + (i % 5),
+  retraso: -((i * 1.7) % 9),
+}));
+const corazones = Array.from({ length: 12 }, (_, i) => ({
+  x: (i * 37) % 96,
+  tam: 12 + (i % 4) * 6,
+  dur: 8 + (i % 4) * 2,
+  retraso: -((i * 1.3) % 10),
+}));
+const murcielagos = [
+  { x: 52, y: 10, w: 56, d: 0 },
+  { x: 64, y: 26, w: 38, d: -1.2 },
+  { x: 44, y: 34, w: 32, d: -2.1 },
+  { x: 76, y: 14, w: 46, d: -0.6 },
+  { x: 86, y: 40, w: 28, d: -1.7 },
+];
+const flores = [
+  { x: 3, y: 10, w: 80, d: 0 },
+  { x: 9, y: 58, w: 54, d: -3 },
+  { x: 4, y: 76, w: 70, d: -6 },
+  { x: 88, y: 8, w: 70, d: -2 },
+  { x: 91, y: 52, w: 54, d: -5 },
+  { x: 86, y: 74, w: 80, d: -8 },
+];
+const faroles = [
+  { c: '#ce1126', d: 0, y: 0 },
+  { c: '#002b7f', d: -0.8, y: 14 },
+  { c: '#ce1126', d: -1.6, y: 4 },
+  { c: '#002b7f', d: -2.4, y: 18 },
+  { c: '#ce1126', d: -0.4, y: 8 },
+];
+const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
+const murcielago = 'M0 10Q5 0 10 6Q12 2 14 6Q16 2 18 6Q23 0 28 10Q22 8 18 12Q14 9 10 12Q6 8 0 10Z';
+---
+
+{temas.map(({ id, c, enlace, tarjetas }) => (
+  <div class={`temporada temporada--${id}`} data-solo-temporada={id}>
+    <section class="contenedor" aria-labelledby={`banner-${id}`}>
+      <div class="banner-tema">
+        {/* ── Decoración de fondo ── */}
+        {id === 'navidad' && (
+          <>
+            <div class="nieve" aria-hidden="true">
+              {nieve.map((n) => (
+                <span
+                  style={`left:${n.x}%;width:${n.tam}px;height:${n.tam}px;animation-duration:${n.dur}s;animation-delay:${n.retraso}s`}
+                />
+              ))}
+            </div>
+            <svg class="banner-tema__ilustracion arbol" viewBox="0 0 300 330" aria-hidden="true">
+              <polygon
+                class="t-oro arbol__estrella"
+                points="150,10 158,32 182,32 162,46 170,68 150,54 130,68 138,46 118,32 142,32"
+              />
+              <polygon class="t-acento" points="150,50 95,140 205,140" />
+              <polygon class="t-acento" points="150,100 70,210 230,210" />
+              <polygon class="t-acento" points="150,160 45,280 255,280" />
+              <rect x="135" y="280" width="30" height="30" fill="#6b4226" />
+              <g class="arbol__luces">
+                <circle class="t-promo" cx="130" cy="125" r="7" />
+                <circle class="t-oro" cx="175" cy="120" r="7" />
+                <circle class="t-oro" cx="110" cy="190" r="8" />
+                <circle class="t-promo" cx="165" cy="180" r="8" />
+                <circle fill="#fff" cx="200" cy="200" r="7" />
+                <circle class="t-promo" cx="95" cy="255" r="8" />
+                <circle fill="#fff" cx="150" cy="240" r="8" />
+                <circle class="t-oro" cx="210" cy="260" r="8" />
+              </g>
+              <g class="regalo">
+                <rect class="t-promo" x="10" y="282" width="56" height="42" rx="4" />
+                <rect class="t-oro" x="34" y="282" width="8" height="42" />
+              </g>
+              <g class="regalo regalo--2">
+                <rect class="t-oro" x="226" y="274" width="68" height="50" rx="4" />
+                <rect class="t-promo" x="226" y="294" width="68" height="8" />
+              </g>
+            </svg>
+          </>
+        )}
+
+        {id === 'halloween' && (
+          <>
+            <svg class="telarana" viewBox="0 0 160 160" aria-hidden="true">
+              <g class="t-linea" fill="none" stroke-width="1">
+                <path d="M0 0L150 150M0 0L80 160M0 0L160 80M0 0L30 160M0 0L160 30" />
+                <path d="M10 40Q30 30 40 10M20 80Q55 60 80 20M30 120Q80 90 120 30" />
+              </g>
+            </svg>
+            <span class="luna" aria-hidden="true" />
+            {murcielagos.map((b) => (
+              <svg
+                class="murcielago"
+                viewBox="0 0 28 14"
+                aria-hidden="true"
+                style={`left:${b.x}%;top:${b.y}%;width:${b.w}px;animation-delay:${b.d}s`}
+              >
+                <path class="t-texto" d={murcielago} />
+              </svg>
+            ))}
+            <div class="calabazas" aria-hidden="true">
+              {[70, 96, 60].map((w, i) => (
+                <svg viewBox="0 0 60 52" style={`width:${w}px;animation-delay:${-i * 0.7}s`}>
+                  <rect x="27" y="0" width="6" height="12" rx="2" fill="#4c6b2f" />
+                  <ellipse class="t-calabaza" cx="18" cy="32" rx="16" ry="19" />
+                  <ellipse class="t-calabaza" cx="42" cy="32" rx="16" ry="19" />
+                  <ellipse class="t-acento" cx="30" cy="32" rx="14" ry="20" />
+                  <path class="calabaza__cara" d="M20 30l5-5 5 5zM32 30l5-5 5 5zM20 40q10 8 20 0" />
+                </svg>
+              ))}
+            </div>
+          </>
+        )}
+
+        {id === 'patrias' && (
+          <>
+            <div class="bandera-vertical" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <div class="faroles" aria-hidden="true">
+              {faroles.map((f) => (
+                <svg viewBox="0 0 46 96" style={`margin-top:${f.y}px;animation-delay:${f.d}s`}>
+                  <line class="t-linea" x1="23" y1="0" x2="23" y2="20" />
+                  <rect class="t-oro" x="13" y="18" width="20" height="6" rx="2" />
+                  <rect
+                    x="5"
+                    y="24"
+                    width="36"
+                    height="50"
+                    rx="10"
+                    fill={f.c}
+                    class="farol__cuerpo"
+                  />
+                  <ellipse class="farol__luz" cx="23" cy="49" rx="8" ry="14" fill="#ffd36b" />
+                  <rect class="t-oro" x="13" y="74" width="20" height="6" rx="2" />
+                </svg>
+              ))}
+            </div>
+          </>
+        )}
+
+        {id === 'amor' && (
+          <>
+            <div class="confeti" aria-hidden="true">
+              {corazones.map((h) => (
+                <svg
+                  viewBox="0 0 24 24"
+                  style={`left:${h.x}%;width:${h.tam}px;animation-duration:${h.dur}s;animation-delay:${h.retraso}s`}
+                >
+                  <path class="t-acento" d={corazon} />
+                </svg>
+              ))}
+            </div>
+            <svg class="banner-tema__ilustracion copas" viewBox="0 0 420 300" aria-hidden="true">
+              <ellipse class="t-acento copas__halo" cx="210" cy="150" rx="140" ry="110" />
+              <g class="copa copa--izq">
+                <path
+                  class="t-acento-suave t-borde-oro"
+                  d="M126 50L190 50L184 160Q158 192 132 160Z"
+                />
+                <path class="t-acento" d="M130 110L186 110L184 160Q158 192 132 160Z" />
+                <line class="t-borde-oro" x1="158" y1="180" x2="158" y2="262" />
+                <ellipse class="t-borde-oro" cx="158" cy="266" rx="32" ry="7" fill="none" />
+              </g>
+              <g class="copa copa--der">
+                <path
+                  class="t-acento-suave t-borde-oro"
+                  d="M228 50L292 50L286 160Q260 192 234 160Z"
+                />
+                <path class="t-acento" d="M232 110L288 110L286 160Q260 192 234 160Z" />
+                <line class="t-borde-oro" x1="260" y1="180" x2="260" y2="262" />
+                <ellipse class="t-borde-oro" cx="260" cy="266" rx="32" ry="7" fill="none" />
+              </g>
+              <g class="t-borde-oro chispas" stroke-linecap="round">
+                <line x1="210" y1="18" x2="210" y2="34" />
+                <line x1="188" y1="26" x2="196" y2="38" />
+                <line x1="232" y1="26" x2="224" y2="38" />
+              </g>
+              <path class="t-acento latido" transform="translate(196 60) scale(1.2)" d={corazon} />
+            </svg>
+          </>
+        )}
+
+        {id === 'madre' &&
+          flores.map((f) => (
+            <svg
+              class="flor"
+              viewBox="0 0 40 40"
+              aria-hidden="true"
+              style={`left:${f.x}%;top:${f.y}%;width:${f.w}px;animation-delay:${f.d}s`}
+            >
+              <circle class="t-acento" cx="20" cy="8" r="8" opacity="0.75" />
+              <circle class="t-acento" cx="32" cy="17" r="8" opacity="0.75" />
+              <circle class="t-acento" cx="27" cy="31" r="8" opacity="0.75" />
+              <circle class="t-acento" cx="13" cy="31" r="8" opacity="0.75" />
+              <circle class="t-acento" cx="8" cy="17" r="8" opacity="0.75" />
+              <circle class="t-oro" cx="20" cy="20" r="6" />
+            </svg>
+          ))}
+
+        {id === 'padre' && (
+          <>
+            <span class="rayas-padre" aria-hidden="true" />
+            <div class="banner-tema__ilustracion sello-padre" aria-hidden="true">
+              <div class="sello">
+                <span class="sello__estrellas">★ ★ ★</span>
+                <span class="sello__nombre">{t('temporada.sello.papa')}</span>
+                <span class="sello__sub">{t('temporada.sello.edicion')}</span>
+              </div>
+              <svg class="vaso" viewBox="0 0 240 270">
+                <path
+                  class="t-acento vaso__trago"
+                  d="M38 150L46 250Q47 258 57 258L183 258Q193 258 194 250L202 150Z"
+                />
+                <rect
+                  class="hielo"
+                  x="74"
+                  y="112"
+                  width="54"
+                  height="54"
+                  rx="8"
+                  transform="rotate(-12 101 139)"
+                />
+                <rect
+                  class="hielo hielo--2"
+                  x="124"
+                  y="122"
+                  width="46"
+                  height="46"
+                  rx="8"
+                  transform="rotate(10 147 145)"
+                />
+                <path
+                  class="t-borde-texto"
+                  d="M28 60L46 250Q47 262 59 262L181 262Q193 262 194 250L212 60"
+                  fill="none"
+                />
+                <rect class="t-texto" x="44" y="258" width="152" height="10" rx="4" />
+              </svg>
+            </div>
+          </>
+        )}
+
+        {/* ── Texto ── */}
+        <div class="banner-tema__texto">
+          <p class="banner-tema__etiqueta">
+            {tx(c.etiqueta)} · {tx(c.fechas)}
+          </p>
+          {id === 'patrias' ? (
+            <h1 id={`banner-${id}`} class="banner-tema__titulo banner-tema__titulo--patrias">
+              <span class="patrias__dia">15</span>
+              <span class="patrias__resto">
+                {t('temporada.patrias.mes')}
+                <br />
+                {tx(c.titulo)}
+              </span>
+            </h1>
+          ) : (
+            <h1 id={`banner-${id}`} class="banner-tema__titulo">
+              {tx(c.titulo)}
+            </h1>
+          )}
+          {id === 'padre' ? (
+            <p class="banner-tema__sub banner-tema__sub--padre">
+              <span aria-hidden="true" />
+              {tx(c.subtitulo)}
+            </p>
+          ) : (
+            <p class="banner-tema__sub">{tx(c.subtitulo)}</p>
+          )}
+          <div class="banner-tema__acciones">
+            <a class="boton-principal-grande banner-tema__boton" href={enlace}>
+              {tx(c.boton)}
+            </a>
+            {c.cuenta?.conHoras && (
+              <div class="reloj" data-cuenta={`${c.cuenta.mes}-${c.cuenta.dia}`} data-con-horas>
+                <span class="reloj__texto">{tx(c.cuenta.texto)}</span>
+                <span class="reloj__caja">
+                  <b data-dias>--</b>
+                  <small>{t('temporada.dias')}</small>
+                </span>
+                <span class="reloj__caja">
+                  <b data-horas>--</b>
+                  <small>{t('temporada.horas')}</small>
+                </span>
+                <span class="reloj__caja">
+                  <b data-minutos>--</b>
+                  <small>{t('temporada.minutos')}</small>
+                </span>
+              </div>
+            )}
+          </div>
+          {c.cuenta && !c.cuenta.conHoras && (
+            <p class="cuenta-dias" data-cuenta={`${c.cuenta.mes}-${c.cuenta.dia}`}>
+              <b data-dias>--</b>
+              <span>{tx(c.cuenta.texto)}</span>
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {/* ── Sección especial del tema ── */}
+    <section class="contenedor especial" aria-labelledby={`especial-${id}`}>
+      <h2 id={`especial-${id}`} class="especial__titulo">
+        {tx(c.especial.titulo)}
+      </h2>
+      <ol class={`especial__grilla especial__grilla--${tarjetas.length}`} role="list">
+        {tarjetas.map((k, i) => {
+          const Tag = k.url ? 'a' : 'div';
+          return (
+            <li style={`--i:${i}`}>
+              <Tag class="tarjeta-tema" href={k.url}>
+                {id === 'navidad' && (
+                  <span class="tarjeta-tema__regalo" aria-hidden="true">
+                    <span class="lazo" />
+                  </span>
+                )}
+                {id === 'halloween' && (
+                  <span class="tarjeta-tema__rip" aria-hidden="true">
+                    R.I.P.
+                  </span>
+                )}
+                {id === 'amor' && (
+                  <svg class="tarjeta-tema__corazon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="t-acento" d={corazon} />
+                  </svg>
+                )}
+                {id === 'madre' && (
+                  <span class="tarjeta-tema__paso" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                )}
+                {k.etiqueta && <span class="tarjeta-tema__etiqueta">{tx(k.etiqueta)}</span>}
+                {id === 'patrias' && <span class="tarjeta-tema__cinta" aria-hidden="true" />}
+                <strong class="tarjeta-tema__nombre">{tx(k.nombre)}</strong>
+                {id === 'padre' && <span class="tarjeta-tema__filete" aria-hidden="true" />}
+                <span class="tarjeta-tema__detalle">{tx(k.detalle)}</span>
+                {k.nombreProducto && <span class="tarjeta-tema__producto">{k.nombreProducto}</span>}
+                {k.precio && (
+                  <span class="tarjeta-tema__precio">
+                    {t('temporada.desde')} {k.precio}
+                  </span>
+                )}
+                {id === 'padre' && k.url && (
+                  <span class="tarjeta-tema__elegir">{t('temporada.elegir')}</span>
+                )}
+              </Tag>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  </div>
+))}
+
+<script>
+  // Cuenta regresiva: días (y horas y minutos en Halloween). Corre en el
+  // navegador porque la página es estática y la fecha cambia cada día.
+  function actualizar() {
+    const ahora = new Date();
+    document.querySelectorAll<HTMLElement>('[data-cuenta]').forEach((el) => {
+      const [mes, dia] = el.dataset.cuenta!.split('-').map(Number);
+      let meta = new Date(ahora.getFullYear(), mes - 1, dia);
+      if (meta.getTime() + 86_400_000 <= ahora.getTime())
+        meta = new Date(ahora.getFullYear() + 1, mes - 1, dia);
+      const ms = Math.max(0, meta.getTime() - ahora.getTime());
+      const dias = el.hasAttribute('data-con-horas')
+        ? Math.floor(ms / 86_400_000)
+        : Math.ceil(
+            (meta.getTime() -
+              new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime()) /
+              86_400_000,
+          );
+      const poner = (sel: string, v: number) => {
+        const n = el.querySelector(sel);
+        if (n) n.textContent = String(v).padStart(2, '0');
+      };
+      poner('[data-dias]', Math.max(0, dias));
+      poner('[data-horas]', Math.floor(ms / 3_600_000) % 24);
+      poner('[data-minutos]', Math.floor(ms / 60_000) % 60);
+    });
+  }
+  actualizar();
+  setInterval(actualizar, 30_000);
+</script>

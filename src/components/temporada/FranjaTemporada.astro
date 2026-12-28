@@ -1,0 +1,57 @@
+---
+/**
+ * Franja decorativa sobre el encabezado de la tienda (wireframe Tema):
+ * luces de Navidad, murciélagos, flores, cuadros de parrilla, la bandera
+ * o corazones. Como el banner, se dibujan todas y se ve la del tema.
+ */
+const doce = Array.from({ length: 12 }, (_, i) => i);
+const luces = Array.from({ length: 16 }, (_, i) => i);
+const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
+---
+
+<div class="franja-tema" aria-hidden="true">
+  <div class="franja-tema__fila franja-tema--navidad" data-solo-temporada="navidad">
+    <svg class="franja-tema__cable" viewBox="0 0 1280 30" preserveAspectRatio="none">
+      <path d="M0 6Q40 22 80 6T160 6T240 6T320 6T400 6T480 6T560 6T640 6T720 6T800 6T880 6T960 6T1040 6T1120 6T1200 6T1280 6"></path>
+    </svg>
+    <div class="luces">
+      {luces.map((i) => (
+        <span class={`luz luz--${i % 4}`} style={`--i:${i}`} />
+      ))}
+    </div>
+  </div>
+  <div class="franja-tema__fila franja-tema--halloween" data-solo-temporada="halloween">
+    {doce.map((i) => (
+      <svg viewBox="0 0 28 14" width="28" height="14" style={`--i:${i}`}>
+        <path d="M0 10Q5 0 10 6Q12 2 14 6Q16 2 18 6Q23 0 28 10Q22 8 18 12Q14 9 10 12Q6 8 0 10Z" />
+      </svg>
+    ))}
+  </div>
+  <div class="franja-tema__fila franja-tema--madre" data-solo-temporada="madre">
+    {doce.map((i) => (
+      <svg viewBox="0 0 20 20" width="20" height="20" style={`--i:${i}`}>
+        <circle cx="10" cy="4" r="4"></circle>
+        <circle cx="16" cy="9" r="4"></circle>
+        <circle cx="13" cy="16" r="4"></circle>
+        <circle cx="7" cy="16" r="4"></circle>
+        <circle cx="4" cy="9" r="4"></circle>
+        <circle class="t-oro" cx="10" cy="10" r="3"></circle>
+      </svg>
+    ))}
+  </div>
+  <div class="franja-tema__fila franja-tema--amor" data-solo-temporada="amor">
+    {doce.map((i) => (
+      <svg viewBox="0 0 24 24" width="18" height="18" style={`--i:${i}`}>
+        <path d={corazon}></path>
+      </svg>
+    ))}
+  </div>
+  <div class="franja-tema--padre" data-solo-temporada="padre"></div>
+  <div class="franja-tema--patrias" data-solo-temporada="patrias">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>

@@ -2589,3 +2589,23 @@ a.chip-filtro {
   gap: var(--espacio-2);
   width: 100%;
 }
+
+/* Aviso del repartidor al marcar una entrega */
+.aviso-entregado {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(var(--espacio-5) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-5);
+  border-radius: 999px;
+  background: #1f3a24;
+  color: #8fd19e;
+  font-weight: 700;
+  box-shadow: var(--sombra);
+  translate: -50% 0;
+  white-space: nowrap;
+}

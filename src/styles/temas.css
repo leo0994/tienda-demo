@@ -1,142 +1,1156 @@
 /*
- * Temas de temporada (src/lib/temas.ts). Se activan con el atributo
- * data-temporada en <html>. Solo cambian fondos y botones: el color de
- * marca se queda igual en todos.
+ * Temas de temporada. Los colores salen de cssTemporadas() (src/lib/temas.ts)
+ * y se activan con data-temporada en <html>. Aquí viven las piezas que
+ * cambian con el tema: la franja decorativa, el banner, la sección
+ * especial y sus animaciones. El dorado de marca no cambia nunca.
  */
 
-/* ── Navidad ── */
-:root[data-temporada='navidad'] {
-  --boton-fondo: #b3202a;
-  --boton-fondo-hover: #911a22;
-  --boton-texto: #ffffff;
-  --hero-fondo-1: #e6efe6;
-  --hero-fondo-2: #fafaf7;
+/* ── Mostrar solo lo del tema activo ── */
+:root:not([data-temporada='navidad']) [data-solo-temporada='navidad'],
+:root:not([data-temporada='halloween']) [data-solo-temporada='halloween'],
+:root:not([data-temporada='patrias']) [data-solo-temporada='patrias'],
+:root:not([data-temporada='amor']) [data-solo-temporada='amor'],
+:root:not([data-temporada='madre']) [data-solo-temporada='madre'],
+:root:not([data-temporada='padre']) [data-solo-temporada='padre'],
+:root[data-temporada]:not([data-temporada='clasico']) [data-sin-temporada] {
+  display: none !important;
 }
-:root[data-temporada='navidad'][data-tema='oscuro'] {
-  --hero-fondo-1: #0f2a1a;
-  --hero-fondo-2: #0d0907;
+
+/* Colores de las ilustraciones (SVG) */
+.t-acento {
+  fill: var(--tema-acento, var(--marca));
+}
+.t-acento-suave {
+  fill: color-mix(in srgb, var(--tema-acento, var(--marca)) 18%, transparent);
+}
+.t-promo {
+  fill: var(--promo, var(--marca));
+}
+.t-calabaza {
+  fill: color-mix(in srgb, var(--tema-acento, var(--marca)) 78%, #000);
+}
+.t-oro {
+  fill: var(--marca-texto);
+}
+.t-texto {
+  fill: var(--texto);
+}
+.t-linea {
+  stroke: var(--texto-secundario);
+}
+.t-borde-oro {
+  stroke: var(--marca-texto);
+  stroke-width: 3;
+}
+.t-borde-texto {
+  stroke: var(--texto);
+  stroke-width: 3;
+}
+
+/* Insignias de oferta con el color de promo del tema */
+:root[data-temporada]:not([data-temporada='clasico'])
+  .insignia-producto:not(.insignia-producto--agotado) {
+  background: var(--promo);
+  color: var(--sobre-promo);
+}
+
+/* ─────────────────────────── Franja decorativa ─────────────────────────── */
+.franja-tema > [data-solo-temporada] {
+  height: 30px;
+  overflow: hidden;
+  background: var(--encabezado-fondo);
+  border-bottom: 1px solid var(--encabezado-borde);
+}
+.franja-tema__fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.franja-tema--halloween svg {
+  fill: var(--encabezado-secundario);
+}
+.franja-tema--madre svg circle:not(.t-oro),
+.franja-tema--amor svg path {
+  fill: var(--tema-acento);
+  opacity: 0.8;
+}
+.franja-tema__cable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 30px;
+}
+.franja-tema__cable path {
+  fill: none;
+  stroke: var(--encabezado-secundario);
+  stroke-width: 1.5;
+}
+.luces {
+  position: absolute;
+  inset: 10px 0 auto;
+  display: flex;
+  justify-content: space-around;
+}
+.luz {
+  width: 9px;
+  height: 13px;
+  border-radius: 50% 50% 45% 45%;
+  --c: var(--promo);
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.luz--1 {
+  --c: var(--marca);
+}
+.luz--2 {
+  --c: #ffffff;
+}
+.luz--3 {
+  --c: var(--tema-acento);
+}
+.franja-tema--padre {
+  background:
+    repeating-linear-gradient(90deg, var(--tema-acento) 0 8px, transparent 8px 26px),
+    repeating-linear-gradient(0deg, var(--promo) 0 5px, var(--encabezado-fondo) 5px 15px) !important;
+  border-bottom-color: var(--marca) !important;
+}
+.franja-tema--patrias {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  border: 0 !important;
+}
+.franja-tema--patrias span {
+  height: 6px;
+  background: #002b7f;
+}
+.franja-tema--patrias span:nth-child(2),
+.franja-tema--patrias span:nth-child(4) {
+  height: 5px;
+  background: #ffffff;
+}
+.franja-tema--patrias span:nth-child(3) {
+  height: 10px;
+  background: #ce1126;
+}
+@media (max-width: 639px) {
+  .franja-tema > [data-solo-temporada] {
+    height: 22px;
+  }
+  .franja-tema__fila > :nth-child(n + 8),
+  .luz:nth-child(n + 10) {
+    display: none;
+  }
+}
+
+/* ─────────────────────────────── Banner ─────────────────────────────── */
+.temporada {
+  padding-top: var(--espacio-5);
+}
+.banner-tema {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 360px;
+  padding: var(--espacio-7) var(--espacio-7);
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: var(--superficie);
+  isolation: isolate;
+}
+.banner-tema__texto {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  max-width: 560px;
+}
+.banner-tema__etiqueta {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+.banner-tema__titulo {
+  font-family: var(--fuente-titulos);
+  margin: 0;
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  line-height: 1;
+  color: var(--tema-acento);
+  text-transform: none;
+  text-wrap: balance;
+}
+.banner-tema__sub {
+  margin: 0;
+  max-width: 460px;
+  font-size: 1.0625rem;
+  color: var(--texto-secundario);
+}
+.banner-tema__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.banner-tema__boton {
+  align-self: flex-start;
+}
+.banner-tema__ilustracion {
+  position: absolute;
+  z-index: 1;
+  right: 5%;
+  bottom: 0;
+  height: 92%;
+  width: auto;
+  max-width: 44%;
+}
+
+/* Cuenta regresiva */
+.cuenta-dias {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin: var(--espacio-2) 0 0;
+  color: var(--texto-secundario);
+}
+.cuenta-dias b {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border-radius: var(--radio);
+  background: var(--promo);
+  color: var(--sobre-promo);
+  font-size: 1.125rem;
+}
+.reloj {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+.reloj__texto {
+  font-size: 0.8125rem;
+  color: var(--texto-secundario);
+}
+.reloj__caja {
+  display: grid;
+  min-width: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  background: var(--fondo);
+  text-align: center;
+}
+.reloj__caja b {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.reloj__caja small {
+  font-size: 0.625rem;
+  color: var(--texto-secundario);
+}
+
+/* ── Navidad ── */
+.temporada--navidad .banner-tema__titulo,
+.temporada--navidad .especial__titulo {
+  font-family: 'Mountains of Christmas', cursive;
+  font-weight: 700;
+}
+.nieve {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.nieve span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.75;
+}
+:root[data-tema='claro'] .nieve span {
+  background: #c9d6dd;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema='oscuro']) .nieve span {
+    background: #c9d6dd;
+  }
+}
+.regalo {
+  transform-box: fill-box;
+  transform-origin: bottom center;
 }
 
 /* ── Halloween ── */
-:root[data-temporada='halloween'] {
-  --boton-fondo: #e0701b;
-  --boton-fondo-hover: #c25d12;
-  --boton-texto: #1a0f05;
-  --hero-fondo-1: #f1e6f3;
-  --hero-fondo-2: #fafaf7;
+.temporada--halloween .banner-tema__titulo,
+.temporada--halloween .especial__titulo,
+.tarjeta-tema__rip {
+  font-family: 'Creepster', cursive;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
-:root[data-temporada='halloween'][data-tema='oscuro'] {
-  --hero-fondo-1: #2a1433;
-  --hero-fondo-2: #0d0907;
+.telarana {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 160px;
+  opacity: 0.6;
+}
+.luna {
+  position: absolute;
+  z-index: 0;
+  right: 10%;
+  top: 8%;
+  width: min(220px, 34vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tema-acento);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--tema-acento) 55%, transparent);
+  opacity: 0.9;
+}
+.murcielago {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+}
+.calabazas {
+  position: absolute;
+  z-index: 1;
+  right: 5%;
+  bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.calabazas svg {
+  height: auto;
+}
+.calabaza__cara {
+  fill: #ffd36b;
+}
+:root[data-tema='claro'] .calabaza__cara {
+  fill: #2b1a05;
 }
 
-/* ── Fiestas patrias (15 de setiembre) ── */
-:root[data-temporada='patrias'] {
-  --boton-fondo: #002b7f;
-  --boton-fondo-hover: #001f5c;
-  --boton-texto: #ffffff;
-  --hero-fondo-1: #e8edf7;
-  --hero-fondo-2: #fafaf7;
+/* ── Fiestas patrias ── */
+.temporada--patrias .banner-tema {
+  padding-left: calc(120px + var(--espacio-6));
 }
-:root[data-temporada='patrias'][data-tema='oscuro'] {
-  --hero-fondo-1: #0b1a3a;
-  --hero-fondo-2: #0d0907;
+.temporada--patrias .especial__titulo {
+  text-transform: uppercase;
+}
+.bandera-vertical {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 120px;
+  display: flex;
+}
+.bandera-vertical span {
+  flex: 1;
+  background: #002b7f;
+}
+.bandera-vertical span:nth-child(2),
+.bandera-vertical span:nth-child(4) {
+  flex: 0.6;
+  background: #ffffff;
+}
+.bandera-vertical span:nth-child(3) {
+  flex: 1.4;
+  background: #ce1126;
+}
+.faroles {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 5%;
+  display: flex;
+  gap: clamp(16px, 4vw, 56px);
+}
+.faroles svg {
+  width: 46px;
+  height: 96px;
+  transform-origin: 23px 0;
+}
+.farol__cuerpo {
+  stroke: var(--marca-texto);
+  stroke-width: 2;
+}
+.farol__luz {
+  opacity: 0.85;
+}
+.banner-tema__titulo--patrias {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espacio-4);
+  color: var(--texto);
+}
+.patrias__dia {
+  font-size: clamp(6rem, 14vw, 9.5rem);
+  line-height: 0.8;
+  color: var(--tema-acento);
+}
+.patrias__resto {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
-/* ── Amor y amistad (14 de febrero) ── */
-:root[data-temporada='amor'] {
-  --boton-fondo: #c2185b;
-  --boton-fondo-hover: #9c1249;
-  --boton-texto: #ffffff;
-  --hero-fondo-1: #f8e6ee;
-  --hero-fondo-2: #fafaf7;
+/* ── Amor y amistad ── */
+.temporada--amor .banner-tema__titulo,
+.temporada--amor .especial__titulo {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  line-height: 1.15;
 }
-:root[data-temporada='amor'][data-tema='oscuro'] {
-  --hero-fondo-1: #331520;
-  --hero-fondo-2: #0d0907;
+.temporada--amor .banner-tema__boton,
+.temporada--madre .banner-tema__boton {
+  border-radius: 999px;
+}
+.confeti {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.confeti svg {
+  position: absolute;
+  bottom: -30px;
+  height: auto;
+  opacity: 0.35;
+}
+.copas__halo {
+  opacity: 0.12;
+}
+.copa {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.copa--izq {
+  transform: rotate(-16deg);
+}
+.copa--der {
+  transform: rotate(16deg);
+}
+.latido {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-/* ── Día de la Madre (15 de agosto) ── */
-:root[data-temporada='madre'] {
-  --boton-fondo: #8e5bb5;
-  --boton-fondo-hover: #74479a;
-  --boton-texto: #ffffff;
-  --hero-fondo-1: #f1eaf6;
-  --hero-fondo-2: #fafaf7;
+/* ── Día de la Madre ── */
+.temporada--madre .banner-tema {
+  justify-content: center;
+  text-align: center;
 }
-:root[data-temporada='madre'][data-tema='oscuro'] {
-  --hero-fondo-1: #261a30;
-  --hero-fondo-2: #0d0907;
+.temporada--madre .banner-tema__texto {
+  align-items: center;
+  max-width: 560px;
+  padding: var(--espacio-7) var(--espacio-6) var(--espacio-6);
+  border: 2px solid var(--tema-acento);
+  border-radius: 280px 280px 16px 16px;
+  background: var(--fondo);
+}
+.temporada--madre .banner-tema__boton {
+  align-self: center;
+}
+.temporada--madre .banner-tema__titulo,
+.temporada--madre .especial__titulo,
+.tarjeta-tema__paso {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+}
+.temporada--madre .cuenta-dias {
+  justify-content: center;
+}
+.flor {
+  position: absolute;
+  z-index: 0;
+  height: auto;
 }
 
 /* ── Día del Padre ── */
-:root[data-temporada='padre'] {
-  --boton-fondo: #1f4e79;
-  --boton-fondo-hover: #173b5c;
-  --boton-texto: #ffffff;
-  --hero-fondo-1: #e6eef5;
-  --hero-fondo-2: #fafaf7;
-}
-:root[data-temporada='padre'][data-tema='oscuro'] {
-  --hero-fondo-1: #0f1f2e;
-  --hero-fondo-2: #0d0907;
-}
-
-/* Modo oscuro del dispositivo (sin elección manual) */
-@media (prefers-color-scheme: dark) {
-  :root[data-temporada='navidad']:not([data-tema='claro']) {
-    --hero-fondo-1: #0f2a1a;
-    --hero-fondo-2: #0d0907;
-  }
-  :root[data-temporada='halloween']:not([data-tema='claro']) {
-    --hero-fondo-1: #2a1433;
-    --hero-fondo-2: #0d0907;
-  }
-  :root[data-temporada='patrias']:not([data-tema='claro']) {
-    --hero-fondo-1: #0b1a3a;
-    --hero-fondo-2: #0d0907;
-  }
-  :root[data-temporada='amor']:not([data-tema='claro']) {
-    --hero-fondo-1: #331520;
-    --hero-fondo-2: #0d0907;
-  }
-  :root[data-temporada='madre']:not([data-tema='claro']) {
-    --hero-fondo-1: #261a30;
-    --hero-fondo-2: #0d0907;
-  }
-  :root[data-temporada='padre']:not([data-tema='claro']) {
-    --hero-fondo-1: #0f1f2e;
-    --hero-fondo-2: #0d0907;
-  }
-}
-
-/* Ilustraciones: cada banner trae las tres y se ve la del tema activo */
-.ilustracion-temporada {
-  display: none;
+.rayas-padre {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  overflow: hidden;
+  z-index: 0;
+  background: repeating-linear-gradient(100deg, transparent 0 46px, var(--borde) 46px 47px);
+  opacity: 0.45;
 }
-:root[data-temporada='navidad'] .ilustracion-temporada--navidad,
-:root[data-temporada='halloween'] .ilustracion-temporada--halloween,
-:root[data-temporada='patrias'] .ilustracion-temporada--patrias,
-:root[data-temporada='amor'] .ilustracion-temporada--amor,
-:root[data-temporada='madre'] .ilustracion-temporada--madre,
-:root[data-temporada='padre'] .ilustracion-temporada--padre {
-  display: block;
+.temporada--padre .banner-tema__titulo,
+.temporada--padre .especial__titulo,
+.tarjeta-tema__nombre:where(.temporada--padre *) {
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--texto);
 }
-.ilustracion-temporada svg {
+.temporada--padre .banner-tema__titulo {
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 0.9;
+}
+.banner-tema__sub--padre {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--tema-acento);
+}
+.banner-tema__sub--padre span {
+  flex: 0 0 56px;
+  height: 2px;
+  background: var(--tema-acento);
+}
+.temporada--padre .banner-tema__boton {
+  border-radius: 2px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sello-padre {
+  width: 430px;
+  height: 300px;
+}
+.sello {
   position: absolute;
-  right: 4%;
-  top: 50%;
-  width: min(42%, 420px);
-  height: auto;
-  transform: translateY(-50%);
+  left: 0;
+  top: 30px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 176px;
+  height: 176px;
+  border: 2px solid var(--marca-texto);
+  outline: 1px solid var(--marca-texto);
+  outline-offset: 6px;
+  border-radius: 50%;
+  background: var(--fondo);
+  transform: rotate(-8deg);
+}
+.sello__estrellas {
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  color: var(--marca-texto);
+}
+.sello__nombre {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.1rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+.sello__sub {
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  color: var(--texto-secundario);
+}
+.vaso {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 240px;
+}
+.vaso__trago {
+  opacity: 0.9;
+}
+.hielo {
+  fill: color-mix(in srgb, var(--fondo) 25%, transparent);
+  stroke: var(--texto-secundario);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ───────────────────────────── Sección especial ───────────────────────────── */
+.especial {
+  padding-top: var(--espacio-6);
+}
+.especial__titulo {
+  margin: 0 0 var(--espacio-4);
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  color: var(--tema-acento);
+  text-transform: none;
+}
+.especial__grilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.especial__grilla--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (max-width: 899px) {
-  .ilustracion-temporada svg {
-    opacity: 0.25;
-    width: 70%;
+  .especial__grilla,
+  .especial__grilla--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tarjeta-tema {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  overflow: hidden;
+  padding: var(--espacio-4);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+}
+.tarjeta-tema__nombre {
+  font-size: 1rem;
+}
+.tarjeta-tema__detalle,
+.tarjeta-tema__producto {
+  font-size: 0.8125rem;
+  color: var(--texto-secundario);
+}
+.tarjeta-tema__producto {
+  font-style: italic;
+}
+.tarjeta-tema__precio {
+  margin-top: auto;
+  padding-top: var(--espacio-2);
+  font-weight: 700;
+  color: var(--marca-texto);
+}
+.tarjeta-tema__etiqueta {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+/* Navidad: cada tarjeta es una caja de regalo */
+.temporada--navidad .tarjeta-tema {
+  padding: 0;
+}
+.temporada--navidad .tarjeta-tema > :not(.tarjeta-tema__regalo) {
+  padding-inline: var(--espacio-4);
+}
+.temporada--navidad .tarjeta-tema > :last-child {
+  padding-bottom: var(--espacio-4);
+}
+.tarjeta-tema__regalo {
+  position: relative;
+  height: 90px;
+  margin-bottom: var(--espacio-3);
+  background:
+    linear-gradient(var(--marca), var(--marca)) center / 14px 100% no-repeat,
+    linear-gradient(var(--marca), var(--marca)) center / 100% 14px no-repeat,
+    var(--promo);
+}
+.lazo {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  width: 34px;
+  height: 20px;
+  margin-left: -17px;
+  transform-origin: center bottom;
+}
+.lazo::before,
+.lazo::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--marca);
+  border-radius: 50% 50% 0 50%;
+}
+.lazo::before {
+  left: 0;
+  transform: rotate(-20deg);
+}
+.lazo::after {
+  right: 0;
+  transform: scaleX(-1) rotate(-20deg);
+}
+
+/* Halloween: lápidas */
+.temporada--halloween .tarjeta-tema {
+  align-items: center;
+  padding-top: var(--espacio-6);
+  border-radius: 90px 90px 8px 8px;
+  text-align: center;
+}
+.tarjeta-tema__rip {
+  font-size: 1.4rem;
+  color: var(--texto-secundario);
+}
+
+/* Patrias: cinta de la bandera en la esquina */
+.tarjeta-tema__cinta {
+  position: absolute;
+  right: -30px;
+  top: 12px;
+  width: 120px;
+  height: 20px;
+  transform: rotate(35deg);
+  background: linear-gradient(
+    #002b7f 0 20%,
+    #fff 20% 35%,
+    #ce1126 35% 65%,
+    #fff 65% 80%,
+    #002b7f 80%
+  );
+}
+
+/* Amor: tarjetas redondas con corazón */
+.temporada--amor .tarjeta-tema {
+  align-items: center;
+  border-radius: 20px;
+  text-align: center;
+}
+.tarjeta-tema__corazon {
+  width: 34px;
+  height: 34px;
+}
+
+/* Madre: pasos numerados */
+.temporada--madre .tarjeta-tema {
+  border-radius: 16px;
+}
+.tarjeta-tema__paso {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--espacio-2);
+  border-radius: 50%;
+  background: var(--tema-acento);
+  color: var(--boton-texto);
+  font-size: 1.4rem;
+}
+
+/* Padre: etiquetas con filete dorado doble */
+.temporada--padre .tarjeta-tema {
+  align-items: center;
+  padding: var(--espacio-5) var(--espacio-4);
+  border: 1px solid var(--marca-texto);
+  outline: 1px solid var(--marca-texto);
+  outline-offset: -7px;
+  border-radius: 3px;
+  background: var(--fondo);
+  text-align: center;
+}
+.temporada--padre .tarjeta-tema__nombre {
+  font-size: 1.9rem;
+}
+.tarjeta-tema__filete {
+  width: 40px;
+  height: 1px;
+  background: var(--marca-texto);
+}
+.tarjeta-tema__elegir {
+  margin-top: var(--espacio-2);
+  padding: 8px 16px;
+  border: 1px solid var(--tema-acento);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tema-acento);
+}
+
+/* ─────────────────────────────── Celular ─────────────────────────────── */
+@media (max-width: 767px) {
+  .banner-tema {
+    align-items: flex-start;
+    min-height: 420px;
+    padding: var(--espacio-5);
+  }
+  .banner-tema__ilustracion {
+    right: 2%;
+    height: 52%;
+    max-width: 58%;
+    opacity: 0.9;
+  }
+  .banner-tema__texto {
+    max-width: 100%;
+  }
+  .temporada--navidad .banner-tema__texto,
+  .temporada--padre .banner-tema__texto {
+    padding-bottom: 150px;
+  }
+  .temporada--amor .banner-tema__texto {
+    padding-bottom: 170px;
+  }
+  .temporada--amor .banner-tema__ilustracion {
+    height: 44%;
+  }
+  .temporada--patrias .banner-tema__texto {
+    padding-top: 84px;
+  }
+  .reloj {
+    flex-basis: 100%;
+  }
+  .sello-padre {
+    width: 260px;
+    height: 180px;
+  }
+  .sello {
+    top: 10px;
+    width: 120px;
+    height: 120px;
+  }
+  .sello__nombre {
+    font-size: 2rem;
+  }
+  .vaso {
+    width: 140px;
+  }
+  .luna {
+    right: -10%;
+    top: auto;
+    bottom: -12%;
+    opacity: 0.5;
+  }
+  .calabazas {
+    transform: scale(0.7);
+    transform-origin: bottom right;
+  }
+  .temporada--halloween .banner-tema__texto {
+    padding-bottom: 90px;
+  }
+  .temporada--patrias .banner-tema {
+    padding-left: calc(28px + var(--espacio-4));
+  }
+  .bandera-vertical {
+    width: 28px;
+  }
+  .faroles {
+    right: 4%;
+    gap: 10px;
+    opacity: 0.6;
+  }
+  .faroles svg:nth-child(n + 4) {
+    display: none;
+  }
+  .temporada--madre .banner-tema {
+    padding: var(--espacio-4);
+  }
+  .temporada--madre .banner-tema__texto {
+    padding: var(--espacio-6) var(--espacio-4) var(--espacio-5);
+    border-radius: 200px 200px 16px 16px;
+  }
+  .flor {
+    opacity: 0.6;
+  }
+}
+
+/* ─────────────────────────────── Animaciones ───────────────────────────────
+ * Todas viven aquí adentro: si la persona pidió menos movimiento en su
+ * sistema, el tema se ve igual pero quieto.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada del texto del banner */
+  [data-solo-temporada] .banner-tema__texto > * {
+    animation: tema-subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  [data-solo-temporada] .banner-tema__texto > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  [data-solo-temporada] .banner-tema__texto > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  [data-solo-temporada] .banner-tema__texto > :nth-child(n + 4) {
+    animation-delay: 0.24s;
+  }
+
+  /* Tarjetas de la sección especial: entran escalonadas y se elevan */
+  .especial__grilla > li {
+    animation: tema-subir 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 0.08s + 0.2s);
+  }
+  .tarjeta-tema {
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
+  }
+  a.tarjeta-tema:hover {
+    transform: translateY(-4px);
+    border-color: var(--tema-acento);
+    box-shadow: var(--sombra);
+  }
+  a.tarjeta-tema:hover .lazo {
+    animation: tema-lazo 0.6s ease;
+  }
+  a.tarjeta-tema:hover .tarjeta-tema__corazon {
+    animation: tema-latido 0.8s ease;
+  }
+  .temporada--halloween a.tarjeta-tema:hover {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+
+  /* Navidad */
+  .nieve span {
+    animation: tema-nieve linear infinite;
+  }
+  .arbol__luces circle {
+    animation: tema-titilar 1.6s ease-in-out infinite;
+  }
+  .arbol__luces circle:nth-child(2n) {
+    animation-delay: -0.8s;
+  }
+  .arbol__luces circle:nth-child(3n) {
+    animation-delay: -0.4s;
+  }
+  .arbol__estrella {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tema-estrella 3s ease-in-out infinite;
+  }
+  .regalo {
+    animation: tema-brinco 4s ease-in-out infinite;
+  }
+  .regalo--2 {
+    animation-delay: -2s;
+  }
+  .luz {
+    animation: tema-titilar 1.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.35s);
+  }
+
+  /* Halloween */
+  .murcielago {
+    animation:
+      tema-volar 7s ease-in-out infinite,
+      tema-aletear 0.35s ease-in-out infinite alternate;
+  }
+  .luna {
+    animation: tema-resplandor 4s ease-in-out infinite;
+  }
+  .calabaza__cara {
+    animation: tema-vela 2.2s steps(2, end) infinite;
+  }
+  .calabazas svg {
+    animation: tema-brinco 3.4s ease-in-out infinite;
+  }
+  .franja-tema--halloween svg {
+    animation: tema-aletear 0.5s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.12s);
+  }
+
+  /* Fiestas patrias */
+  .faroles svg {
+    animation: tema-mecer 3s ease-in-out infinite;
+  }
+  .farol__luz {
+    animation: tema-vela 1.8s ease-in-out infinite;
+  }
+  .franja-tema--patrias {
+    background-size: 200% 100%;
+  }
+
+  /* Amor */
+  .confeti svg {
+    animation: tema-flotar linear infinite;
+  }
+  .copa--izq {
+    animation: tema-brindis-izq 3.2s ease-in-out infinite;
+  }
+  .copa--der {
+    animation: tema-brindis-der 3.2s ease-in-out infinite;
+  }
+  .latido,
+  .franja-tema--amor svg {
+    animation: tema-latido 1.6s ease-in-out infinite;
+  }
+  .franja-tema--amor svg {
+    animation-delay: calc(var(--i) * -0.13s);
+    transform-origin: center;
+  }
+  .chispas {
+    animation: tema-titilar 3.2s ease-in-out infinite;
+  }
+
+  /* Madre */
+  .flor {
+    animation: tema-girar 18s linear infinite;
+  }
+  .franja-tema--madre svg {
+    animation: tema-girar 8s linear infinite;
+    animation-delay: calc(var(--i) * -0.7s);
+  }
+
+  /* Padre */
+  .sello {
+    animation: tema-sello 6s ease-in-out infinite;
+  }
+  .hielo {
+    animation: tema-hielo 5s ease-in-out infinite;
+  }
+  .hielo--2 {
+    animation-delay: -2.5s;
+  }
+  .franja-tema--padre {
+    animation: tema-cuadros 12s linear infinite;
+  }
+}
+
+@keyframes tema-subir {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes tema-nieve {
+  to {
+    transform: translate(30px, 420px);
+  }
+}
+@keyframes tema-titilar {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes tema-estrella {
+  50% {
+    transform: scale(1.12) rotate(8deg);
+    filter: drop-shadow(0 0 8px var(--marca));
+  }
+}
+@keyframes tema-brinco {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+  94% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+@keyframes tema-lazo {
+  30% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes tema-volar {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -24px -10px;
+  }
+  50% {
+    translate: 10px -18px;
+  }
+  75% {
+    translate: 22px 4px;
+  }
+}
+@keyframes tema-aletear {
+  to {
+    transform: scaleY(0.55);
+  }
+}
+@keyframes tema-resplandor {
+  50% {
+    box-shadow: 0 0 110px color-mix(in srgb, var(--tema-acento) 70%, transparent);
+  }
+}
+@keyframes tema-vela {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes tema-mecer {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes tema-flotar {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(-460px) rotate(40deg);
+  }
+}
+@keyframes tema-brindis-izq {
+  0%,
+  60%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  75% {
+    transform: rotate(-4deg) translateX(10px);
+  }
+}
+@keyframes tema-brindis-der {
+  0%,
+  60%,
+  100% {
+    transform: rotate(16deg);
+  }
+  75% {
+    transform: rotate(4deg) translateX(-10px);
+  }
+}
+@keyframes tema-latido {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.18);
+  }
+  40% {
+    transform: scale(0.96);
+  }
+}
+@keyframes tema-girar {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes tema-sello {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-6px);
+  }
+}
+@keyframes tema-hielo {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes tema-cuadros {
+  to {
+    background-position:
+      260px 0,
+      0 0;
   }
 }

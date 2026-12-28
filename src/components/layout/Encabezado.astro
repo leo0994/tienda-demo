@@ -8,6 +8,8 @@
 import Boton from '@/components/ui/Boton.astro';
 import Icono from '@/components/ui/Icono.astro';
 import Logo from '@/components/ui/Logo.astro';
+import FranjaTemporada from '@/components/temporada/FranjaTemporada.astro';
+import { contenidoTemporadas } from '@/datos/temporadas';
 import BotonCarrito from '@/components/tienda/BotonCarrito';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { rutaEnIdioma, textoEn, usarTraducciones } from '@/i18n/utils';
@@ -70,10 +72,23 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   </div>
 </div>
 
-<header class="encabezado">
+<header class={`encabezado${enTienda ? ' encabezado--tienda' : ''}`}>
+  {enTienda && <FranjaTemporada />}
   <div class="barra-superior">
     <div class="contenedor barra-superior__fila">
-      <span>{t('barra.horario')}</span>
+      {enTienda ? (
+        <span class="barra-superior__texto">
+          <span data-sin-temporada>{t('barra.horario')}</span>
+          {Object.entries(contenidoTemporadas).map(([tema, c]) => (
+            <span data-solo-temporada={tema} class="barra-promo">
+              <strong>{textoEn(c.barra, idioma)}</strong>
+              <a href={`/${idioma}/tienda/#ofertas`}>{t('temporada.verPromos')}</a>
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span>{t('barra.horario')}</span>
+      )}
       <a
         href={rutaEnIdioma(Astro.url, otroIdioma)}
         hreflang={otroIdioma}
@@ -513,6 +528,34 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     border-bottom: 1px solid var(--encabezado-borde);
     font-size: 0.8125rem;
     color: var(--encabezado-secundario);
+  }
+  /* Con tema de temporada, la barra superior de la tienda es la de promos */
+  :global(:root:not([data-temporada='clasico'])) .encabezado--tienda .barra-superior {
+    border-bottom: 0;
+    background: var(--promo);
+    color: var(--sobre-promo);
+  }
+  .barra-superior__texto {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  .barra-promo {
+    display: flex;
+    gap: var(--espacio-3);
+    min-width: 0;
+  }
+  .barra-promo strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .barra-promo a {
+    flex-shrink: 0;
+  }
+  .barra-promo a {
+    color: inherit;
+    font-weight: 700;
   }
   .barra-superior__fila {
     display: flex;

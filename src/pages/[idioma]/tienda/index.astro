@@ -7,7 +7,8 @@ import Pasos from '@/components/portada/Pasos.astro';
 import GrillaProductos from '@/components/tienda/GrillaProductos';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import TarjetaSeccion from '@/components/tienda/TarjetaSeccion.astro';
-import IlustracionTemporada from '@/components/ui/IlustracionTemporada.astro';
+import BannerTemporada from '@/components/temporada/BannerTemporada.astro';
+import { contenidoTemporadas } from '@/datos/temporadas';
 import Insignia from '@/components/ui/Insignia.astro';
 import { bloques, diapositivas } from '@/datos/contenido';
 import { idiomas, type Idioma } from '@/i18n/ui';
@@ -33,38 +34,40 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
   {visibles.map((id) => (
     <>
       {id === 'banner' && (
-        <section class="banner" aria-roledescription="carousel">
-          <IlustracionTemporada />
-          <div class="banner__carril">
-            {slides.map((d, i) => (
-              <div
-                class="banner__diapositiva"
-                id={`diapositiva-${d.id}`}
-                aria-label={`${i + 1} / ${slides.length}`}
-              >
-                <div class="contenedor">
-                  <Insignia>{textoEn(d.etiqueta, idioma)}</Insignia>
-                  {i === 0 ? (
-                    <h1>{textoEn(d.titulo, idioma)}</h1>
-                  ) : (
-                    <h2 class="banner__titulo">{textoEn(d.titulo, idioma)}</h2>
-                  )}
-                  <p>{textoEn(d.subtitulo, idioma)}</p>
-                  <a href={enlace(d.enlace)} class="boton-principal-grande">
-                    {textoEn(d.boton, idioma)}
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-          {slides.length > 1 && (
-            <nav class="banner__puntos contenedor" aria-label={t('tienda.banner')}>
+        <>
+          <BannerTemporada idioma={idioma} />
+          <section class="banner" aria-roledescription="carousel" data-sin-temporada>
+            <div class="banner__carril">
               {slides.map((d, i) => (
-                <a href={`#diapositiva-${d.id}`} aria-label={`${i + 1}`} />
+                <div
+                  class="banner__diapositiva"
+                  id={`diapositiva-${d.id}`}
+                  aria-label={`${i + 1} / ${slides.length}`}
+                >
+                  <div class="contenedor">
+                    <Insignia>{textoEn(d.etiqueta, idioma)}</Insignia>
+                    {i === 0 ? (
+                      <h1>{textoEn(d.titulo, idioma)}</h1>
+                    ) : (
+                      <h2 class="banner__titulo">{textoEn(d.titulo, idioma)}</h2>
+                    )}
+                    <p>{textoEn(d.subtitulo, idioma)}</p>
+                    <a href={enlace(d.enlace)} class="boton-principal-grande">
+                      {textoEn(d.boton, idioma)}
+                    </a>
+                  </div>
+                </div>
               ))}
-            </nav>
-          )}
-        </section>
+            </div>
+            {slides.length > 1 && (
+              <nav class="banner__puntos contenedor" aria-label={t('tienda.banner')}>
+                {slides.map((d, i) => (
+                  <a href={`#diapositiva-${d.id}`} aria-label={`${i + 1}`} />
+                ))}
+              </nav>
+            )}
+          </section>
+        </>
       )}
 
       {id === 'secciones' && (
@@ -100,7 +103,12 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
         <div class="contenedor">
           <section class="bloque" id="ofertas" aria-labelledby="t-ofertas">
             <div class="bloque__cabecera">
-              <h2 id="t-ofertas">{t('tienda.ofertas')}</h2>
+              <h2 id="t-ofertas">
+                <span data-sin-temporada>{t('tienda.ofertas')}</span>
+                {Object.entries(contenidoTemporadas).map(([tema, c]) => (
+                  <span data-solo-temporada={tema}>{textoEn(c.tituloOfertas, idioma)}</span>
+                ))}
+              </h2>
             </div>
             <GrillaProductos client:visible productos={ofertas} idioma={idioma} />
           </section>
