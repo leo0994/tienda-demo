@@ -11,5 +11,6 @@ Un ADR explica **por qué** se tomó una decisión técnica, para no tener que r
 | [0005](0005-mapas-intercambiables.md)        | Proveedor de mapas intercambiable; OpenStreetMap en la demo   | Aceptada |
 | [0006](0006-espanol-e-ingles.md)             | Español e inglés desde el inicio, en interfaz y contenido     | Aceptada |
 | [0007](0007-modelo-de-datos.md)              | Presentaciones dentro del producto e inventario aparte        | Aceptada |
+| [0008](0008-escenas-animadas.md)             | Escenas por capas: SVG con CSS y canvas solo para partículas  | Aceptada |
 
 Para uno nuevo, copiá [la plantilla](0000-plantilla.md) con el siguiente número.
