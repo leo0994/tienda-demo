@@ -1,0 +1,173 @@
+/**
+ * Motor de las escenas de temporada.
+ *
+ * Cada tema tiene una escena: capas de SVG animadas con CSS y, cuando hace
+ * falta algo que CSS no puede (cientos de partículas, fuegos artificiales),
+ * un <canvas> con un efecto. Este motor se encarga de lo aburrido para que
+ * cada efecto solo dibuje:
+ *
+ *  - Ajusta el canvas a su tamaño real y a la densidad de la pantalla.
+ *  - Corre el ciclo de dibujo SOLO si la escena se ve: si el banner está
+ *    fuera de pantalla, la pestaña está oculta o el tema no está activo,
+ *    se detiene (no gasta batería).
+ *  - Pausa también las animaciones CSS de la escena fuera de pantalla
+ *    (atributo data-pausada en el banner).
+ *  - Con "reducir movimiento" dibuja un solo cuadro quieto.
+ *  - Mueve las capas un poco con el mouse (paralaje): variables --px, --py.
+ */
+
+export interface Lienzo {
+  ctx: CanvasRenderingContext2D;
+  /** Ancho y alto en píxeles CSS (no de pantalla). */
+  ancho: number;
+  alto: number;
+  /** Posición del puntero dentro del canvas, o null si no está encima. */
+  puntero: { x: number; y: number } | null;
+  /** Modo oscuro activo (para elegir colores). */
+  oscuro: boolean;
+}
+
+export interface Efecto {
+  /** Se llama al montar y cada vez que cambia el tamaño. */
+  preparar(l: Lienzo): void;
+  /** Un cuadro: dt en segundos desde el anterior, t en segundos desde el inicio. */
+  dibujar(l: Lienzo, dt: number, t: number): void;
+}
+
+export function sinMovimiento(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function modoOscuro(): boolean {
+  const tema = document.documentElement.dataset.tema;
+  if (tema === 'oscuro') return true;
+  if (tema === 'claro') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+/** Número pseudoaleatorio entre a y b. */
+export const azar = (a: number, b: number) => a + Math.random() * (b - a);
+
+/** Monta un efecto en un canvas. Devuelve una función para desmontarlo. */
+export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const l: Lienzo = { ctx, ancho: 0, alto: 0, puntero: null, oscuro: modoOscuro() };
+  let enPantalla = false;
+  let cuadro = 0;
+  let anterior = 0;
+  let inicio = 0;
+
+  function medir() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    // Máximo 2x: más densidad no se nota y cuesta el doble
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    l.ancho = r.width;
+    l.alto = r.height;
+    efecto.preparar(l);
+    return true;
+  }
+
+  const visible = () =>
+    enPantalla && document.visibilityState === 'visible' && canvas.offsetParent !== null;
+
+  function paso(ahora: number) {
+    if (!visible()) {
+      cuadro = 0;
+      return;
+    }
+    const dt = anterior ? Math.min((ahora - anterior) / 1000, 0.05) : 0;
+    anterior = ahora;
+    if (!inicio) inicio = ahora;
+    ctx!.clearRect(0, 0, l.ancho, l.alto);
+    efecto.dibujar(l, dt, (ahora - inicio) / 1000);
+    cuadro = requestAnimationFrame(paso);
+  }
+
+  function revisar() {
+    l.oscuro = modoOscuro();
+    if (!l.ancho && !medir()) return;
+    if (sinMovimiento()) {
+      // Un cuadro quieto, sin ciclo
+      ctx!.clearRect(0, 0, l.ancho, l.alto);
+      efecto.dibujar(l, 0, 0);
+      return;
+    }
+    if (visible() && !cuadro) {
+      anterior = 0;
+      cuadro = requestAnimationFrame(paso);
+    }
+  }
+
+  const io = new IntersectionObserver(([e]) => {
+    enPantalla = e!.isIntersecting;
+    revisar();
+  });
+  io.observe(canvas);
+  const ro = new ResizeObserver(() => {
+    if (medir()) revisar();
+  });
+  ro.observe(canvas);
+  const mo = new MutationObserver(() => {
+    // Cambió el tema o el modo: puede que la escena aparezca o desaparezca
+    l.ancho = 0;
+    revisar();
+  });
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-temporada', 'data-tema'],
+  });
+  document.addEventListener('visibilitychange', revisar);
+
+  const banner = canvas.closest<HTMLElement>('.banner-tema') ?? canvas.parentElement!;
+  const mover = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    l.puntero = { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const salir = () => (l.puntero = null);
+  banner.addEventListener('pointermove', mover);
+  banner.addEventListener('pointerleave', salir);
+
+  return () => {
+    cancelAnimationFrame(cuadro);
+    io.disconnect();
+    ro.disconnect();
+    mo.disconnect();
+    document.removeEventListener('visibilitychange', revisar);
+    banner.removeEventListener('pointermove', mover);
+    banner.removeEventListener('pointerleave', salir);
+  };
+}
+
+/**
+ * Pausa las animaciones CSS de un banner cuando sale de pantalla y le da
+ * paralaje con el mouse (--px y --py entre -1 y 1).
+ */
+export function vivificarBanner(banner: HTMLElement): void {
+  if (banner.dataset.vivo) return;
+  banner.dataset.vivo = 'si';
+  new IntersectionObserver(([e]) => {
+    if (e!.isIntersecting) delete banner.dataset.pausada;
+    else banner.dataset.pausada = 'si';
+  }).observe(banner);
+
+  if (sinMovimiento() || !window.matchMedia('(pointer: fine)').matches) return;
+  let pendiente = 0;
+  banner.addEventListener('pointermove', (e) => {
+    if (pendiente) return;
+    pendiente = requestAnimationFrame(() => {
+      pendiente = 0;
+      const r = banner.getBoundingClientRect();
+      banner.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      banner.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    });
+  });
+  banner.addEventListener('pointerleave', () => {
+    banner.style.setProperty('--px', '0');
+    banner.style.setProperty('--py', '0');
+  });
+}

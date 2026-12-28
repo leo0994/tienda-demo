@@ -54,6 +54,12 @@
   color: var(--sobre-promo);
 }
 
+/* Escenas: se congelan cuando el banner sale de pantalla (motor.ts) */
+.banner-tema[data-pausada] .escena,
+.banner-tema[data-pausada] .escena * {
+  animation-play-state: paused !important;
+}
+
 /* ─────────────────────────── Franja decorativa ─────────────────────────── */
 .franja-tema > [data-solo-temporada] {
   height: 30px;
@@ -262,32 +268,6 @@
   font-family: 'Mountains of Christmas', cursive;
   font-weight: 700;
 }
-.nieve {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.nieve span {
-  position: absolute;
-  top: -10px;
-  border-radius: 50%;
-  background: #ffffff;
-  opacity: 0.75;
-}
-:root[data-tema='claro'] .nieve span {
-  background: #c9d6dd;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-tema='oscuro']) .nieve span {
-    background: #c9d6dd;
-  }
-}
-.regalo {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-}
-
 /* ── Halloween ── */
 .temporada--halloween .banner-tema__titulo,
 .temporada--halloween .especial__titulo,
@@ -900,32 +880,32 @@
   }
 
   /* Navidad */
-  .nieve span {
-    animation: tema-nieve linear infinite;
-  }
-  .arbol__luces circle {
-    animation: tema-titilar 1.6s ease-in-out infinite;
-  }
-  .arbol__luces circle:nth-child(2n) {
-    animation-delay: -0.8s;
-  }
-  .arbol__luces circle:nth-child(3n) {
-    animation-delay: -0.4s;
-  }
-  .arbol__estrella {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: tema-estrella 3s ease-in-out infinite;
-  }
-  .regalo {
-    animation: tema-brinco 4s ease-in-out infinite;
-  }
-  .regalo--2 {
-    animation-delay: -2s;
-  }
+  /* Luces del encabezado: una ola que recorre la cadena */
   .luz {
-    animation: tema-titilar 1.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.35s);
+    animation: tema-cadena 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.15s);
+  }
+  .franja-tema__cable {
+    animation: tema-cable 5s ease-in-out infinite;
+  }
+  /* Título con un brillo de escarcha que lo recorre */
+  .temporada--navidad .banner-tema__titulo {
+    background: linear-gradient(
+        100deg,
+        var(--tema-acento) 0 42%,
+        color-mix(in srgb, var(--tema-acento) 25%, #fff) 50%,
+        var(--tema-acento) 58% 100%
+      )
+      0 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      tema-subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both,
+      tema-escarcha 7s ease-in-out 1.5s infinite;
+  }
+  .temporada--navidad .cuenta-dias b {
+    animation: tema-brinco 5s ease-in-out infinite;
   }
 
   /* Halloween */
@@ -1005,26 +985,45 @@
   }
 }
 
+@keyframes tema-cadena {
+  0%,
+  100% {
+    opacity: 0.35;
+    box-shadow: 0 0 2px var(--c);
+  }
+  12% {
+    opacity: 1;
+    box-shadow:
+      0 0 10px var(--c),
+      0 0 18px var(--c);
+  }
+  40% {
+    opacity: 0.6;
+  }
+}
+@keyframes tema-cable {
+  50% {
+    translate: 0 1.5px;
+  }
+}
+@keyframes tema-escarcha {
+  0% {
+    background-position: 100% 0;
+  }
+  35%,
+  100% {
+    background-position: 0% 0;
+  }
+}
 @keyframes tema-subir {
   from {
     opacity: 0;
     transform: translateY(18px);
   }
 }
-@keyframes tema-nieve {
-  to {
-    transform: translate(30px, 420px);
-  }
-}
 @keyframes tema-titilar {
   50% {
     opacity: 0.35;
-  }
-}
-@keyframes tema-estrella {
-  50% {
-    transform: scale(1.12) rotate(8deg);
-    filter: drop-shadow(0 0 8px var(--marca));
   }
 }
 @keyframes tema-brinco {

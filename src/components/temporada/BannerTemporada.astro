@@ -11,6 +11,7 @@
  * Las ilustraciones son SVG con clases (t-acento, t-promo, t-oro…) para
  * que tomen los colores del tema en modo claro y oscuro.
  */
+import EscenaNavidad from './escenas/EscenaNavidad.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
@@ -49,12 +50,6 @@ const temas = orden.map((id) => {
 });
 
 // Partículas con posiciones fijas (mismo HTML en cada build)
-const nieve = Array.from({ length: 22 }, (_, i) => ({
-  x: (i * 47) % 100,
-  tam: 4 + (i % 3) * 2,
-  dur: 7 + (i % 5),
-  retraso: -((i * 1.7) % 9),
-}));
 const corazones = Array.from({ length: 12 }, (_, i) => ({
   x: (i * 37) % 96,
   tam: 12 + (i % 4) * 6,
@@ -92,45 +87,7 @@ const murcielago = 'M0 10Q5 0 10 6Q12 2 14 6Q16 2 18 6Q23 0 28 10Q22 8 18 12Q14 
     <section class="contenedor" aria-labelledby={`banner-${id}`}>
       <div class="banner-tema">
         {/* ── Decoración de fondo ── */}
-        {id === 'navidad' && (
-          <>
-            <div class="nieve" aria-hidden="true">
-              {nieve.map((n) => (
-                <span
-                  style={`left:${n.x}%;width:${n.tam}px;height:${n.tam}px;animation-duration:${n.dur}s;animation-delay:${n.retraso}s`}
-                />
-              ))}
-            </div>
-            <svg class="banner-tema__ilustracion arbol" viewBox="0 0 300 330" aria-hidden="true">
-              <polygon
-                class="t-oro arbol__estrella"
-                points="150,10 158,32 182,32 162,46 170,68 150,54 130,68 138,46 118,32 142,32"
-              />
-              <polygon class="t-acento" points="150,50 95,140 205,140" />
-              <polygon class="t-acento" points="150,100 70,210 230,210" />
-              <polygon class="t-acento" points="150,160 45,280 255,280" />
-              <rect x="135" y="280" width="30" height="30" fill="#6b4226" />
-              <g class="arbol__luces">
-                <circle class="t-promo" cx="130" cy="125" r="7" />
-                <circle class="t-oro" cx="175" cy="120" r="7" />
-                <circle class="t-oro" cx="110" cy="190" r="8" />
-                <circle class="t-promo" cx="165" cy="180" r="8" />
-                <circle fill="#fff" cx="200" cy="200" r="7" />
-                <circle class="t-promo" cx="95" cy="255" r="8" />
-                <circle fill="#fff" cx="150" cy="240" r="8" />
-                <circle class="t-oro" cx="210" cy="260" r="8" />
-              </g>
-              <g class="regalo">
-                <rect class="t-promo" x="10" y="282" width="56" height="42" rx="4" />
-                <rect class="t-oro" x="34" y="282" width="8" height="42" />
-              </g>
-              <g class="regalo regalo--2">
-                <rect class="t-oro" x="226" y="274" width="68" height="50" rx="4" />
-                <rect class="t-promo" x="226" y="294" width="68" height="8" />
-              </g>
-            </svg>
-          </>
-        )}
+        {id === 'navidad' && <EscenaNavidad />}
 
         {id === 'halloween' && (
           <>
