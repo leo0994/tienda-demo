@@ -1,0 +1,242 @@
+/*
+ * Animaciones generales de las tres apps. Casi todo es CSS:
+ *  - Transiciones entre páginas con View Transitions (sin JavaScript).
+ *  - Aparecer al hacer scroll con animation-timeline: view() (sin
+ *    JavaScript; donde el navegador no lo soporta, todo se ve normal).
+ *  - Detalles al pasar el mouse, al tocar y al abrir ventanas.
+ * Lo que necesita JS (la bolita que vuela al carrito) está en
+ * src/lib/animaciones.ts.
+ *
+ * Todo va dentro de prefers-reduced-motion: no-preference. Quien pidió
+ * menos movimiento en su sistema ve la misma página, quieta.
+ */
+
+/* La bolita que vuela al carrito (se crea desde animaciones.ts) */
+.bolita-carrito {
+  position: fixed;
+  z-index: 1000;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--boton-fondo);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--boton-fondo) 35%, transparent),
+    0 4px 12px rgb(0 0 0 / 30%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Entre páginas: el contenido se desliza, el encabezado se queda ── */
+  @view-transition {
+    navigation: auto;
+  }
+  .encabezado {
+    view-transition-name: encabezado;
+  }
+  ::view-transition-old(root) {
+    animation: vt-salir 0.16s ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-entrar 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* ── Tocar y pasar el mouse ── */
+  .boton-principal-grande,
+  .boton-agregar,
+  .boton-carrito,
+  .boton-borde,
+  .chip-filtro,
+  .chip-seccion {
+    transition:
+      transform 0.12s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .boton-principal-grande:active:not(:disabled),
+  .boton-agregar:active:not(:disabled),
+  .boton-carrito:active,
+  .boton-borde:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .boton-agregar--listo {
+    animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .tarjeta-producto {
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.15s ease;
+  }
+  .tarjeta-producto:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra);
+  }
+  .tarjeta-producto__imagen svg,
+  .tarjeta-producto__imagen img {
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .tarjeta-producto:hover .tarjeta-producto__imagen svg,
+  .tarjeta-producto:hover .tarjeta-producto__imagen img {
+    transform: scale(1.06) rotate(-1deg);
+  }
+
+  .tarjeta-seccion__circulo {
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .tarjeta-seccion:hover .tarjeta-seccion__circulo {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+
+  /* ── Banner del inicio (tema clásico): el texto entra al cargar ── */
+  .banner__diapositiva .contenedor > * {
+    animation: subir 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .banner__diapositiva .contenedor > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .banner__diapositiva .contenedor > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .banner__diapositiva .contenedor > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  /* ── Ventanas: edad, menú del celular, hoja del repartidor ── */
+  .dialogo-edad[open] {
+    animation: aparecer-centro 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .menu-movil[open] {
+    animation: entrar-izquierda 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .hoja[open] {
+    animation: entrar-abajo 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  dialog[open]::backdrop {
+    animation: fundido 0.25s ease;
+  }
+
+  /* ── Repartidor y panel: lo nuevo entra deslizándose ── */
+  .entrega,
+  .siguiente,
+  .tarjeta-pedido {
+    animation: entrar-lado 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .siguientes > li:nth-child(2) .siguiente {
+    animation-delay: 0.06s;
+  }
+  .siguientes > li:nth-child(n + 3) .siguiente {
+    animation-delay: 0.12s;
+  }
+  .chip-moto--ocupado::before {
+    animation: pulso 1.6s ease-out infinite;
+  }
+  .aviso-entregado {
+    animation:
+      entrar-abajo 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+      fundido 0.4s ease 2.6s reverse forwards;
+  }
+  .aviso-entregado path {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: trazar 0.45s ease 0.2s forwards;
+  }
+
+  /* ── Aparecer al hacer scroll (solo donde el navegador lo soporta) ── */
+  @supports (animation-timeline: view()) {
+    .grilla-productos > *,
+    .grilla-secciones > li,
+    .bloque__cabecera,
+    .pasos__lista > li,
+    .especial__titulo {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Punto que late en el chip "En entrega" */
+.chip-moto--ocupado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-moto--ocupado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@keyframes vt-salir {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes vt-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.08);
+  }
+}
+@keyframes aparecer-centro {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+}
+@keyframes entrar-izquierda {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes entrar-abajo {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes entrar-lado {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes fundido {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pulso {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

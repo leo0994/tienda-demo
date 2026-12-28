@@ -1,4 +1,5 @@
 /** Selector de presentación, cantidad y "Agregar al carrito" de la ficha. */
+import { volarAlCarrito } from '@/lib/animaciones';
 import { useState } from 'preact/hooks';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones } from '@/i18n/utils';
@@ -23,8 +24,9 @@ export default function FichaCompra({
   const elegida = producto.presentaciones.find((p) => p.codigoBarras === codigo)!;
   const disponible = elegida.disponible && producto.activo;
 
-  function alAgregar() {
+  function alAgregar(e: MouseEvent) {
     agregar(producto.id, elegida.codigoBarras, cantidad);
+    volarAlCarrito(e.currentTarget as Element);
     setListo(true);
   }
 

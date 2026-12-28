@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones } from '@/i18n/utils';
+import { volarAlCarrito } from '@/lib/animaciones';
 import { agregar } from '@/lib/carrito';
 import { productoVisible } from '@/lib/ajustesEnVivo';
 import type { Producto } from '@/lib/modelo';
@@ -30,9 +31,10 @@ export default function TarjetaProducto({ producto: base, idioma }: Props) {
 
   if (!producto.activo) return null;
 
-  function alAgregar() {
+  function alAgregar(e: MouseEvent) {
     if (!unica) return;
     agregar(producto.id, unica.codigoBarras);
+    volarAlCarrito(e.currentTarget as Element);
     setRecienAgregado(true);
     setTimeout(() => setRecienAgregado(false), 1500);
   }
