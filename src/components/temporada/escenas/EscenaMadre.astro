@@ -1,0 +1,446 @@
+---
+/**
+ * Escena del Día de la Madre. Capas:
+ *  1. Pétalos que caen planeando (canvas); al tocar la escena se suelta
+ *     un puñado.
+ *  2. Dos ramos de flores a los lados: los tallos crecen (se dibujan),
+ *     las hojas se abren y cada flor florece pétalo a pétalo; después se
+ *     mecen con la brisa.
+ *  3. Dos mariposas que revolotean alrededor del arco.
+ *  4. Destellos suaves que aparecen y se apagan.
+ */
+type Tipo = 'margarita' | 'cinco' | 'rosa';
+const flores: { x: number; y: number; r: number; tipo: Tipo; tono: string; d: number }[] = [
+  { x: 64, y: 128, r: 30, tipo: 'margarita', tono: 'blanca', d: 0.9 },
+  { x: 124, y: 74, r: 36, tipo: 'rosa', tono: 'acento', d: 1.2 },
+  { x: 176, y: 156, r: 26, tipo: 'cinco', tono: 'clara', d: 1.5 },
+  { x: 96, y: 210, r: 22, tipo: 'cinco', tono: 'acento', d: 1.8 },
+  { x: 150, y: 236, r: 20, tipo: 'margarita', tono: 'clara', d: 2.1 },
+];
+const base = { x: 112, y: 360 };
+const ramo = flores.map((f, i) => {
+  const c1x = base.x + (f.x - base.x) * 0.1;
+  const c2x = f.x + (base.x - f.x) * 0.25;
+  const tallo = `M${base.x} ${base.y} C${c1x} ${base.y - 90} ${c2x} ${f.y + 90} ${f.x} ${f.y}`;
+  // Hoja a media altura del tallo
+  const hx = (base.x + f.x) / 2 + (i % 2 ? 10 : -10);
+  const hy = (base.y + f.y) / 2 + 20;
+  const angulo = f.x < base.x ? -40 : 40;
+  const n = f.tipo === 'margarita' ? 10 : 5;
+  const petalos = Array.from({ length: f.tipo === 'rosa' ? 0 : n }, (_, k) => (360 / n) * k);
+  return { ...f, tallo, hoja: { x: hx, y: hy, angulo }, petalos, i };
+});
+const destellos = [
+  { x: 20, y: 30, d: 0 },
+  { x: 78, y: 18, d: -1.4 },
+  { x: 30, y: 70, d: -2.6 },
+  { x: 72, y: 62, d: -0.8 },
+  { x: 50, y: 12, d: -3.4 },
+];
+---
+
+<div class="escena" aria-hidden="true">
+  <canvas class="lienzo" data-petalos></canvas>
+
+  {['izq', 'der'].map((lado) => (
+    <svg class={`capa ramo ramo--${lado}`} viewBox="0 0 220 360">
+      {ramo.map((f) => (
+        <g class="flor-tallo" style={`--d:${f.d + (lado === 'der' ? 0.3 : 0)}s;--i:${f.i}`}>
+          <path class="tallo" d={f.tallo} pathLength="1" />
+          <g transform={`rotate(${f.hoja.angulo} ${f.hoja.x} ${f.hoja.y})`}>
+            <ellipse class="hoja" cx={f.hoja.x} cy={f.hoja.y} rx="16" ry="6" />
+          </g>
+          <g class={`flor flor--${f.tono}`} style={`transform-origin:${f.x}px ${f.y}px`}>
+            {f.tipo === 'rosa' ? (
+              <>
+                {[0, 72, 144, 216, 288].map((a) => (
+                  <circle
+                    class="petalo"
+                    cx={f.x + Math.cos((a * Math.PI) / 180) * f.r * 0.5}
+                    cy={f.y + Math.sin((a * Math.PI) / 180) * f.r * 0.5}
+                    r={f.r * 0.55}
+                  />
+                ))}
+                {[36, 108, 180, 252, 324].map((a) => (
+                  <circle
+                    class="petalo petalo--interior"
+                    cx={f.x + Math.cos((a * Math.PI) / 180) * f.r * 0.25}
+                    cy={f.y + Math.sin((a * Math.PI) / 180) * f.r * 0.25}
+                    r={f.r * 0.38}
+                  />
+                ))}
+                <path
+                  class="espiral"
+                  d={`M${f.x} ${f.y} m-4 0 a4 4 0 1 1 8 0 a7 7 0 1 1 -14 0 a10 10 0 1 1 20 0`}
+                />
+              </>
+            ) : (
+              <>
+                {f.petalos.map((a) =>
+                  f.tipo === 'margarita' ? (
+                    <ellipse
+                      class="petalo"
+                      cx={f.x}
+                      cy={f.y - f.r * 0.55}
+                      rx={f.r * 0.22}
+                      ry={f.r * 0.5}
+                      transform={`rotate(${a} ${f.x} ${f.y})`}
+                    />
+                  ) : (
+                    <circle
+                      class="petalo"
+                      cx={f.x + Math.cos((a * Math.PI) / 180 - Math.PI / 2) * f.r * 0.5}
+                      cy={f.y + Math.sin((a * Math.PI) / 180 - Math.PI / 2) * f.r * 0.5}
+                      r={f.r * 0.48}
+                    />
+                  ),
+                )}
+                <circle class="centro" cx={f.x} cy={f.y} r={f.r * 0.3} />
+              </>
+            )}
+          </g>
+        </g>
+      ))}
+    </svg>
+  ))}
+
+  {[1, 2].map((n) => (
+    <div class={`mariposa mariposa--${n}`}>
+      <svg viewBox="0 0 60 50">
+        <g class="ala-m ala-m--izq">
+          <path d="M30 24 C20 2 2 4 4 18 C6 28 18 28 30 26Z" />
+          <path d="M30 27 C18 30 8 40 14 46 C20 50 28 40 30 30Z" />
+        </g>
+        <g class="ala-m ala-m--der">
+          <path d="M30 24 C40 2 58 4 56 18 C54 28 42 28 30 26Z" />
+          <path d="M30 27 C42 30 52 40 46 46 C40 50 32 40 30 30Z" />
+        </g>
+        <ellipse class="cuerpo-m" cx="30" cy="27" rx="2" ry="10" />
+        <path class="antenas" d="M29 18 Q26 10 22 8 M31 18 Q34 10 38 8" />
+      </svg>
+    </div>
+  ))}
+
+  <div class="capa destellos-madre">
+    {destellos.map((s) => (
+      <svg viewBox="0 0 20 20" style={`left:${s.x}%;top:${s.y}%;animation-delay:${s.d}s`}>
+        <path d="M10 0 l2.5 7.5 l7.5 2.5 l-7.5 2.5 l-2.5 7.5 l-2.5 -7.5 l-7.5 -2.5 l7.5 -2.5z" />
+      </svg>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { crearPetalos } from '@/lib/escenas/petalos';
+  import { montarEfecto, vivificarBanner } from '@/lib/escenas/motor';
+
+  for (const lienzo of document.querySelectorAll<HTMLCanvasElement>('[data-petalos]')) {
+    montarEfecto(
+      lienzo,
+      crearPetalos({
+        densidad: 0.16,
+        colores: {
+          oscuro: ['#e89ab4', '#f6c1d2', '#ffffff', '#d97a9b'],
+          claro: ['#a83a62', '#e89ab4', '#f3b6c9', '#c45c82'],
+        },
+      }),
+    );
+    const banner = lienzo.closest<HTMLElement>('.banner-tema');
+    if (banner) vivificarBanner(banner);
+  }
+</script>
+
+<style>
+  .escena {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    container-type: size;
+    --px: 0;
+    --py: 0;
+    --flor-acento: var(--tema-acento);
+    --flor-clara: color-mix(in srgb, var(--tema-acento) 50%, #fff);
+    --flor-blanca: #fff7fa;
+    --tallo: #5f8a4a;
+  }
+  .escena > :not(.lienzo) {
+    pointer-events: none;
+  }
+  .capa {
+    position: absolute;
+    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Ramos */
+  .ramo {
+    z-index: 1;
+    bottom: -6px;
+    height: 104%;
+    width: auto;
+    max-width: 24%;
+    overflow: visible;
+  }
+  .ramo--izq {
+    left: 1%;
+    translate: calc(var(--px) * -10px) 0;
+  }
+  .ramo--der {
+    right: 1%;
+    scale: -1 1;
+    translate: calc(var(--px) * -10px) 0;
+  }
+  .tallo {
+    fill: none;
+    stroke: var(--tallo);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+  .hoja {
+    fill: var(--tallo);
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+  .flor--acento .petalo {
+    fill: var(--flor-acento);
+  }
+  .flor--clara .petalo {
+    fill: var(--flor-clara);
+  }
+  .flor--blanca .petalo {
+    fill: var(--flor-blanca);
+    stroke: color-mix(in srgb, var(--tema-acento) 35%, transparent);
+    stroke-width: 1;
+  }
+  .petalo--interior {
+    filter: brightness(0.8);
+  }
+  .espiral {
+    fill: none;
+    stroke: rgb(0 0 0 / 25%);
+    stroke-width: 1.5;
+  }
+  .centro {
+    fill: var(--marca);
+  }
+  .flor-tallo {
+    transform-box: view-box;
+    transform-origin: 112px 360px;
+  }
+
+  /* Mariposas */
+  .mariposa {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: 46px;
+    translate: 20cqw 30cqh;
+  }
+  .mariposa svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .mariposa--1 path:not(.antenas) {
+    fill: var(--flor-acento);
+  }
+  .mariposa--2 {
+    width: 36px;
+  }
+  .mariposa--2 path:not(.antenas) {
+    fill: var(--marca);
+  }
+  .ala-m path:last-child {
+    filter: brightness(0.85);
+  }
+  .ala-m {
+    transform-box: view-box;
+    transform-origin: 30px 26px;
+  }
+  .cuerpo-m {
+    fill: #3a1f2b;
+  }
+  .antenas {
+    fill: none;
+    stroke: #3a1f2b;
+    stroke-width: 1.2;
+  }
+
+  /* Destellos */
+  .destellos-madre {
+    inset: 0;
+  }
+  .destellos-madre svg {
+    position: absolute;
+    width: 14px;
+    fill: var(--marca);
+    opacity: 0;
+  }
+
+  @media (max-width: 767px) {
+    .ramo {
+      height: 150px;
+      max-width: 40%;
+    }
+    .mariposa {
+      width: 34px;
+    }
+  }
+
+  /* ── Movimiento ── */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Crecer y florecer al entrar */
+    .tallo {
+      animation: mad-crecer 1.2s cubic-bezier(0.5, 0, 0.3, 1) both;
+      animation-delay: calc(var(--d) - 0.8s);
+    }
+    .hoja {
+      animation: mad-hoja 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+      animation-delay: calc(var(--d) - 0.3s);
+    }
+    .flor {
+      animation:
+        mad-florecer 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both,
+        mad-cabecear 4s ease-in-out infinite;
+      animation-delay: var(--d), calc(var(--d) + 1s);
+    }
+    /* Después, la brisa mece cada tallo a su ritmo */
+    .flor-tallo {
+      animation: mad-brisa 5s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -0.9s);
+    }
+    .mariposa--1 {
+      animation: mad-vuelo-1 16s ease-in-out infinite;
+    }
+    .mariposa--2 {
+      animation: mad-vuelo-2 19s ease-in-out infinite;
+      animation-delay: -6s;
+    }
+    .ala-m--izq {
+      animation: mad-aleteo-izq 0.28s ease-in-out infinite alternate;
+    }
+    .ala-m--der {
+      animation: mad-aleteo-der 0.28s ease-in-out infinite alternate;
+    }
+    .destellos-madre svg {
+      animation: mad-destello 4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes mad-crecer {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes mad-hoja {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes mad-florecer {
+    from {
+      scale: 0;
+      rotate: -90deg;
+      opacity: 0;
+    }
+  }
+  @keyframes mad-cabecear {
+    0%,
+    100% {
+      rotate: -4deg;
+    }
+    50% {
+      rotate: 5deg;
+    }
+  }
+  @keyframes mad-brisa {
+    0%,
+    100% {
+      rotate: -1.5deg;
+    }
+    50% {
+      rotate: 2deg;
+    }
+  }
+  @keyframes mad-vuelo-1 {
+    0%,
+    100% {
+      translate: 14cqw 70cqh;
+      rotate: 10deg;
+    }
+    25% {
+      translate: 30cqw 18cqh;
+      rotate: -8deg;
+    }
+    50% {
+      translate: 62cqw 8cqh;
+      rotate: 12deg;
+    }
+    75% {
+      translate: 82cqw 52cqh;
+      rotate: -10deg;
+    }
+  }
+  @keyframes mad-vuelo-2 {
+    0%,
+    100% {
+      translate: 84cqw 26cqh;
+      rotate: -10deg;
+    }
+    30% {
+      translate: 60cqw 70cqh;
+      rotate: 8deg;
+    }
+    60% {
+      translate: 22cqw 40cqh;
+      rotate: -6deg;
+    }
+    80% {
+      translate: 40cqw 6cqh;
+      rotate: 10deg;
+    }
+  }
+  @keyframes mad-aleteo-izq {
+    from {
+      scale: 1 1;
+    }
+    to {
+      scale: 0.25 1;
+    }
+  }
+  @keyframes mad-aleteo-der {
+    from {
+      scale: 1 1;
+    }
+    to {
+      scale: 0.25 1;
+    }
+  }
+  @keyframes mad-destello {
+    0%,
+    60%,
+    100% {
+      opacity: 0;
+      scale: 0.3;
+      rotate: 0deg;
+    }
+    75% {
+      opacity: 0.9;
+      scale: 1;
+      rotate: 45deg;
+    }
+  }
+</style>
