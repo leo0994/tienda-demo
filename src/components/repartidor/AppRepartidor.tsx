@@ -14,7 +14,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import AccesoDenegado from '@/components/admin/AccesoDenegado';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
-import { textoEn, usarTraducciones } from '@/i18n/utils';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { mensajeDeError } from '@/lib/errores';
 import { db } from '@/lib/firebase';
 import { mapas, type MapaControlado } from '@/lib/mapas';
@@ -38,6 +38,14 @@ export default function AppRepartidor({ idioma, modoDemo, sinCedula }: Props) {
   const t = usarTraducciones(idioma);
   const [uid, setUid] = useState<string | null>(null);
   const [moto, setMoto] = useState('');
+  const [nombre, setNombre] = useState('');
+  // Aviso que sube desde abajo al marcar una entrega
+  const [aviso, setAviso] = useState<{ texto: string; id: number } | null>(null);
+  function avisar(texto: string) {
+    const id = Date.now();
+    setAviso({ texto, id });
+    setTimeout(() => setAviso((a) => (a?.id === id ? null : a)), 3200);
+  }
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
   const [error, setError] = useState('');
   const [sinAcceso, setSinAcceso] = useState<SinAcceso | null>(null);
@@ -50,6 +58,7 @@ export default function AppRepartidor({ idioma, modoDemo, sinCedula }: Props) {
         dejar = escucharPedidos('repartidor', usuario.uid, modoDemo, setPedidos, () =>
           setError(t('admin.errorCarga')),
         );
+        setNombre(modoDemo ? t('repartidor.nombreDemo') : (usuario.displayName ?? ''));
         if (modoDemo) setMoto(t('repartidor.motoDemo'));
         else
           void getDoc(doc(db, 'usuarios', usuario.uid))
@@ -81,10 +90,8 @@ export default function AppRepartidor({ idioma, modoDemo, sinCedula }: Props) {
       <header class="repartidor__cabecera">
         <div>
           <h1>{t('repartidor.titulo')}</h1>
-          {moto && (
-            <p>
-              {t('repartidor.moto')} · {moto}
-            </p>
+          {(nombre || moto) && (
+            <p>{[nombre, moto && `${t('repartidor.moto')} ${moto}`].filter(Boolean).join(' · ')}</p>
           )}
         </div>
         <span class={`chip-moto ${enEntrega ? 'chip-moto--ocupado' : ''}`}>
@@ -98,7 +105,13 @@ export default function AppRepartidor({ idioma, modoDemo, sinCedula }: Props) {
           {modoDemo && <p>{t('repartidor.vacio.demo')}</p>}
         </div>
       ) : (
-        <Entrega key={actual.id} pedido={actual} idioma={idioma} sinCedula={sinCedula} />
+        <Entrega
+          key={actual.id}
+          pedido={actual}
+          idioma={idioma}
+          sinCedula={sinCedula}
+          avisar={avisar}
+        />
       )}
 
       {siguientes.length > 0 && (
@@ -112,6 +125,22 @@ export default function AppRepartidor({ idioma, modoDemo, sinCedula }: Props) {
             ))}
           </ul>
         </section>
+      )}
+
+      {aviso && (
+        <p key={aviso.id} class="aviso-entregado" role="status">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="currentColor" opacity="0.18" />
+            <path
+              d="M6.5 12.5l3.5 3.5 7.5-8"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {aviso.texto}
+        </p>
       )}
 
       {entregadas.length > 0 && (
@@ -163,10 +192,12 @@ function Entrega({
   pedido: p,
   idioma,
   sinCedula,
+  avisar,
 }: {
   pedido: Pedido;
   idioma: Idioma;
   sinCedula: ReglaSinCedula;
+  avisar: (texto: string) => void;
 }) {
   const t = usarTraducciones(idioma);
   const [cedula, setCedula] = useState(false);
@@ -267,7 +298,10 @@ function Entrega({
             type="button"
             class="boton-principal-grande"
             disabled={ocupado || (p.llevaAlcohol && !cedula)}
-            onClick={() => hacer('entregar', { cedulaVerificada: cedula })}
+            onClick={async () => {
+              if (await hacer('entregar', { cedulaVerificada: cedula }))
+                avisar(formatear(t('repartidor.aviso.entregado'), { numero: String(p.numero) }));
+            }}
           >
             {ocupado ? t('accion.enviando') : t('accion.entregar')}
           </button>
@@ -282,6 +316,7 @@ function Entrega({
           pedido={p}
           idioma={idioma}
           sinCedula={sinCedula}
+          avisar={avisar}
           alCerrar={() => setHoja(false)}
         />
       )}
@@ -327,11 +362,13 @@ function HojaNoEntregado({
   pedido: p,
   idioma,
   sinCedula,
+  avisar,
   alCerrar,
 }: {
   pedido: Pedido;
   idioma: Idioma;
   sinCedula: ReglaSinCedula;
+  avisar: (texto: string) => void;
   alCerrar: () => void;
 }) {
   const t = usarTraducciones(idioma);
@@ -349,7 +386,12 @@ function HojaNoEntregado({
 
   async function confirmar() {
     const accion = preguntaLicor && licor === 'sinAlcohol' ? 'entregarSinAlcohol' : 'noEntregado';
-    if (await hacer(accion, { motivo })) dialogo.current?.close();
+    if (await hacer(accion, { motivo })) {
+      dialogo.current?.close();
+      const clave =
+        accion === 'entregarSinAlcohol' ? 'repartidor.aviso.entregado' : 'repartidor.aviso.tienda';
+      avisar(formatear(t(clave), { numero: String(p.numero) }));
+    }
   }
 
   return (
