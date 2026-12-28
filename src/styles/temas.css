@@ -276,47 +276,14 @@
   font-weight: 400;
   letter-spacing: 0.02em;
 }
-.telarana {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 160px;
-  opacity: 0.6;
+/* En modo claro el título de Halloween no lleva resplandor (se ve sucio) */
+:root[data-tema='claro'] .temporada--halloween .banner-tema__titulo {
+  text-shadow: none !important;
 }
-.luna {
-  position: absolute;
-  z-index: 0;
-  right: 10%;
-  top: 8%;
-  width: min(220px, 34vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--tema-acento);
-  box-shadow: 0 0 60px color-mix(in srgb, var(--tema-acento) 55%, transparent);
-  opacity: 0.9;
-}
-.murcielago {
-  position: absolute;
-  z-index: 1;
-  height: auto;
-}
-.calabazas {
-  position: absolute;
-  z-index: 1;
-  right: 5%;
-  bottom: 18px;
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-}
-.calabazas svg {
-  height: auto;
-}
-.calabaza__cara {
-  fill: #ffd36b;
-}
-:root[data-tema='claro'] .calabaza__cara {
-  fill: #2b1a05;
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema='oscuro']) .temporada--halloween .banner-tema__titulo {
+    text-shadow: none !important;
+  }
 }
 
 /* ── Fiestas patrias ── */
@@ -780,6 +747,9 @@
   .reloj {
     flex-basis: 100%;
   }
+  .reloj__texto {
+    flex-basis: 100%;
+  }
   .sello-padre {
     width: 260px;
     height: 180px;
@@ -794,16 +764,6 @@
   }
   .vaso {
     width: 140px;
-  }
-  .luna {
-    right: -10%;
-    top: auto;
-    bottom: -12%;
-    opacity: 0.5;
-  }
-  .calabazas {
-    transform: scale(0.7);
-    transform-origin: bottom right;
   }
   .temporada--halloween .banner-tema__texto {
     padding-bottom: 90px;
@@ -908,20 +868,11 @@
     animation: tema-brinco 5s ease-in-out infinite;
   }
 
-  /* Halloween */
-  .murcielago {
+  /* Halloween: el título parpadea como letrero viejo */
+  .temporada--halloween .banner-tema__titulo {
     animation:
-      tema-volar 7s ease-in-out infinite,
-      tema-aletear 0.35s ease-in-out infinite alternate;
-  }
-  .luna {
-    animation: tema-resplandor 4s ease-in-out infinite;
-  }
-  .calabaza__cara {
-    animation: tema-vela 2.2s steps(2, end) infinite;
-  }
-  .calabazas svg {
-    animation: tema-brinco 3.4s ease-in-out infinite;
+      tema-subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both,
+      tema-letrero 6s linear 1.2s infinite;
   }
   .franja-tema--halloween svg {
     animation: tema-aletear 0.5s ease-in-out infinite alternate;
@@ -1015,6 +966,31 @@
     background-position: 0% 0;
   }
 }
+@keyframes tema-letrero {
+  0%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--tema-acento) 55%, transparent);
+  }
+  42% {
+    opacity: 1;
+  }
+  43% {
+    opacity: 0.35;
+    text-shadow: none;
+  }
+  44% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.5;
+    text-shadow: none;
+  }
+  47% {
+    opacity: 1;
+    text-shadow: 0 0 26px color-mix(in srgb, var(--tema-acento) 70%, transparent);
+  }
+}
 @keyframes tema-subir {
   from {
     opacity: 0;
@@ -1047,29 +1023,9 @@
     transform: rotate(10deg);
   }
 }
-@keyframes tema-volar {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  25% {
-    translate: -24px -10px;
-  }
-  50% {
-    translate: 10px -18px;
-  }
-  75% {
-    translate: 22px 4px;
-  }
-}
 @keyframes tema-aletear {
   to {
     transform: scaleY(0.55);
-  }
-}
-@keyframes tema-resplandor {
-  50% {
-    box-shadow: 0 0 110px color-mix(in srgb, var(--tema-acento) 70%, transparent);
   }
 }
 @keyframes tema-vela {

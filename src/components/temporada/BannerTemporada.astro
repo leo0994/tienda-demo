@@ -11,6 +11,7 @@
  * Las ilustraciones son SVG con clases (t-acento, t-promo, t-oro…) para
  * que tomen los colores del tema en modo claro y oscuro.
  */
+import EscenaHalloween from './escenas/EscenaHalloween.astro';
 import EscenaNavidad from './escenas/EscenaNavidad.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
@@ -56,13 +57,6 @@ const corazones = Array.from({ length: 12 }, (_, i) => ({
   dur: 8 + (i % 4) * 2,
   retraso: -((i * 1.3) % 10),
 }));
-const murcielagos = [
-  { x: 52, y: 10, w: 56, d: 0 },
-  { x: 64, y: 26, w: 38, d: -1.2 },
-  { x: 44, y: 34, w: 32, d: -2.1 },
-  { x: 76, y: 14, w: 46, d: -0.6 },
-  { x: 86, y: 40, w: 28, d: -1.7 },
-];
 const flores = [
   { x: 3, y: 10, w: 80, d: 0 },
   { x: 9, y: 58, w: 54, d: -3 },
@@ -79,7 +73,6 @@ const faroles = [
   { c: '#ce1126', d: -0.4, y: 8 },
 ];
 const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
-const murcielago = 'M0 10Q5 0 10 6Q12 2 14 6Q16 2 18 6Q23 0 28 10Q22 8 18 12Q14 9 10 12Q6 8 0 10Z';
 ---
 
 {temas.map(({ id, c, enlace, tarjetas }) => (
@@ -89,38 +82,7 @@ const murcielago = 'M0 10Q5 0 10 6Q12 2 14 6Q16 2 18 6Q23 0 28 10Q22 8 18 12Q14 
         {/* ── Decoración de fondo ── */}
         {id === 'navidad' && <EscenaNavidad />}
 
-        {id === 'halloween' && (
-          <>
-            <svg class="telarana" viewBox="0 0 160 160" aria-hidden="true">
-              <g class="t-linea" fill="none" stroke-width="1">
-                <path d="M0 0L150 150M0 0L80 160M0 0L160 80M0 0L30 160M0 0L160 30" />
-                <path d="M10 40Q30 30 40 10M20 80Q55 60 80 20M30 120Q80 90 120 30" />
-              </g>
-            </svg>
-            <span class="luna" aria-hidden="true" />
-            {murcielagos.map((b) => (
-              <svg
-                class="murcielago"
-                viewBox="0 0 28 14"
-                aria-hidden="true"
-                style={`left:${b.x}%;top:${b.y}%;width:${b.w}px;animation-delay:${b.d}s`}
-              >
-                <path class="t-texto" d={murcielago} />
-              </svg>
-            ))}
-            <div class="calabazas" aria-hidden="true">
-              {[70, 96, 60].map((w, i) => (
-                <svg viewBox="0 0 60 52" style={`width:${w}px;animation-delay:${-i * 0.7}s`}>
-                  <rect x="27" y="0" width="6" height="12" rx="2" fill="#4c6b2f" />
-                  <ellipse class="t-calabaza" cx="18" cy="32" rx="16" ry="19" />
-                  <ellipse class="t-calabaza" cx="42" cy="32" rx="16" ry="19" />
-                  <ellipse class="t-acento" cx="30" cy="32" rx="14" ry="20" />
-                  <path class="calabaza__cara" d="M20 30l5-5 5 5zM32 30l5-5 5 5zM20 40q10 8 20 0" />
-                </svg>
-              ))}
-            </div>
-          </>
-        )}
+        {id === 'halloween' && <EscenaHalloween />}
 
         {id === 'patrias' && (
           <>
