@@ -293,45 +293,6 @@
 .temporada--patrias .especial__titulo {
   text-transform: uppercase;
 }
-.bandera-vertical {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 120px;
-  display: flex;
-}
-.bandera-vertical span {
-  flex: 1;
-  background: #002b7f;
-}
-.bandera-vertical span:nth-child(2),
-.bandera-vertical span:nth-child(4) {
-  flex: 0.6;
-  background: #ffffff;
-}
-.bandera-vertical span:nth-child(3) {
-  flex: 1.4;
-  background: #ce1126;
-}
-.faroles {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 5%;
-  display: flex;
-  gap: clamp(16px, 4vw, 56px);
-}
-.faroles svg {
-  width: 46px;
-  height: 96px;
-  transform-origin: 23px 0;
-}
-.farol__cuerpo {
-  stroke: var(--marca-texto);
-  stroke-width: 2;
-}
-.farol__luz {
-  opacity: 0.85;
-}
 .banner-tema__titulo--patrias {
   display: flex;
   align-items: flex-end;
@@ -743,6 +704,7 @@
   }
   .temporada--patrias .banner-tema__texto {
     padding-top: 84px;
+    padding-bottom: 170px;
   }
   .reloj {
     flex-basis: 100%;
@@ -770,17 +732,6 @@
   }
   .temporada--patrias .banner-tema {
     padding-left: calc(28px + var(--espacio-4));
-  }
-  .bandera-vertical {
-    width: 28px;
-  }
-  .faroles {
-    right: 4%;
-    gap: 10px;
-    opacity: 0.6;
-  }
-  .faroles svg:nth-child(n + 4) {
-    display: none;
   }
   .temporada--madre .banner-tema {
     padding: var(--espacio-4);
@@ -879,15 +830,10 @@
     animation-delay: calc(var(--i) * -0.12s);
   }
 
-  /* Fiestas patrias */
-  .faroles svg {
-    animation: tema-mecer 3s ease-in-out infinite;
-  }
-  .farol__luz {
-    animation: tema-vela 1.8s ease-in-out infinite;
-  }
-  .franja-tema--patrias {
-    background-size: 200% 100%;
+  /* Fiestas patrias: el 15 entra con un golpe y brilla */
+  .patrias__dia {
+    display: inline-block;
+    animation: tema-quince 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both;
   }
 
   /* Amor */
@@ -991,6 +937,12 @@
     text-shadow: 0 0 26px color-mix(in srgb, var(--tema-acento) 70%, transparent);
   }
 }
+@keyframes tema-quince {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-8deg);
+  }
+}
 @keyframes tema-subir {
   from {
     opacity: 0;
@@ -1026,20 +978,6 @@
 @keyframes tema-aletear {
   to {
     transform: scaleY(0.55);
-  }
-}
-@keyframes tema-vela {
-  50% {
-    opacity: 0.55;
-  }
-}
-@keyframes tema-mecer {
-  0%,
-  100% {
-    transform: rotate(-6deg);
-  }
-  50% {
-    transform: rotate(6deg);
   }
 }
 @keyframes tema-flotar {

@@ -13,6 +13,7 @@
  */
 import EscenaHalloween from './escenas/EscenaHalloween.astro';
 import EscenaNavidad from './escenas/EscenaNavidad.astro';
+import EscenaPatrias from './escenas/EscenaPatrias.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
@@ -65,13 +66,6 @@ const flores = [
   { x: 91, y: 52, w: 54, d: -5 },
   { x: 86, y: 74, w: 80, d: -8 },
 ];
-const faroles = [
-  { c: '#ce1126', d: 0, y: 0 },
-  { c: '#002b7f', d: -0.8, y: 14 },
-  { c: '#ce1126', d: -1.6, y: 4 },
-  { c: '#002b7f', d: -2.4, y: 18 },
-  { c: '#ce1126', d: -0.4, y: 8 },
-];
 const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
 ---
 
@@ -84,36 +78,7 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
 
         {id === 'halloween' && <EscenaHalloween />}
 
-        {id === 'patrias' && (
-          <>
-            <div class="bandera-vertical" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <div class="faroles" aria-hidden="true">
-              {faroles.map((f) => (
-                <svg viewBox="0 0 46 96" style={`margin-top:${f.y}px;animation-delay:${f.d}s`}>
-                  <line class="t-linea" x1="23" y1="0" x2="23" y2="20" />
-                  <rect class="t-oro" x="13" y="18" width="20" height="6" rx="2" />
-                  <rect
-                    x="5"
-                    y="24"
-                    width="36"
-                    height="50"
-                    rx="10"
-                    fill={f.c}
-                    class="farol__cuerpo"
-                  />
-                  <ellipse class="farol__luz" cx="23" cy="49" rx="8" ry="14" fill="#ffd36b" />
-                  <rect class="t-oro" x="13" y="74" width="20" height="6" rx="2" />
-                </svg>
-              ))}
-            </div>
-          </>
-        )}
+        {id === 'patrias' && <EscenaPatrias />}
 
         {id === 'amor' && (
           <>
