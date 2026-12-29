@@ -37,18 +37,22 @@ Astro (islas en Preact) · Firebase Authentication (solo Google; roles `admin` y
 
 ## Diseño
 
-Tokens por defecto (cada comercio puede cambiar el color de marca):
+Minimalista: el producto manda. Tokens por defecto (`src/styles/tokens.css`):
 
-| Token            | Valor                                      |
-| ---------------- | ------------------------------------------ |
-| Fondo oscuro     | `#0D0907`                                  |
-| Superficie       | `#1A1A1A`                                  |
-| Texto claro      | `#F7F5F0`                                  |
-| Color de marca   | `#C2A35A` (texto en modo claro: `#7A5F22`) |
-| Marca hover      | `#A88A45`                                  |
-| Texto secundario | `#A3A3A3`                                  |
+| Token            | Claro                        | Oscuro           |
+| ---------------- | ---------------------------- | ---------------- |
+| Fondo            | `#FBFAF8`                    | `#13110F`        |
+| Superficie       | `#FFFFFF`                    | `#1B1917`        |
+| Texto            | `#1B1815`                    | `#F4F1EC`        |
+| Texto secundario | `#67615A`                    | `#A9A29A`        |
+| Botón principal  | tinta `#1B1815`              | dorado `#C2A35A` |
+| Color de marca   | `#C2A35A` (texto: `#7A5F22`) | `#C2A35A`        |
 
-Tipografía: Barlow Condensed (títulos, mayúsculas) y Barlow (cuerpo). El color de marca se mantiene fijo en todos los temas de temporada (logo, nombre, línea del encabezado, precios); cada tema controla fondos, botones e ilustraciones. Modo claro y oscuro en todo.
+- **Color:** fondos casi neutros. El dorado de marca es un acento y no cambia con los temas; el tema se nota en el banner, los botones y los detalles.
+- **Letra:** Barlow en todo, sin mayúsculas sostenidas. Barlow Condensed solo en el nombre de la marca y el banner; cada tema puede cambiar la letra del banner.
+- **Un solo botón sólido por zona.** En las tarjetas de producto, agregar es un botón redondo discreto.
+- **Filas completas:** 5 productos por fila en computadora; en pantallas chicas las filas sueltas se deslizan de lado.
+- Modo claro y oscuro en todo, también en el encabezado y el pie.
 
 ## Dónde está cada cosa
 

@@ -112,7 +112,8 @@ const enMas = menuAdmin.filter((o) => !o.movil);
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    background: var(--encabezado-fondo);
+    background: var(--superficie);
+    border-right: 1px solid var(--borde);
     padding: var(--espacio-5) var(--espacio-3);
   }
   @media (min-width: 900px) {
@@ -135,17 +136,17 @@ const enMas = menuAdmin.filter((o) => !o.movil);
     gap: var(--espacio-3);
     padding: var(--espacio-3);
     border-radius: var(--radio);
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
     text-decoration: none;
     font-weight: 600;
   }
   .admin__lateral a:hover {
-    color: var(--encabezado-texto);
-    background: var(--negro-elevado);
+    color: var(--texto);
+    background: var(--superficie-hundida);
   }
   .admin__lateral a[aria-current='page'] {
-    color: var(--marca);
-    background: var(--negro-elevado);
+    color: var(--texto);
+    background: var(--superficie-hundida);
   }
   .admin__ver-tienda {
     font-size: 0.875rem;
@@ -166,8 +167,8 @@ const enMas = menuAdmin.filter((o) => !o.movil);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    background: var(--encabezado-fondo);
-    border-top: 2px solid var(--marca);
+    background: var(--superficie);
+    border-top: 1px solid var(--borde);
   }
   @media (min-width: 900px) {
     .admin__inferior {
@@ -180,13 +181,13 @@ const enMas = menuAdmin.filter((o) => !o.movil);
     align-items: center;
     gap: 2px;
     padding: var(--espacio-2) 0 var(--espacio-3);
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
     font-size: 0.75rem;
     font-weight: 600;
     text-decoration: none;
   }
   .admin__inferior a[aria-current='page'] {
-    color: var(--marca);
+    color: var(--marca-texto);
   }
   /* En el celular, el botón "volver arriba" sube para no tapar la barra */
   @media (max-width: 899px) {

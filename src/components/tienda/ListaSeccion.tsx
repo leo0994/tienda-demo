@@ -97,9 +97,11 @@ export default function ListaSeccion({
             {t('seccion.enOferta')}
           </label>
         </fieldset>
-        <button type="button" class="enlace-boton" onClick={limpiar}>
-          {t('seccion.limpiar')}
-        </button>
+        {(conStock || enOferta || precioMax < techo) && (
+          <button type="button" class="enlace-boton" onClick={limpiar}>
+            {t('seccion.limpiar')}
+          </button>
+        )}
       </aside>
 
       <div class="catalogo__resultados">

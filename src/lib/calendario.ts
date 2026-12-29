@@ -5,6 +5,7 @@
  * Las fechas se comparan como números AAAAMMDD (20261231): sin horas ni
  * husos no hay sorpresas.
  */
+import { partidos, type Partido } from '@/datos/partidos';
 import { definiciones, type Tema, type Temporada } from '@/temas/registro';
 import type { Calendario, EventoMovil } from '@/temas/tipos';
 
@@ -65,7 +66,10 @@ const eventos: Record<EventoMovil, (anio: number) => Date> = {
 };
 
 /** Las fechas de una regla cuando empieza en el año dado. */
-export function rangoDelAnio(regla: Calendario, anio: number): { desde: number; hasta: number } {
+export function rangoDelAnio(
+  regla: Exclude<Calendario, { tipo: 'partidos' }>,
+  anio: number,
+): { desde: number; hasta: number } {
   if (regla.tipo === 'movil') {
     const dia = eventos[regla.evento](anio);
     return {
@@ -89,6 +93,15 @@ export function calendario(desdeAnio: number, hastaAnio: number): Rango[] {
     .flatMap((d) => {
       const regla: Calendario | null = d.calendario;
       if (!regla) return [];
+      if (regla.tipo === 'partidos')
+        return partidos
+          .map((p) => fechaDePartido(p))
+          .filter((f) => f.getFullYear() >= desdeAnio && f.getFullYear() <= hastaAnio)
+          .map((f) => ({
+            tema: d.id,
+            desde: numero(masDias(f, -regla.antes)),
+            hasta: numero(f),
+          }));
       return Array.from({ length: hastaAnio - desdeAnio + 1 }, (_, i) => ({
         tema: d.id,
         ...rangoDelAnio(regla, desdeAnio + i),
@@ -113,6 +126,31 @@ export function proximoRango(tema: Tema, fecha: Date = hoyEnCostaRica()): Rango 
     calendario(anio - 1, anio + 1)
       .filter((r) => r.tema === tema && r.hasta >= hoy)
       .sort((a, b) => a.desde - b.desde)[0] ?? null
+  );
+}
+
+function fechaDePartido(p: Partido): Date {
+  const [anio, mes, dia] = p.fecha.split('-').map(Number) as [number, number, number];
+  return new Date(anio, mes - 1, dia);
+}
+
+/** El partido de hoy o el siguiente, con los días que faltan; null si no hay más. */
+export function proximoPartido(
+  fecha: Date = hoyEnCostaRica(),
+): { partido: Partido; dia: Date; faltan: number } | null {
+  const inicio = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+  return (
+    partidos
+      .map((partido) => {
+        const dia = fechaDePartido(partido);
+        return {
+          partido,
+          dia,
+          faltan: Math.round((dia.getTime() - inicio.getTime()) / 86_400_000),
+        };
+      })
+      .filter((p) => p.faltan >= 0)
+      .sort((a, b) => a.faltan - b.faltan)[0] ?? null
   );
 }
 

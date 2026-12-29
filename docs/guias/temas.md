@@ -17,11 +17,16 @@ Cada tema es **un archivo** en `src/temas/`. De ahí salen el selector, el calen
 | `calendario` | Fechas fijas, móviles (Pascua, Día del Padre, Black Friday) o a mano |
 | `prioridad`  | Quién gana si dos temas coinciden                                    |
 | `paleta`     | Colores claros y oscuros ([cómo elegirlos](paletas.md))              |
-| `letra`      | Tipografía de los títulos                                            |
+| `letra`      | Tipografía del título del banner                                     |
 | `forma`      | Qué tan redondas son las tarjetas y los botones                      |
 | `icono`      | Ícono de la barra de promos y del banner                             |
-| `cinta`      | Cinta de color sobre el encabezado                                   |
 | `contenido`  | Textos, sección especial, cuenta regresiva y colección de productos  |
+
+## Fútbol: días de partido
+
+El tema Fútbol lee la lista de `src/datos/partidos.ts`. Entra el día antes de cada partido, se va al terminar el día y el banner dice cuál es ("Clásico nacional · mañana"). Para sumar un partido, agregá una línea con la fecha y el nombre en los dos idiomas y publicá.
+
+Usá el nombre del evento, no el de los equipos: los nombres y escudos de los clubes son marcas y necesitan permiso para publicidad.
 
 ## Archivos del banner
 

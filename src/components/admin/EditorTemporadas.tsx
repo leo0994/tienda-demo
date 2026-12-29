@@ -207,8 +207,7 @@ export default function EditorTemporadas({ idioma, modoDemo, temas, inicial }: P
               '--mb-sobre': p.sobreAcento,
               '--mb-texto': p.texto,
               '--mb-sec': p.secundario,
-              '--mb-promo': p.promo,
-              '--mb-sobre-promo': p.sobrePromo,
+              '--mb-superficie': p.superficie,
               '--mb-fuente': tema.fuente,
             }}
           >

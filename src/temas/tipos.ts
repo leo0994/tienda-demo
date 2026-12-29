@@ -33,7 +33,9 @@ export interface Paleta {
 export type Calendario =
   | { tipo: 'fijo'; desde: [mes: number, dia: number]; hasta: [mes: number, dia: number] }
   /** Fechas que cambian cada año: días antes y después de un evento. */
-  | { tipo: 'movil'; evento: EventoMovil; antes: number; despues: number };
+  | { tipo: 'movil'; evento: EventoMovil; antes: number; despues: number }
+  /** Días de partido (src/datos/partidos.ts), desde unos días antes. */
+  | { tipo: 'partidos'; antes: number };
 
 export type EventoMovil = 'pascua' | 'dia-del-padre' | 'black-friday';
 
@@ -81,9 +83,9 @@ export interface DefinicionTema {
   };
   /** Carácter de las formas: esquinas (px) y botones. */
   forma: { radio: number; boton: number };
+  /** Qué parte del alto del video se ve cuando el banner lo recorta (0% arriba, 100% abajo). */
+  encuadre?: string;
   /** Trazos del ícono, sobre una grilla de 24. */
   icono: string;
-  /** Fondo CSS de la cinta fina sobre el encabezado. */
-  cinta: string;
   contenido: ContenidoTemporada;
 }

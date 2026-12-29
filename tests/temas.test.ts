@@ -4,6 +4,7 @@ import {
   diasHasta,
   hoyEnCostaRica,
   pascua,
+  proximoPartido,
   proximoRango,
   rangoDelAnio,
   temaPorFecha,
@@ -59,9 +60,20 @@ describe('temas de temporada', () => {
     expect(temaPorFecha(hoyEnCostaRica(new Date('2026-10-01T06:30:00Z')))).toBe('halloween');
   });
 
-  it('fútbol solo se activa a mano', () => {
-    expect(proximoRango('futbol', new Date(2026, 5, 15))).toBeNull();
+  it('fútbol se activa el día antes y el día de cada partido', () => {
+    expect(temaPorFecha(new Date(2027, 1, 26))).toBe('verano');
+    expect(temaPorFecha(new Date(2027, 1, 27))).toBe('futbol'); // víspera del clásico
+    expect(temaPorFecha(new Date(2027, 1, 28))).toBe('futbol');
+    expect(temaPorFecha(new Date(2027, 2, 1))).toBe('verano');
+    expect(temaPorFecha(new Date(2027, 4, 23))).toBe('futbol'); // final
     expect(proximoRango('navidad', new Date(2027, 0, 3))?.desde).toBe(20261201);
+  });
+
+  it('anuncia el próximo partido y cuánto falta', () => {
+    expect(proximoPartido(new Date(2027, 1, 28, 20))?.faltan).toBe(0);
+    expect(proximoPartido(new Date(2027, 1, 27))?.partido.nombre.es).toBe('Clásico nacional');
+    expect(proximoPartido(new Date(2027, 2, 1))?.partido.fecha).toBe('2027-04-18');
+    expect(proximoPartido(new Date(2030, 0, 1))).toBeNull();
   });
 
   it('cada tema tiene sus videos y su imagen de respaldo', () => {

@@ -1,5 +1,5 @@
 ---
-/** Círculo de sección de "Comprá por sección" (wireframe Inicio). */
+/** Cuadro de sección de "Comprá por sección" (wireframe Inicio). */
 import ImagenProducto from '@/components/tienda/ImagenProducto';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn } from '@/i18n/utils';
@@ -29,7 +29,6 @@ const nombre = textoEn(seccion.nombre, idioma);
   .tarjeta-seccion {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--espacio-2);
     color: var(--texto);
     text-decoration: none;
@@ -37,15 +36,9 @@ const nombre = textoEn(seccion.nombre, idioma);
   .tarjeta-seccion__circulo {
     display: block;
     width: 100%;
-    max-width: 120px;
     aspect-ratio: 1;
-    border-radius: 50%;
+    border-radius: var(--radio-grande);
     overflow: hidden;
-    border: 3px solid transparent;
-    transition: border-color 0.15s;
-  }
-  .tarjeta-seccion:hover .tarjeta-seccion__circulo {
-    border-color: var(--marca);
   }
   .tarjeta-seccion__circulo :global(svg) {
     display: block;
@@ -53,10 +46,7 @@ const nombre = textoEn(seccion.nombre, idioma);
     height: 100%;
   }
   .tarjeta-seccion__nombre {
-    font-family: var(--fuente-titulos);
-    font-weight: 700;
-    font-size: 1.125rem;
-    text-transform: uppercase;
+    font-weight: 600;
     text-align: center;
   }
 </style>

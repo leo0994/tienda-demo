@@ -11,6 +11,7 @@
  */
 import FondoVideo from './FondoVideo.astro';
 import IconoTema from './IconoTema.astro';
+import ImagenProducto from '@/components/tienda/ImagenProducto';
 import { contenidoTemporadas } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
@@ -32,17 +33,19 @@ function precioDe(id?: string) {
   if (!p) return null;
   const min = Math.min(...p.presentaciones.map(precioFinal));
   return {
-    nombreProducto: tx(p.nombre),
+    imagen: p,
     precio: formatoColones(min, idioma),
     url: `/${idioma}/tienda/producto/${p.id}/`,
   };
 }
 
-const temas = definiciones.map(({ id }) => {
+const temas = definiciones.map(({ id, calendario }) => {
   const c = contenidoTemporadas[id];
   return {
     id,
     c,
+    // Fútbol: el navegador escribe cuál es el próximo partido
+    porPartidos: calendario?.tipo === 'partidos',
     enlace: c.enlace.startsWith('#') ? c.enlace : `/${idioma}/tienda/${c.enlace}`,
     tarjetas: c.especial.tarjetas.map((k) => ({ ...k, ...precioDe(k.producto) })),
   };
@@ -51,7 +54,7 @@ const temas = definiciones.map(({ id }) => {
 
 <span hidden data-banner-temporadas data-modo-demo={obtenerConfig().modoDemo ? 'si' : 'no'}></span>
 
-{temas.map(({ id, c, enlace, tarjetas }) => (
+{temas.map(({ id, c, enlace, tarjetas, porPartidos }) => (
   <div class="temporada" data-solo-temporada={id}>
     <section class="banner-cine" aria-labelledby={`banner-${id}`}>
       <FondoVideo tema={id} idioma={idioma} />
@@ -60,7 +63,9 @@ const temas = definiciones.map(({ id }) => {
           <p class="banner-cine__etiqueta">
             <IconoTema tema={id} />
             {tx(c.etiqueta)}
-            {tx(c.fechas) !== tx(c.etiqueta) && <span>{tx(c.fechas)}</span>}
+            {tx(c.fechas) !== tx(c.etiqueta) && (
+              <span data-partido={porPartidos ? idioma : undefined}>{tx(c.fechas)}</span>
+            )}
           </p>
           <h1 id={`banner-${id}`} class="banner-cine__titulo" data-texto-temporada={`${id}.titulo`}>
             {tx(c.titulo)}
@@ -104,21 +109,20 @@ const temas = definiciones.map(({ id }) => {
         {tx(c.especial.titulo)}
       </h2>
       <ol class={`especial__grilla especial__grilla--${tarjetas.length}`} role="list">
-        {tarjetas.map((k, i) => {
+        {tarjetas.map((k) => {
           const Tag = k.url ? 'a' : 'div';
           return (
-            <li
-              style={`--i:${i};--recorte:${Math.round(56 + (i * 44) / Math.max(1, tarjetas.length - 1))}%`}
-            >
+            <li>
               <Tag class="tarjeta-tema" href={k.url}>
-                <span class="tarjeta-tema__foto" aria-hidden="true" />
+                {k.imagen && (
+                  <span class="tarjeta-tema__foto" aria-hidden="true">
+                    <ImagenProducto producto={k.imagen} alt="" />
+                  </span>
+                )}
                 <span class="tarjeta-tema__cuerpo">
                   {k.etiqueta && <span class="tarjeta-tema__etiqueta">{tx(k.etiqueta)}</span>}
                   <strong class="tarjeta-tema__nombre">{tx(k.nombre)}</strong>
                   <span class="tarjeta-tema__detalle">{tx(k.detalle)}</span>
-                  {k.nombreProducto && (
-                    <span class="tarjeta-tema__producto">{k.nombreProducto}</span>
-                  )}
                   {k.precio && (
                     <span class="tarjeta-tema__precio">
                       {t('temporada.desde')} {k.precio}
@@ -135,7 +139,7 @@ const temas = definiciones.map(({ id }) => {
 ))}
 
 <script>
-  import { hoyEnCostaRica } from '@/lib/calendario';
+  import { hoyEnCostaRica, proximoPartido } from '@/lib/calendario';
 
   // Textos editados en Panel → Temas. En la demo, los de la burbuja del
   // visitante (si entró a la demo); en una tienda real, los públicos, y
@@ -152,6 +156,22 @@ const temas = definiciones.map(({ id }) => {
       .then((m) => m.escucharTemporadasPublicas())
       .then(() => import('@/lib/temporadasEnVivo'));
   }
+
+  // Próximo partido: "Clásico nacional · hoy", "… · mañana" o la fecha
+  document.querySelectorAll<HTMLElement>('[data-partido]').forEach((el) => {
+    const idioma = el.dataset.partido === 'en' ? 'en' : 'es';
+    const p = proximoPartido();
+    if (!p) return;
+    const cuando =
+      p.faltan < 2
+        ? new Intl.RelativeTimeFormat(idioma, { numeric: 'auto' }).format(p.faltan, 'day')
+        : new Intl.DateTimeFormat(idioma === 'es' ? 'es-CR' : 'en', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          }).format(p.dia);
+    el.textContent = `${p.partido.nombre[idioma]} · ${cuando}`;
+  });
 
   // Cuenta regresiva: días (y horas y minutos en Halloween). Corre en el
   // navegador porque la página es estática y la fecha cambia cada día.

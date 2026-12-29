@@ -6,6 +6,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Rediseño minimalista de toda la app: encabezado de dos filas (antes cinco franjas), paleta neutra con el dorado como acento, títulos sin mayúsculas, tarjetas sin caja y un botón redondo para agregar.
+- Mejor uso del espacio: 5 productos por fila sin huecos, 7 secciones a lo ancho, pasos en una sola franja y filas que se deslizan en el celular.
+- El encabezado, el menú y el pie siguen el modo claro u oscuro.
+- Ilustraciones nuevas de los productos: envases sobre fondo neutro, con botella, lata o bolsa según el producto. Las ofertas muestran el porcentaje de descuento.
+- El tema Fútbol se activa solo el día antes y el día de cada partido (`src/datos/partidos.ts`) y el banner anuncia cuál es.
+
 ### Corregido
 
 - En el celular, el encabezado de la tienda vuelve a quedar en una fila: menú, marca y carrito.
