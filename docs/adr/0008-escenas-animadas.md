@@ -34,6 +34,6 @@ Las partículas usan sprites: cada forma se dibuja una vez y luego solo se copia
 
 ## Actualización: rendimiento y zona del texto
 
-- **La zona del texto se cubre con un velo, no con una máscara sobre la escena.** Con la máscara, el navegador la recalcula en cada cuadro: sin tarjeta gráfica bajaba de 60 a 44 fps. El velo lleva el mismo fondo del banner, no se mueve y se pinta una sola vez.
+- **El texto va encima de un paisaje continuo.** Antes un velo tapaba la escena detrás del texto y el banner se veía partido en dos. Ahora lo quieto (montañas, suelo) va de lado a lado, lo que se mueve rodea al texto por arriba y por abajo, y las partículas del canvas se borran donde hay letras con una mancha que se dibuja una sola vez. Una máscara de CSS sobre la escena quedó descartada: se recalcula en cada cuadro.
 - **Lo quieto y lo que se mueve van en capas distintas.** Animar algo dentro de un SVG obliga a repintar el SVG entero; por eso el árbol, la casa y las rosas tienen su propio SVG y las luces van en otro encima.
 - **Bucle de 12 s.** Toda duración es 12 s o una fracción exacta, así el último cuadro es igual al primero.
