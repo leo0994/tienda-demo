@@ -13,5 +13,6 @@ Un ADR explica **por qué** se tomó una decisión técnica, para no tener que r
 | [0007](0007-modelo-de-datos.md)              | Presentaciones dentro del producto e inventario aparte        | Aceptada                |
 | [0008](0008-escenas-animadas.md)             | Escenas por capas: SVG con CSS y canvas solo para partículas  | Reemplazada por la 0009 |
 | [0009](0009-banners-de-video.md)             | Banners de video propios y registro de temas                  | Aceptada                |
+| [0010](0010-demo-sin-servidor.md)            | La demo sigue en el navegador si el servidor no responde      | Aceptada                |
 
 Para uno nuevo, copiá [la plantilla](0000-plantilla.md) con el siguiente número.

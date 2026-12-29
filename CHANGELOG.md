@@ -20,6 +20,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- En el celular, las tarjetas de pago, seguimiento y detalle del pedido ya no se salen de la pantalla.
+- La demo ya no falla al pedir si el servidor no responde: cotizar, pedir, administrar y entregar funcionan dentro del navegador con las mismas reglas (ADR-0010).
 - En el celular, el encabezado de la tienda vuelve a quedar en una fila: menú, marca y carrito.
 
 ### Agregado

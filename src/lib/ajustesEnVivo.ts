@@ -24,8 +24,43 @@ export function productoVisible(producto: Producto): Producto {
   return conAjustes(producto, ajustes.value);
 }
 
+/**
+ * Si la demo corre en el navegador (ADR-0010), los cambios salen de ahí.
+ * servidor.ts y Firebase se importan solo cuando hacen falta.
+ */
+async function burbujaLocal() {
+  const servidor = await import('@/lib/servidor');
+  if (!servidor.motorLocal() && !servidor.localVigente()) return null;
+  return servidor.activarLocal();
+}
+
+let localConectado = false;
+async function escucharLocal(): Promise<boolean> {
+  const local = await burbujaLocal();
+  if (!local) return false;
+  if (!localConectado) {
+    localConectado = true;
+    local.escucharCambios((d) => {
+      ajustes.value = new Map(Object.entries(d.productos));
+      ajustesSecciones.value = new Map(Object.entries(d.secciones));
+      ajustesTemporadas.value = new Map(Object.entries(d.temporadas));
+    });
+  }
+  return true;
+}
+
+/** Guarda en la demo local; false si hay servidor y le toca a Firestore. */
+async function guardadoLocal(
+  ...cambio: Parameters<typeof import('@/lib/demoLocal').guardarCambio>
+): Promise<boolean> {
+  if (!(await escucharLocal())) return false;
+  (await burbujaLocal())!.guardarCambio(...cambio);
+  return true;
+}
+
 let iniciado = false;
 export async function escucharBurbuja(): Promise<void> {
+  if (await escucharLocal()) return;
   if (iniciado) return;
   iniciado = true;
   const [{ onAuthStateChanged }, { collection, onSnapshot }, { auth, db }] = await Promise.all([
@@ -84,6 +119,7 @@ if (typeof window !== 'undefined') {
  * en una tienda real, al catálogo (las reglas solo dejan al admin real).
  */
 export async function guardarProducto(producto: Producto, modoDemo: boolean): Promise<void> {
+  if (modoDemo && (await guardadoLocal('productos', producto.id, producto))) return;
   const [{ doc, setDoc }, { auth, db }] = await Promise.all([
     import('firebase/firestore'),
     import('@/lib/firebase'),
@@ -98,6 +134,7 @@ export async function guardarProducto(producto: Producto, modoDemo: boolean): Pr
 
 /** Quita los cambios del visitante y vuelve al producto original (solo demo). */
 export async function restaurarProducto(id: string): Promise<void> {
+  if (await guardadoLocal('productos', id, null)) return;
   const [{ deleteDoc, doc }, { auth, db }] = await Promise.all([
     import('firebase/firestore'),
     import('@/lib/firebase'),
@@ -109,6 +146,7 @@ export async function restaurarProducto(id: string): Promise<void> {
 
 /** Guarda una sección: en la demo, en la burbuja; en una tienda real, en `secciones`. */
 export async function guardarSeccion(seccion: Seccion, modoDemo: boolean): Promise<void> {
+  if (modoDemo && (await guardadoLocal('secciones', seccion.id, seccion))) return;
   const [{ doc, setDoc }, { auth, db }] = await Promise.all([
     import('firebase/firestore'),
     import('@/lib/firebase'),
@@ -122,6 +160,7 @@ export async function guardarSeccion(seccion: Seccion, modoDemo: boolean): Promi
 }
 
 export async function restaurarSeccion(id: string): Promise<void> {
+  if (await guardadoLocal('secciones', id, null)) return;
   const [{ deleteDoc, doc }, { auth, db }] = await Promise.all([
     import('firebase/firestore'),
     import('@/lib/firebase'),
@@ -140,6 +179,7 @@ export async function guardarTemporada(
   textos: TextosTemporada,
   modoDemo: boolean,
 ): Promise<void> {
+  if (modoDemo && (await guardadoLocal('temporadas', tema, textos))) return;
   const [{ doc, setDoc }, { auth, db }] = await Promise.all([
     import('firebase/firestore'),
     import('@/lib/firebase'),
@@ -154,6 +194,7 @@ export async function guardarTemporada(
 
 /** Vuelve a los textos originales del tema (borra la edición de la burbuja). */
 export async function restaurarTemporada(tema: string): Promise<void> {
+  if (await guardadoLocal('temporadas', tema, null)) return;
   const [{ deleteDoc, doc }, { auth, db }] = await Promise.all([
     import('firebase/firestore'),
     import('@/lib/firebase'),
