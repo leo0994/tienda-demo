@@ -100,7 +100,7 @@ const conAmbiente = app === 'cliente' || app === 'portada';
   </head>
   <body id="inicio">
     {/* Lo que flota por toda la tienda; el panel y la moto se quedan sobrios */}
-    {conAmbiente && <canvas class="ambiente" data-ambiente aria-hidden="true" />}
+    {conAmbiente && <canvas class="ambiente" data-ambiente="fondo" aria-hidden="true" />}
     <Encabezado idioma={idioma} conVerDemo={conVerDemo} app={app} />
     <main>
       <slot />
@@ -108,8 +108,8 @@ const conAmbiente = app === 'cliente' || app === 'portada';
     {conAmbiente && <Paisaje />}
     <Pie idioma={idioma} conWhatsApp={app === 'cliente'} />
     <script>
-      const lienzo = document.querySelector<HTMLCanvasElement>('[data-ambiente]');
-      if (lienzo) void import('@/lib/ambiente').then((m) => m.iniciarAmbiente(lienzo));
+      const lienzos = document.querySelectorAll<HTMLCanvasElement>('[data-ambiente]');
+      if (lienzos.length) void import('@/lib/ambiente').then((m) => m.iniciarAmbiente(lienzos));
     </script>
     <script>
       // PWA: se puede instalar en el celular (public/sw.js)

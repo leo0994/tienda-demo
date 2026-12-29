@@ -15,6 +15,17 @@ import { definiciones, temas } from '../src/temas/registro';
 const paletas = Object.fromEntries(definiciones.map((d) => [d.id, d.paleta]));
 
 describe('temas de temporada', () => {
+  it('cada tema tiene su propio elenco: ningún dibujo se repite', () => {
+    const dibujos = definiciones.flatMap(({ ambiente: a }) => [
+      a.cuelga,
+      a.vuela,
+      a.asoma,
+      a.salta,
+      a.brota,
+    ]);
+    expect(new Set(dibujos).size).toBe(dibujos.length);
+  });
+
   it('elige el tema según la fecha', () => {
     expect(temaPorFecha(new Date(2026, 11, 26))).toBe('navidad');
     expect(temaPorFecha(new Date(2027, 0, 3))).toBe('navidad'); // cruza el año

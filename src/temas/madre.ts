@@ -39,7 +39,14 @@ export const madre = {
   },
   letra: { familia: "'Cormorant Garamond', serif", peso: 700, escala: 1.12 },
   forma: { radio: 18, boton: 999 },
-  ambiente: { forma: 'petalo', colores: ['#f2a3c1', '#d86a98', '#9cc79a'] },
+  ambiente: {
+    cuelga: 'margarita',
+    vuela: 'mariposa',
+    movimiento: 'cruza',
+    asoma: 'taza',
+    salta: 'petalo',
+    brota: 'tulipan',
+  },
   icono:
     '<circle cx="12" cy="9" r="2.2"/><path d="M12 6.800c-1-3 2.5-4.5 3-1.5 3-.8 4 3 1.2 3.7 2 2.3-1.2 4.6-2.9 2.3-.8 2.9-4.6 2.4-3.7-.6-3 .5-4-3.2-1-3.900M12 13v8M12 18c2-2.5 4-2.5 5.5-2.5-.5 2-2.5 3.5-5.5 3.5"/>',
   contenido: {

@@ -45,7 +45,14 @@ export const futbol = {
   },
   forma: { radio: 8, boton: 6 },
   encuadre: '40%', // la bola sube: se deja aire arriba
-  ambiente: { forma: 'papelillo', colores: ['#35b04a', '#ffffff', '#f2c230'] },
+  ambiente: {
+    cuelga: 'bufanda',
+    vuela: 'balon',
+    movimiento: 'rebota',
+    asoma: 'trofeo',
+    salta: 'papelCancha',
+    brota: 'tarjeta',
+  },
   icono:
     '<circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.400H9.700l-1.5-4.400zM12 3v5M20.5 9.5l-4.7 1.300M17.5 19l-3.2-3.800M6.5 19l3.2-3.800M3.5 9.5l4.7 1.3"/>',
   contenido: {

@@ -38,7 +38,14 @@ export const halloween = {
   },
   letra: { familia: "'Cinzel', serif", peso: 700, escala: 0.92, espaciado: '0.01em' },
   forma: { radio: 6, boton: 6 },
-  ambiente: { forma: 'hoja', colores: ['#f08a24', '#c4511b', '#8e5bc4'] },
+  ambiente: {
+    cuelga: 'arana',
+    vuela: 'murcielago',
+    movimiento: 'cruza',
+    asoma: 'fantasma',
+    salta: 'calabaza',
+    brota: 'ojos',
+  },
   icono:
     '<path d="M12 6c-1.5-1.5-8-2-8 5.5S8 20 12 20s8-1 8-8.5S13.5 4.5 12 6z"/><path d="M12 6c0-2 .5-3 2-3.5M8.5 11l1.5 2H7zM15.5 11l1.5 2h-3zM8 16c2.5 1.5 5.5 1.5 8 0"/>',
   contenido: {

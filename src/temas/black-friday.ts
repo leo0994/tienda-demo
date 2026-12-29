@@ -44,7 +44,14 @@ export const blackFriday = {
     espaciado: '-0.02em',
   },
   forma: { radio: 4, boton: 2 },
-  ambiente: { forma: 'destello', colores: ['#e4b65c', '#c9973a', '#f3d590'] },
+  ambiente: {
+    cuelga: 'etiqueta',
+    vuela: 'destello',
+    movimiento: 'cae',
+    asoma: 'bolsa',
+    salta: 'porciento',
+    brota: 'rayo',
+  },
   icono:
     '<path d="M20.5 13 13 20.5a1.5 1.5 0 0 1-2.1 0L3.5 13V3.5H13l7.5 7.400a1.5 1.5 0 0 1 0 2.100z"/><circle cx="8" cy="8" r="1.4"/>',
   contenido: {

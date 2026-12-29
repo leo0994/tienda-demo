@@ -39,7 +39,14 @@ export const padre = {
   },
   letra: { familia: "'Zilla Slab', serif", peso: 700 },
   forma: { radio: 8, boton: 8 },
-  ambiente: { forma: 'brasa', sube: true, colores: ['#f28a1e', '#e0561b', '#f7c04a'] },
+  ambiente: {
+    cuelga: 'chorizo',
+    vuela: 'brasa',
+    movimiento: 'sube',
+    asoma: 'jarra',
+    salta: 'chispa',
+    brota: 'llama',
+  },
   icono:
     '<path d="M4 11h16a8 8 0 0 1-16 0zM8.5 18 6 21.5M15.5 18l2.5 3.5M3 11h18M8.5 7.5c-1-1.5 1-2 0-3.5M12 7.5c-1-1.5 1-2 0-3.5M15.5 7.5c-1-1.5 1-2 0-3.5"/>',
   contenido: {

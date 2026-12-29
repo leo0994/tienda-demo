@@ -49,7 +49,7 @@ Con color y movimiento, pero ordenado: el producto manda. Tokens por defecto (`s
 | Pie              | turquesa profundo `#0D4347`  | igual     |
 
 - **Color:** el dorado de marca no cambia con los temas. Cada tema pinta fondos, botones, franja de ofertas y pie; cada sección tiene su color (`ImagenProducto`).
-- **Movimiento:** corre siempre, salvo con "reducir movimiento" del sistema. En la tienda hay ambiente (`src/lib/ambiente.ts`), envases con vida y paisaje en el pie; nada se mueve detrás de un texto. El panel y la app del repartidor quedan sobrios: solo animaciones que avisan algo.
+- **Movimiento:** corre siempre, salvo con "reducir movimiento" del sistema. En la tienda cada parte tiene su animación con el elenco del tema (`src/lib/ambiente`, componente `Zona.astro`), envases con vida y paisaje en el pie; nada se mueve detrás de un texto. El panel y la app del repartidor quedan sobrios: solo animaciones que avisan algo.
 - **Letra:** Barlow en todo, sin mayúsculas sostenidas. Barlow Condensed solo en el nombre de la marca y el banner; cada tema puede cambiar la letra del banner.
 - **Un solo botón sólido por zona.** En las tarjetas de producto, agregar es un botón redondo discreto.
 - **Filas completas:** 5 productos por fila en computadora; en pantallas chicas las filas sueltas se deslizan de lado.

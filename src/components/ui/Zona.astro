@@ -1,0 +1,18 @@
+---
+/**
+ * El lienzo de una parte de la página (src/lib/ambiente). Va como primer
+ * hijo de un elemento con la clase "zona" y queda detrás del contenido.
+ */
+interface Props {
+  modo: 'guirnalda' | 'productos' | 'ofertas' | 'brota' | 'cielo' | 'seccion';
+  seccion?: string;
+}
+const { modo, seccion } = Astro.props;
+---
+
+<canvas
+  class:list={['zona__lienzo', `zona__lienzo--${modo}`]}
+  data-ambiente={modo}
+  data-seccion={seccion}
+  aria-hidden="true"
+></canvas>

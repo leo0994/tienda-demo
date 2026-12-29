@@ -39,7 +39,14 @@ export const semanaSanta = {
   },
   letra: { familia: "'Fraunces', serif", peso: 600, espaciado: '-0.01em' },
   forma: { radio: 12, boton: 10 },
-  ambiente: { forma: 'hoja', colores: ['#8fae5a', '#6f9147', '#d9b35c'] },
+  ambiente: {
+    cuelga: 'palma',
+    vuela: 'paloma',
+    movimiento: 'cruza',
+    asoma: 'empanada',
+    salta: 'espiga',
+    brota: 'guaria',
+  },
   icono:
     '<path d="M4 15c0-5 4-8 8-8s8 3 8 8c0 1.5-1 2.5-2.5 2.5h-11C5 17.5 4 16.5 4 15zM8.5 9l1.5 3M12 7.5l1.5 3M15.5 9l1.2 2.5"/>',
   contenido: {

@@ -8,6 +8,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Cada parte de la tienda tiene su propia animación y cada tema su propio elenco, sin repetir dibujos: guirnalda sobre las secciones, personajes que se asoman detrás de los productos, puñados que saltan en las ofertas, brotes en los últimos agregados y vuelo sobre la calle del pie.
+- Las páginas de sección llevan su color y lo suyo en movimiento: hielo y limón en licores, uvas en vinos, chapas en cervezas.
 - Más color: base terracota, turquesa y dorado, fondos con el tono de cada tema, un color por sección, franja de ofertas y pie a todo color. En el panel, un color por cifra.
 - Movimiento en toda la tienda: algo del tema flota detrás del contenido (nieve, corazones, papelillos, burbujas…) sin pasar por los textos; los envases brillan, burbujean o sueltan vapor; la moto recorre los pasos y pasa por la calle del pie.
 - Las animaciones corren siempre: se quitó el botón de pausa. Quien pidió "reducir movimiento" en su sistema ve todo quieto.
