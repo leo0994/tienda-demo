@@ -21,7 +21,7 @@ import EscenaPatrias from './escenas/EscenaPatrias.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
-import { obtenerProductos } from '@/lib/catalogo';
+import { obtenerConfig, obtenerProductos } from '@/lib/catalogo';
 import { formatoColones, precioFinal } from '@/lib/modelo';
 
 interface Props {
@@ -58,6 +58,8 @@ const temas = orden.map((id) => {
 // Partículas con posiciones fijas (mismo HTML en cada build)
 ---
 
+<span hidden data-banner-temporadas data-modo-demo={obtenerConfig().modoDemo ? 'si' : 'no'}></span>
+
 {temas.map(({ id, c, enlace, tarjetas }) => (
   <div class={`temporada temporada--${id}`} data-solo-temporada={id}>
     <section class="contenedor" aria-labelledby={`banner-${id}`}>
@@ -86,24 +88,30 @@ const temas = orden.map((id) => {
               <span class="patrias__resto">
                 {t('temporada.patrias.mes')}
                 <br />
-                {tx(c.titulo)}
+                <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
               </span>
             </h1>
           ) : (
             <h1 id={`banner-${id}`} class="banner-tema__titulo">
-              {tx(c.titulo)}
+              <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
             </h1>
           )}
           {id === 'padre' ? (
             <p class="banner-tema__sub banner-tema__sub--padre">
               <span aria-hidden="true" />
-              {tx(c.subtitulo)}
+              <span data-texto-temporada={`${id}.subtitulo`}>{tx(c.subtitulo)}</span>
             </p>
           ) : (
-            <p class="banner-tema__sub">{tx(c.subtitulo)}</p>
+            <p class="banner-tema__sub" data-texto-temporada={`${id}.subtitulo`}>
+              {tx(c.subtitulo)}
+            </p>
           )}
           <div class="banner-tema__acciones">
-            <a class="boton-principal-grande banner-tema__boton" href={enlace}>
+            <a
+              class="boton-principal-grande banner-tema__boton"
+              href={enlace}
+              data-texto-temporada={`${id}.boton`}
+            >
               {tx(c.boton)}
             </a>
             {c.cuenta?.conHoras && (
@@ -174,6 +182,22 @@ const temas = orden.map((id) => {
 ))}
 
 <script>
+  // Textos editados en Panel → Temas. En la demo, los de la burbuja del
+  // visitante (si entró a la demo); en una tienda real, los públicos, y
+  // solo si hay un tema activo (fuera de temporada no se carga Firebase).
+  const modoDemo = document.querySelector<HTMLElement>('[data-banner-temporadas]')?.dataset
+    .modoDemo;
+  const hayTema = document.documentElement.dataset.temporada !== 'clasico';
+  if (modoDemo === 'si' && localStorage.getItem('demoActiva') === 'si') {
+    void import('@/lib/ajustesEnVivo')
+      .then((m) => m.escucharBurbuja())
+      .then(() => import('@/lib/temporadasEnVivo'));
+  } else if (modoDemo === 'no' && hayTema) {
+    void import('@/lib/ajustesEnVivo')
+      .then((m) => m.escucharTemporadasPublicas())
+      .then(() => import('@/lib/temporadasEnVivo'));
+  }
+
   // Tarjetas que se inclinan hacia el mouse, con un reflejo que lo sigue
   if (
     matchMedia('(pointer: fine)').matches &&

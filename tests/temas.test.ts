@@ -48,3 +48,22 @@ describe('contenido de las temporadas', () => {
     }
   });
 });
+
+describe('textos editables de los temas', () => {
+  it('pide los dos idiomas y respeta el largo máximo', async () => {
+    const { contenidoTemporadas, textosDe, validarTextosTemporada } =
+      await import('../src/datos/temporadas');
+    const base = textosDe(contenidoTemporadas.navidad);
+    expect(validarTextosTemporada(base)).toEqual({});
+    const mal = { ...base, titulo: { es: '', en: 'x'.repeat(41) } };
+    expect(validarTextosTemporada(mal)).toEqual({ 'titulo.es': 'vacio', 'titulo.en': 'largo' });
+  });
+
+  it('los textos originales de todos los temas son válidos', async () => {
+    const { contenidoTemporadas, textosDe, validarTextosTemporada } =
+      await import('../src/datos/temporadas');
+    for (const c of Object.values(contenidoTemporadas)) {
+      expect(validarTextosTemporada(textosDe(c))).toEqual({});
+    }
+  });
+});
