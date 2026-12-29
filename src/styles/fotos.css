@@ -1,0 +1,133 @@
+/* Productos en 3D: el render va sobre un telón de estudio del color de la sección */
+.foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 62% 16% at 50% 91%,
+      color-mix(in srgb, var(--tono) 34%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle at 50% 34%,
+      color-mix(in srgb, var(--tono) calc(var(--tinte) * 0.35), var(--superficie)),
+      color-mix(in srgb, var(--tono) calc(var(--tinte) * 1.7), var(--superficie)) 78%
+    );
+}
+.foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* La vitrina de una sección: uno al frente y dos detrás */
+.foto--trio img {
+  position: absolute;
+  inset: auto;
+  width: 78%;
+  height: 78%;
+}
+.foto--trio .foto__centro {
+  bottom: 2%;
+  left: 11%;
+}
+.foto--trio .foto__izq {
+  bottom: 13%;
+  left: -12%;
+  width: 68%;
+  height: 68%;
+}
+.foto--trio .foto__der {
+  right: -12%;
+  bottom: 13%;
+  width: 68%;
+  height: 68%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Un reflejo recorre el envase: la máscara es el propio render */
+  .foto:not(.foto--trio)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        105deg,
+        transparent 42%,
+        rgb(255 255 255 / 55%) 50%,
+        transparent 58%
+      )
+      no-repeat 140% 0 / 260% 100%;
+    -webkit-mask: var(--foto) center / 100% 100%;
+    mask: var(--foto) center / 100% 100%;
+    animation: reflejo 7s ease-in-out var(--desfase, 0s) infinite;
+    pointer-events: none;
+  }
+  .foto img {
+    transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+    transform-origin: 50% 90%;
+  }
+  :is(.tarjeta-producto, .tarjeta-tema):hover .foto img {
+    transform: translateY(-3%) scale(1.07) rotate(-2.5deg);
+  }
+  .foto--trio .foto__centro {
+    animation: posar 4.5s ease-in-out var(--desfase, 0s) infinite alternate;
+  }
+  .foto--trio .foto__izq {
+    animation: mecerse 5.5s ease-in-out var(--desfase, 0s) infinite alternate;
+  }
+  .foto--trio .foto__der {
+    animation: mecerse 6s ease-in-out var(--desfase, 0s) infinite alternate-reverse;
+  }
+  /* Al aparecer en pantalla, el producto se asienta con un rebote */
+  @supports (animation-timeline: view()) {
+    .tarjeta-producto .foto img {
+      animation-name: asentarse;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range-start: entry 5%;
+      animation-range-end: entry 95%;
+    }
+  }
+}
+@keyframes reflejo {
+  0%,
+  62% {
+    background-position: 140% 0;
+  }
+  92%,
+  100% {
+    background-position: -60% 0;
+  }
+}
+@keyframes posar {
+  to {
+    transform: translateY(-3.5%);
+  }
+}
+@keyframes mecerse {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2.5deg) translateY(-2%);
+  }
+}
+@keyframes asentarse {
+  from {
+    translate: 0 26%;
+    scale: 0.72;
+  }
+  70% {
+    translate: 0 -3%;
+    scale: 1.03;
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}

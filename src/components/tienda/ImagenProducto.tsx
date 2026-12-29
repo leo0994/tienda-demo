@@ -1,8 +1,12 @@
 /**
- * Imagen provisional de un producto, generada con SVG mientras no haya
- * foto real (alcance.md: "imágenes provisionales generadas"). El envase
- * depende de la sección y el tono del nombre, así que cada producto se
- * ve distinto pero siempre igual entre visitas.
+ * Imagen de un producto. Tres casos:
+ *  - Producto de ejemplo: su render 3D con transparencia (scripts/productos)
+ *    sobre un telón del color de la sección.
+ *  - Foto subida por el comercio: se muestra tal cual.
+ *  - Sin foto todavía: un envase dibujado con SVG según la sección.
+ *
+ * En el dibujo, el envase depende de la sección y el tono del nombre, así que
+ * cada producto se ve distinto pero siempre igual entre visitas.
  *
  * El fondo toma un tinte de la sección (--tinte dice cuánto) y el envase
  * tiene vida propia: brillo en el vidrio, gas en las latas y vapor en el pan
@@ -15,6 +19,8 @@ interface Props {
     Partial<Pick<Producto, 'presentaciones'>>;
   alt: string;
   class?: string;
+  /** Ocupa media pantalla (ficha): pide la versión grande. */
+  grande?: boolean;
 }
 
 interface Envase {
@@ -117,7 +123,67 @@ function semilla(texto: string): number {
   return [...texto].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7);
 }
 
-export default function ImagenProducto({ producto, alt, class: clase }: Props) {
+/** Los tres productos que representan a cada sección: el del centro va primero. */
+export const vitrina: Record<string, [string, string, string]> = {
+  licores: ['whisky-roble-negro', 'tequila-sol-de-agave', 'ron-tucan-anejo'],
+  cervezas: ['cerveza-quetzal-lager', 'cerveza-colibri-ipa', 'cerveza-trueno-pilsen'],
+  vinos: ['vino-cerro-alto-reserva', 'vino-garza-blanca-rosado', 'espumante-burbuja'],
+  snacks: ['papas-yiguirro-sal', 'nachos-zapote', 'gomitas-arcoiris'],
+  refrescos: ['cola-chispa', 'naranja-chispa', 'hidratante-ola'],
+  panaderia: ['cangrejos-horno', 'pan-cuadrado-horno', 'queque-seco-horno'],
+  abarrotes: ['cafe-montana-molido', 'arroz-espiga', 'leche-pradera'],
+};
+const RENDERS = '/productos/';
+const mini = (ruta: string) => ruta.replace('.webp', '-mini.webp');
+
+function Render({
+  ruta,
+  alt,
+  puesto,
+  grande,
+}: {
+  ruta: string;
+  alt: string;
+  puesto?: string;
+  grande?: boolean;
+}) {
+  return (
+    <img
+      src={mini(ruta)}
+      srcset={`${mini(ruta)} 320w, ${ruta} 640w`}
+      sizes={grande ? '(max-width: 900px) 92vw, 560px' : '(max-width: 640px) 45vw, 240px'}
+      width={320}
+      height={320}
+      alt={alt}
+      class={puesto && `foto__${puesto}`}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+export default function ImagenProducto({ producto, alt, class: clase, grande }: Props) {
+  const trio = vitrina[producto.id];
+  if (trio || producto.imagen?.startsWith(RENDERS)) {
+    const tono = (envases[producto.seccionIds[0] ?? ''] ?? envases.abarrotes!).fondo;
+    const desfase = (semilla(producto.id) % 60) / 10;
+    return (
+      <span
+        class={`foto${trio ? ' foto--trio' : ''}${clase ? ` ${clase}` : ''}`}
+        style={`--tono:${tono};--desfase:-${desfase}s${trio ? '' : `;--foto:url(${mini(producto.imagen!)})`}`}
+      >
+        {trio ? (
+          <>
+            <Render ruta={`${RENDERS}${trio[1]}.webp`} alt="" puesto="izq" />
+            <Render ruta={`${RENDERS}${trio[2]}.webp`} alt="" puesto="der" />
+            <Render ruta={`${RENDERS}${trio[0]}.webp`} alt={alt} puesto="centro" />
+          </>
+        ) : (
+          <Render ruta={producto.imagen!} alt={alt} grande={grande} />
+        )}
+      </span>
+    );
+  }
   if (producto.imagen) {
     return <img src={producto.imagen} alt={alt} class={clase} loading="lazy" decoding="async" />;
   }

@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Los 104 productos de ejemplo tienen foto 3D propia, con envase y etiqueta de cada marca, sobre un telón del color de su sección. Un reflejo recorre el envase y el producto se asienta al aparecer (ADR-0011).
+- Los personajes de los temas pasan de dibujos planos a renders 3D, más grandes: arañas que mueven las patas, murciélagos y palomas que aletean, banderas que ondean, el balón que gira. En ofertas, tres se paran sobre las tarjetas.
+- Cada sección muestra una vitrina con tres de sus productos.
 - Cada parte de la tienda tiene su propia animación y cada tema su propio elenco, sin repetir dibujos: guirnalda sobre las secciones, personajes que se asoman detrás de los productos, puñados que saltan en las ofertas, brotes en los últimos agregados y vuelo sobre la calle del pie.
 - Las páginas de sección llevan su color y lo suyo en movimiento: hielo y limón en licores, uvas en vinos, chapas en cervezas.
 - Más color: base terracota, turquesa y dorado, fondos con el tono de cada tema, un color por sección, franja de ofertas y pie a todo color. En el panel, un color por cifra.
@@ -22,6 +25,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- En el celular, la lista de productos del panel ya no empuja la página hacia un lado.
 - En el celular, las tarjetas de pago, seguimiento y detalle del pedido ya no se salen de la pantalla.
 - La demo ya no falla al pedir si el servidor no responde: cotizar, pedir, administrar y entregar funcionan dentro del navegador con las mismas reglas (ADR-0010).
 - En el celular, el encabezado de la tienda vuelve a quedar en una fila: menú, marca y carrito.

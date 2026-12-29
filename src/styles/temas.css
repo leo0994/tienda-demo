@@ -54,7 +54,7 @@
   pointer-events: none;
 }
 .zona__lienzo--guirnalda {
-  height: 92px;
+  height: 128px;
   color: var(--texto-secundario);
 }
 @media (prefers-reduced-motion: reduce) {

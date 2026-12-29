@@ -5,7 +5,7 @@
  * Cada <canvas data-ambiente="modo"> va detrás del contenido de su parte:
  *  - guirnalda: cuelga de una cuerda y se mece
  *  - productos: vuela por detrás y se asoma por encima de las tarjetas
- *  - ofertas:   salta en puñados desde las orillas
+ *  - ofertas:   salta en puñados desde las orillas y hay quien se para sobre las tarjetas
  *  - brota:     nace, se mece y se va en los espacios libres
  *  - cielo:     cruza por encima de la calle del pie
  *  - fondo:     flota en las páginas que no tienen partes propias
@@ -16,7 +16,7 @@
  */
 import { definiciones } from '@/temas/registro';
 import type { Ambiente, Movimiento } from '@/temas/tipos';
-import { formas, type Forma } from './formas';
+import { dibujar as trazar, type Forma } from './formas';
 
 const clasico: Ambiente = {
   cuelga: 'farolito',
@@ -141,7 +141,7 @@ class Zona {
         )
         .map((r) => ({ x: r.left - caja.left, y: r.top - caja.top, w: r.width, h: r.height }));
     this.textos = cajas(this.modo === 'fondo' ? `${TEXTOS},[data-zona]` : TEXTOS);
-    if (this.modo === 'productos' || this.modo === 'brota')
+    if (['productos', 'brota', 'ofertas'].includes(this.modo))
       this.tarjetas = cajas('.tarjeta-producto__imagen');
   }
 
@@ -157,7 +157,7 @@ class Zona {
     c.translate(p.x, p.y);
     if (giro) c.rotate(giro);
     c.scale((r / 12) * (this.voltea(p) ? -1 : 1), r / 12);
-    formas[p.forma](c, t + p.fase);
+    trazar(c, p.forma, t + p.fase);
     c.restore();
   }
   private voltea = (p: Pieza) => p.lado < 0 && p.vida === -1;
@@ -190,9 +190,9 @@ class Zona {
       } else if (movimiento === 'rebota') {
         p.x += p.lado * (46 + p.z * 30) * dt;
         const piso = pisos[Math.floor(p.fase) % pisos.length]!;
-        const salto = pisos[0] === alto ? 70 : 34;
+        const salto = pisos[0] === alto ? 74 : 40;
         p.y = piso - r - Math.abs(Math.sin(t * 2.6 + p.fase)) * salto * (0.7 + p.z * 0.3);
-        giro = (p.x / r) * 0.5;
+        giro = (p.x / r) * 0.6;
       } else {
         p.y += (movimiento === 'sube' ? -1 : 1) * (16 + p.z * 26) * dt - bajo * (0.15 + p.z * 0.35);
         p.x += Math.sin(t * 0.6 + p.fase) * (8 + p.z * 10) * dt;
@@ -212,8 +212,10 @@ class Zona {
 
   private guirnalda(t: number) {
     const { c, ancho, elenco } = this;
+    const chico = ancho < 700;
     const deHilo = elenco.cuelga === 'arana';
-    const paso = ancho < 700 ? 78 : 104;
+    const r = chico ? 27 : 36;
+    const paso = chico ? 74 : 112;
     const n = Math.ceil(ancho / paso);
     if (this.piezas.length !== n)
       this.piezas = Array.from({ length: n }, (_, i) =>
@@ -222,10 +224,10 @@ class Zona {
       );
     // Cada tramo de cuerda cuelga entre dos clavos, tres piezas por tramo
     const tramo = paso * 3;
-    const cuerda = (x: number) => 4 + Math.sin(((x % tramo) / tramo) * Math.PI) * 14;
+    const cuerda = (x: number) => 6 + Math.sin(((x % tramo) / tramo) * Math.PI) * 26;
     c.strokeStyle = getComputedStyle(this.lienzo).color;
-    c.lineWidth = 1.4;
-    c.globalAlpha = 0.5;
+    c.lineWidth = deHilo ? 1.2 : 2.4;
+    c.globalAlpha = 0.55;
     if (!deHilo) {
       c.beginPath();
       for (let x = 0; x <= ancho + 8; x += 8) c.lineTo(x, cuerda(x));
@@ -233,24 +235,25 @@ class Zona {
     }
     this.piezas.forEach((p, i) => {
       const x = (i + 0.5) * paso;
-      const r = 17;
       if (deHilo) {
-        // Cada araña sube y baja por su hilo
-        const largo = 22 + (0.5 + 0.5 * Math.sin(t * (0.5 + p.z * 0.5) + p.fase)) * 38;
-        c.globalAlpha = 0.5;
+        // Cada araña sube y baja por su hilo, y se mece un poco
+        const largo = 14 + (0.5 + 0.5 * Math.sin(t * (0.5 + p.z * 0.5) + p.fase)) * 56;
+        const vaiven = Math.sin(t * 0.9 + p.fase) * 5;
+        const tam = r * (0.72 + p.z * 0.4);
+        c.globalAlpha = 0.55;
         c.beginPath();
         c.moveTo(x, 0);
-        c.lineTo(x, largo);
+        c.lineTo(x + vaiven, largo + tam * 0.4);
         c.stroke();
-        p.x = x;
-        p.y = largo + r * 0.5;
-        this.dibujar(p, r * (0.75 + p.z * 0.35), t, 0, 1);
+        p.x = x + vaiven;
+        p.y = largo + tam;
+        this.dibujar(p, tam, t, 0, 1);
         return;
       }
       // Se mece desde la cuerda, no desde su centro
-      const giro = 0.16 * Math.sin(t * 1.3 + i * 0.9);
+      const giro = 0.15 * Math.sin(t * 1.3 + i * 0.9);
       p.x = x - Math.sin(giro) * r;
-      p.y = cuerda(x) + Math.cos(giro) * r;
+      p.y = cuerda(x) + Math.cos(giro) * r - 2;
       this.dibujar(p, r, t, giro, 1);
     });
   }
@@ -260,21 +263,42 @@ class Zona {
     const n = this.tarjetas.length;
     if (!n) return;
     const p = this.nueva(this.elenco.asoma, { fase: 0 });
+    const r = this.ancho < 700 ? 34 : 46;
     // Tres turnos a destiempo. En cada vuelta, otra tarjeta
     for (let turno = 0; turno < Math.min(3, n); turno++) {
-      const reloj = t / 5 + turno / 3;
+      const reloj = t / 5.5 + turno / 3;
       const vuelta = Math.floor(reloj);
       const k = reloj - vuelta;
       const b = this.tarjetas[(vuelta * 3 + turno * 2 + ((vuelta * 7) % 5)) % n]!;
-      // Sube, mira un rato y se esconde
-      const sube = Math.min(1, Math.sin(Math.PI * k) * 1.9);
-      const r = 24;
-      p.x = b.x + b.w * (0.3 + 0.4 * (((vuelta * 13 + turno * 5) % 10) / 10));
-      p.y = b.y + r + 2 - sube * r * 1.35;
+      // Sube con impulso, mira un rato y se esconde
+      const s = Math.min(1, Math.sin(Math.PI * k) * 2.1);
+      const sube = s < 1 && k < 0.5 ? 1 - (1 - s) ** 2 * Math.cos(s * 6) : s;
+      p.x = b.x + b.w * (0.34 + 0.32 * (((vuelta * 13 + turno * 5) % 10) / 10));
+      p.y = b.y + r + 2 - sube * r * 1.45;
       // Los textos de la fila de arriba mandan
-      if (this.tapa(this.textos, p.x, b.y - 14, 12)) continue;
-      this.dibujar(p, r, t, 0.1 * Math.sin(t * 2.4 + turno), 1);
+      if (this.tapa(this.textos, p.x, b.y - r * 0.8, r * 0.45)) continue;
+      this.dibujar(p, r, t + turno, 0.09 * Math.sin(t * 2.4 + turno), 1);
     }
+  }
+
+  /** Tres del elenco parados sobre las tarjetas de ofertas, dando brinquitos. */
+  private posar(t: number) {
+    const { elenco, tarjetas, ancho } = this;
+    const visibles = tarjetas.filter((b) => b.x > ancho * 0.36 && b.x + b.w < ancho);
+    const r = ancho < 700 ? 30 : 42;
+    const quienes = [
+      elenco.asoma,
+      elenco.brota,
+      elenco.cuelga === 'arana' ? 'calabaza' : elenco.asoma,
+    ];
+    visibles.slice(-3).forEach((b, i) => {
+      const p = this.nueva(quienes[i % 3] as Forma, { fase: 0 });
+      const brinco = Math.max(0, Math.sin(t * 2.6 - i * 1.1)) ** 2;
+      p.x = b.x + b.w * (0.5 + 0.18 * Math.sin(i * 2.3));
+      p.y = b.y - r * 0.9 - brinco * 12;
+      if (this.tapa(this.textos, p.x, p.y, r * 0.7)) return;
+      this.dibujar(p, r, t + i, 0.07 * Math.sin(t * 1.7 + i * 2), 1);
+    });
   }
 
   private saltar(t: number, dt: number) {
@@ -283,7 +307,7 @@ class Zona {
       this.proximo = t + azar(1.1, 2);
       // Un puñado desde la orilla izquierda o la derecha
       const izq = Math.random() < 0.5;
-      for (let i = 0; i < (ancho < 700 ? 5 : 8); i++)
+      for (let i = 0; i < (ancho < 700 ? 4 : 7); i++)
         this.piezas.push(
           this.nueva(this.elenco.salta, {
             x: izq ? -10 : ancho + 10,
@@ -304,21 +328,21 @@ class Zona {
         this.tapa(this.textos, p.x, p.y, 16) ||
         this.tapa(this.textos, p.x + p.vx * 0.15, p.y + p.vy * 0.15, 16);
       p.alfa += ((oculto ? 0 : 1) - p.alfa) * Math.min(1, dt * (oculto ? 18 : 6));
-      this.dibujar(p, 11 + p.z * 7, t, p.vida * p.lado * 1.6);
+      this.dibujar(p, 17 + p.z * 11, t, p.vida * p.lado * 1.6);
     }
     this.piezas = this.piezas.filter((p) => p.y < alto + 30);
   }
 
   private brotar(t: number, dt: number) {
-    const cuantas = Math.max(5, Math.min(12, Math.round(this.ancho / 110)));
+    const cuantas = Math.max(4, Math.min(9, Math.round(this.ancho / 150)));
     if (this.piezas.length < cuantas && t > this.proximo) {
       this.proximo = t + 0.35;
       // Busca un espacio libre de textos y de tarjetas
       for (let i = 0; i < 14; i++) {
         const x = azar(12, this.ancho - 12);
         const y = azar(16, this.alto - 16);
-        const lejos = this.piezas.every((q) => Math.hypot(q.x - x, q.y - y) > 70);
-        if (lejos && !this.tapa(this.textos, x, y, 20) && !this.tapa(this.tarjetas, x, y, 2)) {
+        const lejos = this.piezas.every((q) => Math.hypot(q.x - x, q.y - y) > 96);
+        if (lejos && !this.tapa(this.textos, x, y, 24) && !this.tapa(this.tarjetas, x, y, -4)) {
           this.piezas.push(this.nueva(this.elenco.brota, { x, y }));
           break;
         }
@@ -333,7 +357,7 @@ class Zona {
       // Nace con un rebote y se va encogiendo
       const nace = Math.min(1, k * 7);
       const tam = nace < 1 ? 1 - (1 - nace) ** 2 * Math.cos(nace * 7) : Math.min(1, (1 - k) * 7);
-      this.dibujar(p, (14 + p.z * 7) * Math.max(0, tam), t, 0, 0.95);
+      this.dibujar(p, (23 + p.z * 11) * Math.max(0, tam), t, 0.08 * Math.sin(t * 1.6 + p.fase), 1);
     }
     this.piezas = this.piezas.filter((p) => p.vida < dura);
   }
@@ -357,22 +381,23 @@ class Zona {
           () => elenco.vuela,
           elenco.movimiento === 'rebota'
             ? Math.max(2, Math.round(ancho / 420))
-            : Math.min(22, Math.max(9, Math.round(area / 42_000))),
-          16,
+            : Math.min(13, Math.max(6, Math.round(area / 75_000))),
+          25,
           t,
           dt,
         );
         return this.asomar(t);
       case 'ofertas':
-        return this.saltar(t, dt);
+        this.saltar(t, dt);
+        return this.posar(t);
       case 'brota':
         return this.brotar(t, dt);
       case 'cielo':
         return this.volar(
           elenco.movimiento,
           () => elenco.vuela,
-          elenco.movimiento === 'rebota' ? 2 : Math.max(4, Math.round(ancho / 170)),
-          13,
+          elenco.movimiento === 'rebota' ? 2 : Math.max(3, Math.round(ancho / 210)),
+          21,
           t,
           dt,
         );
@@ -384,8 +409,8 @@ class Zona {
         return this.volar(
           s.movimiento,
           () => s.formas[this.piezas.length % s.formas.length]!,
-          Math.max(8, Math.round(ancho / 70)),
-          18,
+          Math.max(6, Math.round(ancho / 95)),
+          25,
           t,
           dt,
         );
@@ -394,8 +419,8 @@ class Zona {
         return this.volar(
           elenco.movimiento,
           () => elenco.vuela,
-          Math.min(20, Math.max(7, Math.round(area / 60_000))),
-          15,
+          Math.min(12, Math.max(5, Math.round(area / 95_000))),
+          22,
           t,
           dt,
         );
