@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Pruebas de punta a punta sobre el sitio construido (npm run build).
- * Solo prueban lo que funciona sin servidor: nunca entran a la demo, así
- * que no llaman a Firebase ni tocan datos reales (CLAUDE.md, regla 6).
+ * Solo prueban lo que funciona sin servidor: no entran a la demo o bloquean
+ * Firebase, así que nunca tocan datos reales (CLAUDE.md, regla 6).
  */
 export default defineConfig({
   testDir: 'tests/e2e',

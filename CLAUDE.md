@@ -27,7 +27,7 @@ Astro (islas en Preact) · Firebase Authentication (solo Google; roles `admin` y
 
 ## Reglas de arquitectura
 
-1. Toda operación con reglas de negocio (crear pedido, calcular precios y envío, descontar stock, cambiar estados) va en **Cloud Functions**, nunca en el navegador.
+1. Toda operación con reglas de negocio (crear pedido, calcular precios y envío, descontar stock, cambiar estados) va en **Cloud Functions**, nunca en el navegador. Única excepción: la demo sin servidor (`src/lib/demoLocal.ts`, ADR-0010), que reutiliza `functions/src/negocio`. Los componentes llaman siempre por `llamar()` de `src/lib/servidor.ts`.
 2. La marca y los datos del comercio salen de `config/tienda` en Firestore: nombre, logo, color de marca, WhatsApp, SINPE, dirección, horarios, módulos activos (`vendeAlcohol`, etc.).
 3. Guardá `sucursalId` en stock, pedidos, motos y usuarios desde el inicio.
 4. Una **presentación = un código de barras**, con su propio precio, oferta y stock. Un producto tiene una o varias presentaciones y puede estar en varias secciones.

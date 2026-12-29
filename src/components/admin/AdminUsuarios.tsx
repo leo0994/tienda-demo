@@ -2,12 +2,11 @@
  * Usuarios y roles (wireframe AdminUsuarios). Dar acceso usa la
  * Function asignarRol. En la demo se muestra un equipo de ejemplo.
  */
-import { httpsCallable } from 'firebase/functions';
 import { useState } from 'preact/hooks';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { formatear, usarTraducciones } from '@/i18n/utils';
 import { mensajeDeError } from '@/lib/errores';
-import { functions } from '@/lib/firebase';
+import { llamar } from '@/lib/servidor';
 
 const EQUIPO_DEMO = [
   { n: 'Dueño (ejemplo)', e: 'dueno@ejemplo.com', r: 'admin', m: '—' },
@@ -30,7 +29,7 @@ export default function AdminUsuarios({ idioma, modoDemo }: { idioma: Idioma; mo
     setOcupado(true);
     setEstado('');
     try {
-      await httpsCallable(functions, 'asignarRol')({ correo, rol, moto });
+      await llamar('asignarRol', { correo, rol, moto });
       setEstado(formatear(t('usuarios.listo'), { correo, rol: t(`rol.${rol}`) }));
       setCorreo('');
     } catch (e) {

@@ -3,26 +3,25 @@
  * cliente y mapa, productos, notas internas, pago con comprobante,
  * moto asignada, historial y acciones.
  */
-import { collection, doc, onSnapshot, orderBy, query, type Timestamp } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
+import type { Timestamp } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { accionesDelPedido, sePuedeCancelar } from '@/lib/accionesPedido';
 import { mensajeDeError } from '@/lib/errores';
-import { db, functions } from '@/lib/firebase';
 import { mapas, type MapaControlado } from '@/lib/mapas';
 import { formatoColones } from '@/lib/modelo';
 import type { Pedido } from '@/lib/pedidos';
-import { cambiarEstado, enlacesRuta } from '@/lib/pedidosEnVivo';
+import {
+  cambiarEstado,
+  enlacesRuta,
+  escucharNotas,
+  escucharPedido,
+  type Nota,
+} from '@/lib/pedidosEnVivo';
+import { llamar } from '@/lib/servidor';
 import { SinAcceso, sesionDelEquipo } from '@/lib/sesion';
 import AccesoDenegado from './AccesoDenegado';
-
-interface Nota {
-  id: string;
-  texto: string;
-  en: Timestamp | null;
-}
 
 const hora = (ts: Timestamp | null | undefined, idioma: Idioma) =>
   ts
@@ -61,21 +60,16 @@ export default function PedidoDetalleAdmin({
     void sesionDelEquipo(modoDemo, ['admin'])
       .then(() => {
         dejar.push(
-          onSnapshot(
-            doc(db, 'pedidos', id),
-            (d) => {
-              if (!d.exists()) return setEstado('error');
-              setPedido({ id: d.id, ...(d.data() as Omit<Pedido, 'id'>) });
+          escucharPedido(
+            id,
+            (p) => {
+              if (!p) return setEstado('error');
+              setPedido(p);
               setEstado('listo');
             },
             () => setEstado('error'),
           ),
-          onSnapshot(
-            query(collection(db, 'pedidos', id, 'notas'), orderBy('en', 'asc')),
-            (foto) =>
-              setNotas(foto.docs.map((n) => ({ id: n.id, ...(n.data() as Omit<Nota, 'id'>) }))),
-            () => undefined,
-          ),
+          escucharNotas(id, setNotas),
         );
       })
       .catch((e) => (e instanceof SinAcceso ? setSinAcceso(e) : setEstado('error')));
@@ -118,7 +112,7 @@ export default function PedidoDetalleAdmin({
     if (!nota.trim()) return;
     setOcupado(true);
     try {
-      await httpsCallable(functions, 'anotarPedido')({ pedidoId: p.id, texto: nota });
+      await llamar('anotarPedido', { pedidoId: p.id, texto: nota });
       setNota('');
     } catch (e) {
       setError(mensajeDeError(e, idioma));
@@ -360,35 +354,37 @@ export default function PedidoDetalleAdmin({
             </section>
           )}
 
-          <section class="caja">
-            <h2>{t('detalle.acciones')}</h2>
-            {p.entregaParcial && <p class="aviso-envio">{t('pedido.parcialSinAlcohol')}</p>}
-            {p.estado === 'en_camino' && p.llevaAlcohol && (
-              <label class="casilla casilla--grande">
-                <input
-                  type="checkbox"
-                  checked={cedula}
-                  onChange={(e) => setCedula(e.currentTarget.checked)}
-                />
-                {t('repartidor.cedula')}
-              </label>
-            )}
-            <div class="detalle-admin__pago">
-              {acciones.map((a) => (
-                <button
-                  key={a.accion}
-                  type="button"
-                  class={a.principal ? 'boton-principal-grande' : 'boton-borde'}
-                  disabled={ocupado}
-                  onClick={() =>
-                    hacer(a.accion, a.accion === 'entregar' ? { cedulaVerificada: cedula } : {})
-                  }
-                >
-                  {ocupado ? t('accion.enviando') : t(a.clave)}
-                </button>
-              ))}
-            </div>
-          </section>
+          {(acciones.length > 0 || p.entregaParcial) && (
+            <section class="caja">
+              <h2>{t('detalle.acciones')}</h2>
+              {p.entregaParcial && <p class="aviso-envio">{t('pedido.parcialSinAlcohol')}</p>}
+              {p.estado === 'en_camino' && p.llevaAlcohol && (
+                <label class="casilla casilla--grande">
+                  <input
+                    type="checkbox"
+                    checked={cedula}
+                    onChange={(e) => setCedula(e.currentTarget.checked)}
+                  />
+                  {t('repartidor.cedula')}
+                </label>
+              )}
+              <div class="detalle-admin__pago">
+                {acciones.map((a) => (
+                  <button
+                    key={a.accion}
+                    type="button"
+                    class={a.principal ? 'boton-principal-grande' : 'boton-borde'}
+                    disabled={ocupado}
+                    onClick={() =>
+                      hacer(a.accion, a.accion === 'entregar' ? { cedulaVerificada: cedula } : {})
+                    }
+                  >
+                    {ocupado ? t('accion.enviando') : t(a.clave)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section class="caja">
             <h2>{t('detalle.historial')}</h2>

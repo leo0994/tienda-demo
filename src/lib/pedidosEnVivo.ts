@@ -4,16 +4,18 @@
  */
 import {
   collection,
+  doc,
   limit,
   onSnapshot,
   orderBy,
   query,
   where,
   type Query,
+  type Timestamp,
 } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
-import { db, functions } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import type { Pedido } from '@/lib/pedidos';
+import { llamar, motorLocal } from '@/lib/servidor';
 
 export type Vista = 'admin' | 'repartidor' | 'cliente';
 
@@ -36,6 +38,8 @@ export function escucharPedidos(
   alCambiar: (pedidos: Pedido[]) => void,
   alFallar: (error: Error) => void,
 ): () => void {
+  const local = motorLocal();
+  if (local) return local.escucharPedidos(alCambiar);
   return onSnapshot(
     consulta(vista, uid, modoDemo),
     (foto) => {
@@ -49,12 +53,44 @@ export function escucharPedidos(
   );
 }
 
+/** Un solo pedido; null si no existe. */
+export function escucharPedido(
+  id: string,
+  alCambiar: (pedido: Pedido | null) => void,
+  alFallar: () => void,
+): () => void {
+  const local = motorLocal();
+  if (local) return local.escucharPedido(id, alCambiar);
+  return onSnapshot(
+    doc(db, 'pedidos', id),
+    (d) => alCambiar(d.exists() ? { id: d.id, ...(d.data() as Omit<Pedido, 'id'>) } : null),
+    alFallar,
+  );
+}
+
+export interface Nota {
+  id: string;
+  texto: string;
+  en: Timestamp | null;
+}
+
+/** Notas internas de un pedido (solo el panel). */
+export function escucharNotas(id: string, alCambiar: (notas: Nota[]) => void): () => void {
+  const local = motorLocal();
+  if (local) return local.escucharNotas(id, alCambiar);
+  return onSnapshot(
+    query(collection(db, 'pedidos', id, 'notas'), orderBy('en', 'asc')),
+    (foto) => alCambiar(foto.docs.map((n) => ({ id: n.id, ...(n.data() as Omit<Nota, 'id'>) }))),
+    () => undefined,
+  );
+}
+
 export async function cambiarEstado(
   pedidoId: string,
   accion: string,
   extra: { cedulaVerificada?: boolean; motivo?: string } = {},
 ): Promise<void> {
-  await httpsCallable(functions, 'cambiarEstadoPedido')({ pedidoId, accion, ...extra });
+  await llamar('cambiarEstadoPedido', { pedidoId, accion, ...extra });
 }
 
 /**

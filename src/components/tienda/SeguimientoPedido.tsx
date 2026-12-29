@@ -1,16 +1,15 @@
 /** Estado del pedido en tiempo real (wireframes PedidoRecibido y Seguimiento). */
-import { doc, onSnapshot } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
 import { useEffect, useState } from 'preact/hooks';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { volverAPedir } from '@/lib/carrito';
 import { mensajeDeError } from '@/lib/errores';
-import { db, functions } from '@/lib/firebase';
 import { formatoColones, type Producto } from '@/lib/modelo';
 import { disponibleEn } from './CuentaVista';
 import { pasosDelPedido, type Pedido } from '@/lib/pedidos';
+import { escucharPedido } from '@/lib/pedidosEnVivo';
 import { entrarDemo } from '@/lib/sesion';
+import { llamar } from '@/lib/servidor';
 
 export default function SeguimientoPedido({
   idioma,
@@ -41,11 +40,11 @@ export default function SeguimientoPedido({
     let dejar = () => {};
     void (modoDemo ? entrarDemo() : Promise.resolve())
       .then(() => {
-        dejar = onSnapshot(
-          doc(db, 'pedidos', id),
-          (d) => {
-            if (!d.exists()) return setEstadoCarga('error');
-            setPedido({ id: d.id, ...(d.data() as Omit<Pedido, 'id'>) });
+        dejar = escucharPedido(
+          id,
+          (p) => {
+            if (!p) return setEstadoCarga('error');
+            setPedido(p);
             setEstadoCarga('listo');
           },
           () => setEstadoCarga('error'),
@@ -65,7 +64,7 @@ export default function SeguimientoPedido({
     setOcupado(true);
     setError('');
     try {
-      await httpsCallable(functions, 'accionCliente')({ pedidoId: p.id, accion, ...extra });
+      await llamar('accionCliente', { pedidoId: p.id, accion, ...extra });
       setCancelar(false);
     } catch (e) {
       setError(mensajeDeError(e, idioma));

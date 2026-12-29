@@ -3,17 +3,16 @@
  * El envío que se muestra lo cotiza el servidor; el pedido lo crea la
  * Function crearPedido, que vuelve a calcular todo (CLAUDE.md, regla 1).
  */
-import { httpsCallable } from 'firebase/functions';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { lineas, modoEntrega, vaciar } from '@/lib/carrito';
 import { mensajeDeError } from '@/lib/errores';
-import { functions } from '@/lib/firebase';
 import type { Coordenadas } from '@/lib/mapas';
 import { ajustes, productoVisible } from '@/lib/ajustesEnVivo';
 import { formatoColones, precioFinal, type ConfigTienda, type Producto } from '@/lib/modelo';
 import { entrarDemo } from '@/lib/sesion';
+import { llamar } from '@/lib/servidor';
 import MapaUbicacion from './MapaUbicacion';
 
 type Metodo = 'sinpe' | 'datafono' | 'tienda';
@@ -88,11 +87,14 @@ export default function CheckoutVista({ idioma, productos, config }: Props) {
     espera.current = setTimeout(async () => {
       setCotizando(true);
       try {
-        const r = await httpsCallable<unknown, { envio: number; distanciaKm: number }>(
-          functions,
-          'cotizarEnvio',
-        )({ ...punto, subtotal });
-        setCotizacion(r.data);
+        // Saber primero con quién se habla: el servidor o la demo local
+        if (config.modoDemo) await entrarDemo();
+        setCotizacion(
+          await llamar<{ envio: number; distanciaKm: number }>('cotizarEnvio', {
+            ...punto,
+            subtotal,
+          }),
+        );
       } catch (e) {
         setCotizacion(null);
         setErrorEnvio(mensajeDeError(e, idioma));
@@ -109,10 +111,7 @@ export default function CheckoutVista({ idioma, productos, config }: Props) {
     try {
       if (config.modoDemo) await entrarDemo();
       localStorage.setItem(CLAVE_DATOS, JSON.stringify({ nombre, telefono }));
-      const r = await httpsCallable<unknown, { id: string }>(
-        functions,
-        'crearPedido',
-      )({
+      const { id } = await llamar<{ id: string }>('crearPedido', {
         lineas: lineas.value,
         entrega: {
           modo: modoEntrega.value,
@@ -124,7 +123,7 @@ export default function CheckoutVista({ idioma, productos, config }: Props) {
         idioma,
       });
       vaciar();
-      location.href = `/${idioma}/tienda/pedido/?id=${r.data.id}`;
+      location.href = `/${idioma}/tienda/pedido/?id=${id}`;
     } catch (e) {
       setError(mensajeDeError(e, idioma));
       setEnviando(false);

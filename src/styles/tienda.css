@@ -660,6 +660,7 @@ select,
 /* ── Carrito ──────────────────────────────────────────────── */
 .carrito {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-6);
   align-items: start;
 }
@@ -669,6 +670,7 @@ select,
   }
 }
 .carrito__principal {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
@@ -692,8 +694,8 @@ select,
   cursor: pointer;
 }
 .pestana--activa {
-  background: var(--negro);
-  color: var(--marca);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
 }
 .carrito__lineas {
   list-style: none;
@@ -866,6 +868,7 @@ select,
 
 /* ── Checkout ─────────────────────────────────────────────── */
 .paso {
+  min-width: 0; /* un fieldset no se encoge solo */
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
@@ -880,9 +883,8 @@ select,
   align-items: center;
   gap: var(--espacio-3);
   padding: 0;
-  font-family: var(--fuente-titulos);
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   float: left; /* para que el legend quede dentro del borde */
   width: 100%;
 }
@@ -895,9 +897,9 @@ select,
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--marca);
-  color: var(--sobre-marca);
-  font-size: 1.125rem;
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
+  font-size: 1rem;
 }
 .campos {
   display: grid;
@@ -1088,8 +1090,8 @@ select,
   margin: var(--espacio-3) 0 0;
   padding: var(--espacio-2) var(--espacio-4);
   border-radius: 999px;
-  background: var(--negro);
-  color: var(--marca);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
   font-weight: 700;
 }
 .estado-pedido--entregado {
@@ -1106,10 +1108,10 @@ select,
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--espacio-2);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--espacio-1);
   text-align: center;
-  font-size: 0.875rem;
+  font-size: clamp(0.6875rem, 0.5rem + 0.9vw, 0.875rem);
   color: var(--texto-secundario);
 }
 .linea-tiempo li {
@@ -1234,8 +1236,8 @@ select,
   gap: var(--espacio-4);
 }
 .panel__cifras {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--espacio-3);
   margin: 0;
 }
@@ -1823,6 +1825,7 @@ button.panel__aviso {
   }
 }
 .detalle-admin__columna {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
