@@ -31,3 +31,9 @@ Las partículas usan sprites: cada forma se dibuja una vez y luego solo se copia
 - Fuera de pantalla el costo es casi cero.
 - Las escenas se dibujan a mano en SVG: cambiar una ilustración es editar código, no exportar desde un programa de diseño.
 - Los seis temas viven en el HTML del inicio (el CSS muestra uno); el HTML crece unos KB, a cambio de que el selector de la demo cambie al instante.
+
+## Actualización: rendimiento y zona del texto
+
+- **La zona del texto se cubre con un velo, no con una máscara sobre la escena.** Con la máscara, el navegador la recalcula en cada cuadro: sin tarjeta gráfica bajaba de 60 a 44 fps. El velo lleva el mismo fondo del banner, no se mueve y se pinta una sola vez.
+- **Lo quieto y lo que se mueve van en capas distintas.** Animar algo dentro de un SVG obliga a repintar el SVG entero; por eso el árbol, la casa y las rosas tienen su propio SVG y las luces van en otro encima.
+- **Bucle de 12 s.** Toda duración es 12 s o una fracción exacta, así el último cuadro es igual al primero.

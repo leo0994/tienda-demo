@@ -42,6 +42,31 @@ const contorno = {
   valores: fases.map((fa) => camino(0, H, fa)).join(';'),
   inicial: camino(0, H, 0),
 };
+// Rueda de carreta típica: anillos de rayos y puntas alrededor del centro
+const polar = (r: number, grados: number) => {
+  const a = (grados * Math.PI) / 180;
+  return `${(100 + r * Math.sin(a)).toFixed(1)} ${(100 - r * Math.cos(a)).toFixed(1)}`;
+};
+const RAYOS = 16;
+const paso = 360 / RAYOS;
+const rueda = Array.from({ length: RAYOS }, (_, i) => {
+  const a = i * paso;
+  const m = paso / 2;
+  return {
+    par: i % 2 === 0,
+    gajo: `M100 100 L${polar(80, a - m)} A80 80 0 0 1 ${polar(80, a + m)}Z`,
+    punta: `M${polar(78, a)} L${polar(42, a - m * 0.86)} L${polar(30, a)} L${polar(42, a + m * 0.86)}Z`,
+    media: `M${polar(74, a)} L${polar(46, a - m * 0.42)} L${polar(38, a)} L${polar(46, a + m * 0.42)}Z`,
+    triangulo: `M${polar(80, a + m - 6)} L${polar(63, a + m)} L${polar(80, a + m + 6)}Z`,
+    petalo: `M${polar(30, a)} Q${polar(20, a - m)} ${polar(9, a)} Q${polar(20, a + m)} ${polar(30, a)}Z`,
+    x: polar(86.5, a + m).split(' '),
+  };
+});
+const casas = Array.from({ length: 34 }, (_, i) => ({
+  x: 430 + i * 23 + ((i * 7) % 11),
+  y: 206 - ((i * 13) % 19),
+  d: -((i * 0.7) % 6),
+}));
 const faroles = [
   { c: '#ce1126', d: 0, y: 6 },
   { c: '#002b7f', d: -0.7, y: 20 },
@@ -54,6 +79,36 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
 
 <div class="escena escena--completa" aria-hidden="true">
   <canvas class="lienzo" data-fuegos></canvas>
+
+  <!-- Volcán, cordillera y las luces del valle -->
+  <svg class="capa paisaje" viewBox="0 0 1200 240" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="cordillera" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--monte-1)"></stop>
+        <stop offset="1" style="stop-color:var(--monte-2)"></stop>
+      </linearGradient>
+      <linearGradient id="valle" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--monte-3)"></stop>
+        <stop offset="1" style="stop-color:var(--monte-4)"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      d="M360 240 Q470 170 560 172 Q640 150 690 70 Q704 58 716 66 Q730 58 744 70 Q800 160 900 160 Q980 128 1050 142 Q1130 116 1200 130 V240Z"
+      fill="url(#cordillera)"
+    ></path>
+    <path class="crater" d="M690 70 Q704 58 716 66 Q730 58 744 70 Q718 82 690 70Z"></path>
+    <path d="M300 240 Q480 190 640 204 T920 192 T1200 198 V240Z" fill="url(#valle)"></path>
+    <g class="casas">
+      {casas.map((c) => (
+        <rect x={c.x} y={c.y + 6} width="4" height="4" style={`animation-delay:${c.d}s`} />
+      ))}
+    </g>
+  </svg>
+  <div class="humo-volcan">
+    {[0, 1, 2, 3].map((h) => (
+      <i style={`animation-delay:${-h * 1.5}s`} />
+    ))}
+  </div>
 
   <div class="franja-bandera">
     <span></span>
@@ -132,6 +187,50 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     </svg>
   </div>
 
+  <!-- Rueda de carreta típica -->
+  <div class="capa rueda">
+    <svg viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="madera-rueda">
+          <stop offset="0.86" stop-color="#e8692a"></stop>
+          <stop offset="0.95" stop-color="#c94a16"></stop>
+          <stop offset="1" stop-color="#7e2a0a"></stop>
+        </radialGradient>
+        <radialGradient id="brillo-rueda" cx="0.35" cy="0.28" r="0.8">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.28"></stop>
+          <stop offset="0.5" stop-color="#fff" stop-opacity="0"></stop>
+          <stop offset="1" stop-color="#000" stop-opacity="0.32"></stop>
+        </radialGradient>
+      </defs>
+      <g class="rueda__giro">
+        <circle cx="100" cy="100" r="98" fill="#2b2f38"></circle>
+        <circle cx="100" cy="100" r="94" fill="url(#madera-rueda)"></circle>
+        {rueda.map((g) => (
+          <circle cx={g.x[0]} cy={g.x[1]} r="3.4" fill={g.par ? '#fff4d6' : '#ffd34d'} />
+        ))}
+        {rueda.map((g) => (
+          <path d={g.gajo} fill={g.par ? '#f4e6c2' : '#ffd34d'} />
+        ))}
+        {rueda.map((g) => (
+          <path d={g.triangulo} fill={g.par ? '#1f7a4d' : '#0d4fa8'} />
+        ))}
+        {rueda.map((g) => (
+          <path d={g.punta} fill={g.par ? '#ce1126' : '#0d4fa8'} />
+        ))}
+        {rueda.map((g) => (
+          <path d={g.media} fill={g.par ? '#ffd34d' : '#ffffff'} />
+        ))}
+        <circle cx="100" cy="100" r="34" fill="#e8692a"></circle>
+        {rueda.map((g) => (
+          <path d={g.petalo} fill={g.par ? '#fff4d6' : '#1f7a4d'} />
+        ))}
+        <circle cx="100" cy="100" r="11" fill="#8a6a3a"></circle>
+        <circle cx="100" cy="100" r="7" fill="#2b2f38"></circle>
+      </g>
+      <circle cx="100" cy="100" r="98" fill="url(#brillo-rueda)"></circle>
+    </svg>
+  </div>
+
   <div class="capa antorcha">
     <div class="llama">
       <span class="llama__capa llama__capa--1"></span>
@@ -190,6 +289,16 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     container-type: size;
     --px: 0;
     --py: 0;
+    --monte-1: color-mix(in srgb, #6f8fe0 38%, var(--tema-cielo-1));
+    --monte-2: color-mix(in srgb, #6f8fe0 8%, var(--tema-cielo-2));
+    --monte-3: color-mix(in srgb, #1d5a4a 55%, var(--tema-cielo-2));
+    --monte-4: color-mix(in srgb, #06140f 60%, var(--tema-cielo-2));
+  }
+  :global(:root[data-tema='claro']) .escena {
+    --monte-1: #a9c0e6;
+    --monte-2: #dbe6f6;
+    --monte-3: #7fb394;
+    --monte-4: #a9cfb4;
   }
   .escena > :not(.lienzo) {
     pointer-events: none;
@@ -204,6 +313,54 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     width: 100%;
     height: 100%;
     cursor: crosshair;
+  }
+
+  /* Volcán y valle */
+  .paisaje {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 56%;
+    translate: calc(var(--px) * -5px) 0;
+    pointer-events: none;
+  }
+  .crater {
+    fill: #ff8a3c;
+    opacity: 0.85;
+  }
+  .casas rect {
+    fill: #ffd98a;
+  }
+  .humo-volcan {
+    position: absolute;
+    left: 59.8%;
+    bottom: 40%;
+  }
+  .humo-volcan i {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    margin: -23px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(200 205 225 / 42%), transparent 70%);
+    opacity: 0;
+  }
+
+  /* Rueda de carreta */
+  .rueda {
+    right: 3%;
+    bottom: -44px;
+    width: clamp(120px, 15cqw, 172px);
+    translate: calc(var(--px) * -18px) 0;
+    filter: drop-shadow(0 4px 10px rgb(0 0 0 / 40%));
+  }
+  .rueda svg {
+    display: block;
+    width: 100%;
+  }
+  .rueda__giro {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
   }
 
   /* 2. Franja de la bandera a la izquierda */
@@ -408,6 +565,14 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
   }
 
   @media (max-width: 767px) {
+    .rueda {
+      width: 104px;
+      bottom: -8px;
+      right: 2%;
+    }
+    .humo-volcan {
+      bottom: 41%;
+    }
     .franja-bandera {
       width: 28px;
     }
@@ -429,6 +594,10 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     .franja-bandera {
       width: 104px;
     }
+    /* El paisaje se desvanece antes de llegar al texto */
+    .paisaje {
+      mask-image: linear-gradient(90deg, transparent 38%, #000 56%);
+    }
     .cordel {
       left: 48%;
     }
@@ -443,6 +612,17 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
+    /* 16 rayos con dos colores que alternan: girar 45° (dos rayos) la deja
+       igual que al inicio, así puede ir despacio y cerrar el bucle. */
+    .rueda__giro {
+      animation: pat-rueda 6s linear infinite;
+    }
+    .casas rect {
+      animation: pat-casas 6s ease-in-out infinite;
+    }
+    .humo-volcan i {
+      animation: pat-humo 6s linear infinite;
+    }
     .franja-bandera__brillo {
       animation: pat-brillo 4s ease-in-out infinite;
     }
@@ -472,6 +652,31 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     }
   }
 
+  @keyframes pat-rueda {
+    to {
+      rotate: 45deg;
+    }
+  }
+  @keyframes pat-casas {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes pat-humo {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+      scale: 0.4;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: -34px -74px;
+      scale: 2.2;
+    }
+  }
   @keyframes pat-brillo {
     0% {
       top: -40%;

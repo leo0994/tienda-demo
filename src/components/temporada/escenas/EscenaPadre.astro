@@ -1,7 +1,7 @@
 ---
 /**
  * Escena del Día del Padre: un trago bien servido. Capas:
- *  1. Rayas de madera de fondo y polvo dorado que flota en la luz (canvas).
+ *  1. Estantes del bar a media luz, el mostrador y polvo dorado que flota en la luz (canvas).
  *  2. El sello "PAPÁ · Edición especial" que se estampa al entrar y luego
  *     gira despacio su anillo de texto.
  *  3. La botella entra, se inclina y sirve: cae el chorro, el vaso se
@@ -16,6 +16,24 @@ import { usarTraducciones } from '@/i18n/utils';
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = usarTraducciones(idioma);
 const anillo = `★ ${t('temporada.sello.edicion')} ★ ${t('temporada.sello.papa')} `;
+// Botellas de los estantes: siluetas con distinta forma, ancho y vidrio
+const formas = [
+  'M9 0 h8 v16 q0 5 6 10 q3 3 3 8 v44 h-26 v-44 q0 -5 3 -8 q6 -5 6 -10z',
+  'M9 0 h8 v26 q9 4 9 14 v38 h-26 v-38 q0 -10 9 -14z',
+  'M8 14 h10 v10 q12 4 12 20 v34 h-34 v-34 q0 -16 12 -20z',
+  'M10 4 h6 v30 q6 3 6 10 v34 h-18 v-34 q0 -7 6 -10z',
+];
+const vidrios = ['#a65a1c', '#5b7a3a', '#c98a2e', '#7a3520', '#3f6170'];
+const estantes = [0, 1].map((fila) =>
+  Array.from({ length: 15 }, (_, i) => ({
+    x: 14 + i * 44 + ((i * 11 + fila * 7) % 9),
+    y: 22 + fila * 112,
+    forma: formas[(i * 3 + fila) % formas.length],
+    color: vidrios[(i * 2 + fila * 3) % vidrios.length],
+    d: -((i * 0.9 + fila) % 6),
+  })),
+);
+const tallado = Array.from({ length: 7 }, (_, i) => 82 + i * 20);
 const gotas = [
   { x: 82, y: 200, d: 0 },
   { x: 222, y: 180, d: -2.2 },
@@ -24,7 +42,35 @@ const gotas = [
 ---
 
 <div class="escena escena--completa" aria-hidden="true">
-  <span class="rayas"></span>
+  <!-- Estantes del bar, al fondo y a media luz -->
+  <svg class="capa estantes" viewBox="0 0 680 250" preserveAspectRatio="xMaxYMin slice">
+    <defs>
+      <radialGradient id="luz-bar">
+        <stop offset="0" stop-color="#ffc56b" stop-opacity="0.6"></stop>
+        <stop offset="1" stop-color="#ff9d3c" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="tabla" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a8662c"></stop>
+        <stop offset="1" stop-color="#4d2a10"></stop>
+      </linearGradient>
+    </defs>
+    {[130, 340, 550].map((x) => (
+      <ellipse cx={x} cy="60" rx="130" ry="90" fill="url(#luz-bar)" />
+    ))}
+    {[130, 340, 550].map((x) => (
+      <ellipse cx={x} cy="172" rx="130" ry="80" fill="url(#luz-bar)" />
+    ))}
+    {estantes.flat().map((b) => (
+      <g transform={`translate(${b.x} ${b.y})`}>
+        <path d={b.forma} fill={b.color} />
+        <rect x="3" y="46" width="20" height="18" rx="1.5" fill="#f0e0bd" opacity="0.7" />
+        <path class="brillo-botella" d="M5 40 V74" style={`animation-delay:${b.d}s`} />
+      </g>
+    ))}
+    <rect x="0" y="100" width="680" height="9" fill="url(#tabla)"></rect>
+    <rect x="0" y="212" width="680" height="9" fill="url(#tabla)"></rect>
+  </svg>
+  <span class="mostrador"></span>
   <canvas class="lienzo" data-polvo></canvas>
 
   <div class="capa sello-escena">
@@ -69,6 +115,33 @@ const gotas = [
       </linearGradient>
     </defs>
 
+    <defs>
+      <linearGradient id="hielo-luz" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.75"></stop>
+        <stop offset="0.5" stop-color="#fff" stop-opacity="0.18"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0.42"></stop>
+      </linearGradient>
+      <linearGradient id="vidrio-vaso" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.34"></stop>
+        <stop offset="0.16" stop-color="#fff" stop-opacity="0.05"></stop>
+        <stop offset="0.82" stop-color="#fff" stop-opacity="0.04"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0.28"></stop>
+      </linearGradient>
+      <linearGradient id="vidrio-botella" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#c77a2c"></stop>
+        <stop offset="0.25" stop-color="#6b3a12"></stop>
+        <stop offset="0.75" stop-color="#4a260b"></stop>
+        <stop offset="1" stop-color="#a86322"></stop>
+      </linearGradient>
+      <radialGradient id="luz-trago">
+        <stop offset="0" stop-color="#ffb347" stop-opacity="0.6"></stop>
+        <stop offset="1" stop-color="#ffb347" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <circle class="luz-trago" cx="150" cy="220" r="190" fill="url(#luz-trago)"></circle>
+    <ellipse cx="150" cy="320" rx="112" ry="12" fill="#000" opacity="0.4"></ellipse>
+    <ellipse class="luz-trago" cx="150" cy="328" rx="90" ry="9" fill="url(#luz-trago)"></ellipse>
+
     <!-- Chorro (debajo de la botella) -->
     <rect class="chorro" x="146" y="70" width="7" height="236" rx="3.5" fill="url(#chorro)"></rect>
 
@@ -82,8 +155,15 @@ const gotas = [
             opacity="0.92"
           ></path>
         </g>
-        <rect class="hielo-c" x="96" y="-18" width="46" height="44" rx="9"></rect>
-        <rect class="hielo-c hielo-c--2" x="150" y="-10" width="40" height="38" rx="8"></rect>
+        <ellipse class="superficie" cx="150" cy="1" rx="84" ry="5"></ellipse>
+        <g class="hielo-c">
+          <path d="M96 -10 L122 -22 L146 -12 L145 20 L120 32 L97 20Z"></path>
+          <path class="arista" d="M96 -10 L120 0 L146 -12 M120 0 V32"></path>
+        </g>
+        <g class="hielo-c hielo-c--2">
+          <path d="M156 -4 L178 -15 L200 -5 L199 22 L178 33 L157 22Z"></path>
+          <path class="arista" d="M156 -4 L178 5 L200 -5 M178 5 V33"></path>
+        </g>
       </g>
     </g>
 
@@ -91,7 +171,15 @@ const gotas = [
     <path
       class="vaso-vidrio"
       d="M60 120 L72 300 Q74 312 86 312 L214 312 Q226 312 228 300 L240 120"
+      fill="url(#vidrio-vaso)"
     ></path>
+    <ellipse class="vaso-borde" cx="150" cy="120" rx="90" ry="8"></ellipse>
+    <g class="tallado">
+      {tallado.map((x) => (
+        <path d={`M${x} 236 L${x + 10} 270 L${x} 304 L${x - 10} 270Z`} />
+      ))}
+      <path d="M68 232 H232"></path>
+    </g>
     <rect class="vaso-base" x="70" y="306" width="160" height="12" rx="5"></rect>
     <path class="vaso-brillo" d="M74 140 L84 290"></path>
     {gotas.map((g) => (
@@ -109,13 +197,29 @@ const gotas = [
       <rect x="-8" y="-6" width="16" height="10" rx="2" class="botella__tapa"></rect>
       <path
         class="botella__vidrio"
+        fill="url(#vidrio-botella)"
         d="M-7 4 H7 V44 Q7 52 26 64 Q30 67 30 76 V176 Q30 186 20 186 H-20 Q-30 186 -30 176 V76 Q-30 67 -26 64 Q-7 52 -7 44Z"
       ></path>
       <path
         class="botella__liquido"
         d="M-28 110 H28 V176 Q28 184 20 184 H-20 Q-28 184 -28 176Z"
       ></path>
+      <path
+        d="M-22 78 V178"
+        stroke="#fff"
+        stroke-width="3"
+        stroke-linecap="round"
+        opacity="0.35"
+      ></path>
+      <path
+        d="M-3 8 V44"
+        stroke="#fff"
+        stroke-width="2"
+        stroke-linecap="round"
+        opacity="0.4"
+      ></path>
       <rect x="-24" y="98" width="48" height="50" rx="3" class="botella__etiqueta"></rect>
+      <rect x="-20.5" y="101.500" width="41" height="43" rx="2" class="botella__filete"></rect>
       <text x="0" y="128" class="botella__estrella">
         ★
       </text>
@@ -167,11 +271,57 @@ const gotas = [
     width: 100%;
     height: 100%;
   }
-  .rayas {
+  .estantes {
+    right: 0;
+    top: 0;
+    width: 62%;
+    height: 76%;
+    opacity: 0.5;
+    translate: calc(var(--px) * -5px) 0;
+    mask-image: linear-gradient(90deg, transparent, #000 34%);
+  }
+  :global(:root[data-tema='claro']) .estantes {
+    opacity: 0.38;
+  }
+  .brillo-botella {
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.35;
+  }
+  .mostrador {
     position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(100deg, transparent 0 46px, var(--borde) 46px 47px);
-    opacity: 0.45;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 15%;
+    background:
+      linear-gradient(rgb(255 214 150 / 55%), transparent 9%),
+      repeating-linear-gradient(91deg, transparent 0 70px, rgb(0 0 0 / 16%) 71px 73px),
+      linear-gradient(#8a4f22, #43230d);
+    mask-image: linear-gradient(90deg, transparent 36%, #000 60%);
+  }
+  .superficie {
+    fill: #ffdc9a;
+    opacity: 0.75;
+  }
+  .arista {
+    fill: none;
+  }
+  .vaso-borde {
+    fill: rgb(255 255 255 / 7%);
+    stroke: color-mix(in srgb, var(--texto) 70%, transparent);
+    stroke-width: 2.4;
+  }
+  .tallado path {
+    fill: rgb(255 255 255 / 6%);
+    stroke: rgb(255 255 255 / 42%);
+    stroke-width: 1.4;
+  }
+  .botella__filete {
+    fill: none;
+    stroke: #8a6a3a;
+    stroke-width: 0.8;
   }
 
   /* Sello */
@@ -247,9 +397,9 @@ const gotas = [
     transform: translateX(-100px);
   }
   .hielo-c {
-    fill: rgb(255 255 255 / 32%);
-    stroke: color-mix(in srgb, var(--texto) 45%, transparent);
-    stroke-width: 2;
+    fill: url(#hielo-luz);
+    stroke: rgb(255 255 255 / 65%);
+    stroke-width: 1.5;
     transform-box: fill-box;
     transform-origin: center;
     rotate: -10deg;
@@ -258,7 +408,6 @@ const gotas = [
     rotate: 12deg;
   }
   .vaso-vidrio {
-    fill: color-mix(in srgb, var(--texto) 6%, transparent);
     stroke: var(--texto);
     stroke-width: 3;
     stroke-linejoin: round;
@@ -289,7 +438,6 @@ const gotas = [
     opacity: 0;
   }
   .botella__vidrio {
-    fill: color-mix(in srgb, #2b1d10 70%, var(--tema-acento));
     stroke: color-mix(in srgb, var(--tema-acento) 60%, #000);
     stroke-width: 2;
   }
@@ -316,6 +464,19 @@ const gotas = [
   }
 
   @media (max-width: 767px) {
+    .estantes {
+      width: 100%;
+      mask-image: none;
+    }
+    .mostrador {
+      height: 24%;
+      mask-image: none;
+    }
+    .barra {
+      right: 2%;
+      bottom: 7%;
+      height: 93%;
+    }
     .sello-escena {
       top: 10%;
       width: 100px;
@@ -343,6 +504,12 @@ const gotas = [
 
   /* ── Movimiento: ciclo de 11 s ── */
   @media (prefers-reduced-motion: no-preference) {
+    .brillo-botella {
+      animation: pad-brillo 6s ease-in-out infinite;
+    }
+    .luz-trago {
+      animation: pad-brillo 6s ease-in-out infinite;
+    }
     .sello-svg {
       animation:
         pad-estampar 0.8s cubic-bezier(0.5, 0, 0.2, 1.4) 0.3s both,
@@ -384,6 +551,11 @@ const gotas = [
     }
   }
 
+  @keyframes pad-brillo {
+    50% {
+      opacity: 0.75;
+    }
+  }
   @keyframes pad-estampar {
     from {
       opacity: 0;

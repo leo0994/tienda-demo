@@ -9,6 +9,8 @@
  *     se acercan, chocan, sale un destello y saltan corazoncitos.
  *  5. La flecha de Cupido cruza la escena y se clava en el corazón.
  */
+import Rosa from './Rosa.astro';
+
 const bokeh = Array.from({ length: 9 }, (_, i) => ({
   x: (i * 41 + 8) % 96,
   y: (i * 23 + 10) % 80,
@@ -22,6 +24,13 @@ const burbujas = [
   { x: 146, y: 158, r: 1.4, d: -1.6 },
   { x: 170, y: 140, r: 1.6, d: -0.3 },
 ];
+// Globos de corazón: posición en % de la escena, tamaño y ritmo propio
+const globos = [
+  { x: 49, y: 16, t: 62, d: 0, tono: 'acento' },
+  { x: 90, y: 8, t: 74, d: -2.4, tono: 'honda' },
+  { x: 94, y: 48, t: 48, d: -4.1, tono: 'oro' },
+  { x: 52, y: 60, t: 44, d: -1.3, tono: 'honda' },
+];
 const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
 ---
 
@@ -34,8 +43,83 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
 
   <canvas class="lienzo" data-corazones></canvas>
 
+  <div class="capa globos">
+    {globos.map((g, i) => (
+      <svg
+        class={`globo globo--${g.tono}`}
+        viewBox="0 0 60 130"
+        style={`left:${g.x}%;top:${g.y}%;width:${g.t}px;animation-delay:${g.d}s`}
+      >
+        <defs>
+          <radialGradient id={`globo-${i}`} cx="0.32" cy="0.26" r="0.85">
+            <stop offset="0" style="stop-color:color-mix(in srgb, var(--c) 45%, #fff)" />
+            <stop offset="0.4" style="stop-color:var(--c)" />
+            <stop offset="1" style="stop-color:color-mix(in srgb, var(--c) 50%, #1d0510)" />
+          </radialGradient>
+        </defs>
+        <path class="globo__hilo" d="M30 54 C22 74 38 92 30 128" />
+        <path d="M26 56 L30 50 L34 56Z" style="fill:var(--c)" />
+        <path
+          d="M30 53 C14 42 3 31 3 18 C3 8 10 2 18 2 C24 2 28 6 30 10 C32 6 36 2 42 2 C50 2 57 8 57 18 C57 31 46 42 30 53Z"
+          fill={`url(#globo-${i})`}
+        />
+        <ellipse class="globo__brillo" cx="15" cy="13" rx="4" ry="7" transform="rotate(35 15 13)" />
+      </svg>
+    ))}
+  </div>
+
+  <!-- El corazón late como capa completa (barato); las rosas no se mueven -->
+  <svg class="capa brindis" viewBox="0 0 420 300">
+    <g class="ondas">
+      <circle cx="210" cy="140" r="60"></circle>
+      <circle cx="210" cy="140" r="60"></circle>
+      <circle cx="210" cy="140" r="60"></circle>
+    </g>
+  </svg>
+  <div class="capa brindis">
+    <svg class="latido" viewBox="0 0 420 300">
+      <defs>
+        <radialGradient id="corazon-luz" cx="0.36" cy="0.3" r="0.85">
+          <stop
+            offset="0"
+            style="stop-color:color-mix(in srgb, var(--tema-acento) 55%, #fff)"
+          ></stop>
+          <stop offset="0.45" style="stop-color:var(--tema-acento)"></stop>
+          <stop
+            offset="1"
+            style="stop-color:color-mix(in srgb, var(--tema-acento) 45%, #1d0510)"
+          ></stop>
+        </radialGradient>
+        <radialGradient id="corazon-halo">
+          <stop offset="0" style="stop-color:var(--tema-acento)" stop-opacity="0.55"></stop>
+          <stop offset="1" style="stop-color:var(--tema-acento)" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+      <circle cx="210" cy="130" r="150" fill="url(#corazon-halo)"></circle>
+      <g transform="translate(93 -14) scale(9.75)">
+        <path class="corazon-fondo" fill="url(#corazon-luz)" d={corazon}></path>
+      </g>
+    </svg>
+  </div>
+
   <svg class="capa brindis" viewBox="0 0 420 300">
     <defs>
+      <linearGradient id="espumante" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe0b0"></stop>
+        <stop offset="0.25" stop-color="#ffb08e"></stop>
+        <stop offset="1" style="stop-color:color-mix(in srgb, var(--tema-acento) 88%, #fff)"></stop>
+      </linearGradient>
+      <linearGradient id="cristal" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.34"></stop>
+        <stop offset="0.3" stop-color="#fff" stop-opacity="0.05"></stop>
+        <stop offset="0.8" stop-color="#fff" stop-opacity="0.04"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0.26"></stop>
+      </linearGradient>
+      <linearGradient id="tallo-copa" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8a6a3a"></stop>
+        <stop offset="0.45" stop-color="#fff2cf"></stop>
+        <stop offset="1" stop-color="#9c7a42"></stop>
+      </linearGradient>
       <clipPath id="liquido-izq">
         <path d="M130 110L186 110L184 160Q158 192 132 160Z"></path>
       </clipPath>
@@ -44,46 +128,46 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
       </clipPath>
     </defs>
 
-    <!-- Corazón grande que late, con ondas -->
-    <g class="ondas">
-      <circle cx="210" cy="140" r="60"></circle>
-      <circle cx="210" cy="140" r="60"></circle>
-      <circle cx="210" cy="140" r="60"></circle>
-    </g>
-    <g transform="translate(130 40) scale(6.6)">
-      <path class="corazon-fondo t-acento" d={corazon}></path>
-    </g>
-
     <!-- Copa izquierda -->
     <g class="copa copa--izq">
       <g class="liquido">
-        <path class="t-acento" d="M130 110L186 110L184 160Q158 192 132 160Z"></path>
+        <path fill="url(#espumante)" d="M130 110L186 110L184 160Q158 192 132 160Z"></path>
         <g clip-path="url(#liquido-izq)" class="burbujas">
           {burbujas.map((b) => (
             <circle cx={b.x} cy={b.y + 20} r={b.r} style={`animation-delay:${b.d}s`} />
           ))}
         </g>
       </g>
-      <path class="vidrio" d="M126 50L190 50L184 160Q158 192 132 160Z"></path>
+      <path class="vidrio" fill="url(#cristal)" d="M126 50L190 50L184 160Q158 192 132 160Z"></path>
       <path class="reflejo" d="M136 60 L140 150"></path>
-      <line class="pie" x1="158" y1="180" x2="158" y2="262"></line>
-      <ellipse class="pie" cx="158" cy="266" rx="32" ry="7"></ellipse>
+      <ellipse class="espuma" cx="158" cy="110" rx="28" ry="4.5"></ellipse>
+      <ellipse class="borde-copa" cx="158" cy="50" rx="32" ry="5"></ellipse>
+      <path
+        d="M149 177 Q156 184 155.5 200 L155.5 250 Q154 260 128 265 H188 Q162 260 160.5 250 L160.5 200 Q160 184 167 177Z"
+        fill="url(#tallo-copa)"
+      ></path>
+      <ellipse class="base-copa" cx="158" cy="266" rx="32" ry="6"></ellipse>
     </g>
 
     <!-- Copa derecha -->
     <g class="copa copa--der">
       <g class="liquido">
-        <path class="t-acento" d="M232 110L288 110L286 160Q260 192 234 160Z"></path>
+        <path fill="url(#espumante)" d="M232 110L288 110L286 160Q260 192 234 160Z"></path>
         <g clip-path="url(#liquido-der)" class="burbujas">
           {burbujas.map((b) => (
             <circle cx={b.x + 102} cy={b.y + 20} r={b.r} style={`animation-delay:${b.d - 0.4}s`} />
           ))}
         </g>
       </g>
-      <path class="vidrio" d="M228 50L292 50L286 160Q260 192 234 160Z"></path>
+      <path class="vidrio" fill="url(#cristal)" d="M228 50L292 50L286 160Q260 192 234 160Z"></path>
       <path class="reflejo" d="M238 60 L242 150"></path>
-      <line class="pie" x1="260" y1="180" x2="260" y2="262"></line>
-      <ellipse class="pie" cx="260" cy="266" rx="32" ry="7"></ellipse>
+      <ellipse class="espuma" cx="260" cy="110" rx="28" ry="4.5"></ellipse>
+      <ellipse class="borde-copa" cx="260" cy="50" rx="32" ry="5"></ellipse>
+      <path
+        d="M251 177 Q258 184 257.5 200 L257.5 250 Q256 260 230 265 H290 Q264 260 262.5 250 L262.5 200 Q262 184 269 177Z"
+        fill="url(#tallo-copa)"
+      ></path>
+      <ellipse class="base-copa" cx="260" cy="266" rx="32" ry="6"></ellipse>
     </g>
 
     <!-- Destello y corazoncitos del brindis -->
@@ -106,6 +190,16 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
       <path class="flecha__vara" d="M-60 0 H0"></path>
       <path class="flecha__punta" d="M0 -6 L12 0 L0 6Z"></path>
       <path class="flecha__plumas" d="M-60 0 L-70 -8 L-56 -8 L-48 0 L-56 8 L-70 8Z"></path>
+    </g>
+  </svg>
+  <svg class="capa brindis" viewBox="0 0 420 300">
+    <!-- Rosas al pie de las copas -->
+    <g class="rosas-pie">
+      <path class="hoja-pie" d="M176 286 C150 262 126 270 118 284 C136 298 158 298 176 286Z"></path>
+      <path class="hoja-pie" d="M244 286 C270 262 294 270 302 284 C284 298 262 298 244 286Z"></path>
+      <Rosa id="rosa-amor-1" x={178} y={276} r={22} />
+      <Rosa id="rosa-amor-2" x={242} y={276} r={22} />
+      <Rosa id="rosa-amor-3" x={210} y={268} r={28} />
     </g>
   </svg>
 </div>
@@ -182,6 +276,7 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     bottom: 0;
     height: 96%;
     width: auto;
+    aspect-ratio: 7 / 5;
     max-width: 88%;
     overflow: visible;
     translate: calc(var(--px) * -14px) calc(var(--py) * -6px);
@@ -195,9 +290,14 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     transform-origin: center;
   }
   .corazon-fondo {
-    opacity: 0.12;
-    transform-box: fill-box;
-    transform-origin: center;
+    opacity: 0.62;
+  }
+  .latido {
+    display: block;
+    height: 100%;
+    width: 100%;
+    overflow: visible;
+    transform-origin: 50% 43%;
   }
   .copa {
     transform-box: view-box;
@@ -222,20 +322,63 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     opacity: 0.8;
   }
   .vidrio {
-    fill: color-mix(in srgb, var(--tema-acento) 14%, transparent);
-    stroke: var(--marca-texto);
-    stroke-width: 3;
+    stroke: color-mix(in srgb, var(--marca-texto) 60%, #fff);
+    stroke-width: 2;
+  }
+  .espuma {
+    fill: #fff3dc;
+    opacity: 0.9;
+  }
+  .borde-copa {
+    fill: rgb(255 255 255 / 10%);
+    stroke: color-mix(in srgb, var(--marca-texto) 50%, #fff);
+    stroke-width: 2;
+  }
+  .base-copa {
+    fill: rgb(255 255 255 / 22%);
+    stroke: var(--marca);
+    stroke-width: 2;
+  }
+  .rosas-pie {
+    --rosa: color-mix(in srgb, var(--tema-acento) 80%, #a3001f);
+  }
+  .hoja-pie {
+    fill: #4d7a4a;
+    stroke: #2f5433;
+    stroke-width: 1;
+  }
+
+  /* Globos de corazón */
+  .globos {
+    inset: 0;
+    translate: calc(var(--px) * -20px) calc(var(--py) * -10px);
+  }
+  .globo {
+    position: absolute;
+    overflow: visible;
+    --c: var(--tema-acento);
+  }
+  .globo--honda {
+    --c: color-mix(in srgb, var(--tema-acento) 65%, #6d0a2e);
+  }
+  .globo--oro {
+    --c: var(--marca);
+  }
+  .globo__hilo {
+    fill: none;
+    stroke: var(--texto-secundario);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+  .globo__brillo {
+    fill: #fff;
+    opacity: 0.6;
   }
   .reflejo {
     stroke: #fff;
     stroke-width: 3;
     stroke-linecap: round;
     opacity: 0.35;
-  }
-  .pie {
-    fill: none;
-    stroke: var(--marca-texto);
-    stroke-width: 3;
   }
   .destello-brindis path {
     fill: #fff6c9;
@@ -270,12 +413,24 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
       right: 50%;
       translate: 50% 0;
     }
+    .globo {
+      scale: 0.75;
+    }
+    .globo:nth-child(1) {
+      left: 4% !important;
+    }
+    .globo:nth-child(2) {
+      left: 80% !important;
+    }
+    .globo:nth-child(n + 3) {
+      display: none;
+    }
   }
 
   /* En pantallas anchas la escena ocupa todo el banner */
   @media (min-width: 768px) {
     .brindis {
-      right: 5%;
+      right: 6%;
       max-width: 44%;
     }
   }
@@ -285,7 +440,7 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     .bokeh span {
       animation: amo-bokeh 12s ease-in-out infinite;
     }
-    .corazon-fondo {
+    .latido {
       animation: amo-latir 1.5s ease-in-out infinite;
     }
     .ondas circle {
@@ -296,6 +451,10 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     }
     .ondas circle:nth-child(3) {
       animation-delay: 2.667s;
+    }
+    .globo {
+      transform-origin: 50% 100%;
+      animation: amo-globo 6s ease-in-out infinite;
     }
     .burbujas circle {
       animation: amo-burbuja 2s ease-in infinite;
@@ -333,6 +492,17 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     }
   }
 
+  @keyframes amo-globo {
+    0%,
+    100% {
+      translate: 0 6px;
+      rotate: -5deg;
+    }
+    50% {
+      translate: 0 -12px;
+      rotate: 5deg;
+    }
+  }
   @keyframes amo-bokeh {
     0%,
     100% {

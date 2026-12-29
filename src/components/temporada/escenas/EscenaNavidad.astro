@@ -21,10 +21,52 @@ function curva(a: number[], c: number[], b: number[], t: number) {
   ];
 }
 const guirnaldas = [
-  { a: [112, 132], c: [160, 152], b: [208, 126] },
-  { a: [90, 212], c: [160, 240], b: [230, 204] },
-  { a: [64, 296], c: [160, 326], b: [256, 286] },
+  { a: [122, 130], c: [160, 150], b: [198, 124] },
+  { a: [96, 212], c: [160, 240], b: [224, 204] },
+  { a: [66, 294], c: [160, 326], b: [254, 286] },
 ];
+// El árbol: pisos de ramas de abajo hacia arriba. Cada piso termina en
+// puntas que cuelgan (más bajas al centro, como se ve un cono de frente)
+// y lleva trazos de aguja y nieve en algunas puntas.
+const pisos = [322, 292, 262, 232, 202, 172, 142, 112].map((yb, k) => {
+  const ancho = 30 + (yb - 96) * 0.4;
+  const puntas = Math.max(5, 11 - k);
+  const paso = (2 * ancho) / puntas;
+  const tip = (i: number) => {
+    const u = (2 * i) / puntas - 1;
+    return [160 + u * ancho, yb + 9 * (1 - u * u) + (i % 2 ? 2 : -1)] as const;
+  };
+  const f = (v: number) => v.toFixed(1);
+  const [x0, y0] = tip(0);
+  let d = `M160 ${yb - 62} Q${f(160 - ancho * 0.3)} ${yb - 22} ${f(x0)} ${f(y0)}`;
+  for (let i = 0; i < puntas; i++) {
+    const [xa, ya] = tip(i);
+    const [xb, y2] = tip(i + 1);
+    const xm = (xa + xb) / 2;
+    const ym = Math.min(ya, y2) - 9;
+    d += ` Q${f(xa + paso * 0.12)} ${f(ya - 5)} ${f(xm)} ${f(ym)} Q${f(xb - paso * 0.12)} ${f(y2 - 5)} ${f(xb)} ${f(y2)}`;
+  }
+  d += ` Q${f(160 + ancho * 0.3)} ${yb - 22} 160 ${yb - 62}Z`;
+  const agujas = Array.from({ length: puntas + 1 }, (_, i) => {
+    const [x, y] = tip(i);
+    const u = Math.abs((2 * i) / puntas - 1);
+    const lado = x < 160 ? 1 : -1;
+    const dx = (160 - x) * 0.3;
+    const dy = -(20 - 11 * u);
+    return `M${f(x)} ${f(y)} l${f(dx)} ${f(dy)} M${f(x + dx * 0.35)} ${f(y + dy * 0.35)} l${lado * 6} ${f(3 - 2 * u)} M${f(x + dx * 0.65)} ${f(y + dy * 0.65)} l${lado * 6} ${f(3 - 2 * u)}`;
+  }).join(' ');
+  // Nieve: un borde blanco y grueso que abraza cada punta
+  const nieve = Array.from({ length: puntas + 1 }, (_, i) => {
+    const [x, y] = tip(i);
+    const a = paso * 0.46;
+    const izq =
+      i === 0 ? '' : `M${f(x - a)} ${f(y - 7)} Q${f(x - a * 0.3)} ${f(y - 4)} ${f(x)} ${f(y)}`;
+    const der =
+      i === puntas ? '' : `M${f(x)} ${f(y)} Q${f(x + a * 0.3)} ${f(y - 4)} ${f(x + a)} ${f(y - 7)}`;
+    return `${izq} ${der}`;
+  }).join(' ');
+  return { d, agujas, nieve };
+});
 const luces = guirnaldas
   .flatMap((g, fila) => {
     const n = 5 + fila * 2;
@@ -50,14 +92,19 @@ const estrellas = Array.from({ length: 18 }, (_, i) => ({
   d: -((i * 0.7) % 4),
 }));
 const pinos = [
-  { x: 4, h: 70, d: 0.9 },
-  { x: 12, h: 52, d: 0.7 },
-  { x: 47, h: 60, d: 0.8 },
-  { x: 55, h: 44, d: 0.6 },
+  { x: 50, h: 92, d: 0.95 },
+  { x: 44, h: 62, d: 0.8 },
+  { x: 92, h: 84, d: 0.9 },
+  { x: 97, h: 60, d: 0.75 },
 ];
+const humo = [0, 1, 2, 3, 4, 5];
 ---
 
 <div class="escena escena--completa" aria-hidden="true">
+  <div class="aurora">
+    <i></i>
+    <i></i>
+  </div>
   <div class="capa cielo">
     {estrellas.map((s) => (
       <span
@@ -130,29 +177,189 @@ const pinos = [
     </div>
   </div>
 
+  <svg class="capa montanas" viewBox="0 0 1200 240" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="monte" x1="0" y1="0" x2="0" y2="1">
+        <stop
+          offset="0"
+          style="stop-color:color-mix(in srgb, #cfe6ea 42%, var(--tema-cielo-1))"
+        ></stop>
+        <stop offset="1" style="stop-color:var(--tema-cielo-2)"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      d="M420 240 L560 120 L620 160 L720 62 L800 142 L850 104 L940 178 L1040 76 L1120 142 L1200 96 V240Z"
+      fill="url(#monte)"
+    ></path>
+    <path
+      class="cumbre"
+      d="M720 62 L684 98 L704 92 L716 106 L732 90 L754 97Z M1040 76 L1004 112 L1026 106 L1040 118 L1054 102 L1072 104Z M560 120 L534 142 L552 138 L564 146 L582 134Z"
+    ></path>
+  </svg>
   <svg class="capa lomas" viewBox="0 0 1200 200" preserveAspectRatio="none">
-    <path class="loma loma--atras" d="M0 120 Q200 60 420 110 T840 90 T1200 100 V200 H0Z"></path>
-    <path class="loma loma--frente" d="M0 160 Q260 110 520 150 T1000 140 T1200 150 V200 H0Z"></path>
+    <defs>
+      <linearGradient id="loma-a" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--nieve-3)"></stop>
+        <stop offset="1" style="stop-color:var(--nieve-4)"></stop>
+      </linearGradient>
+      <linearGradient id="loma-b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--nieve-1)"></stop>
+        <stop offset="1" style="stop-color:var(--nieve-2)"></stop>
+      </linearGradient>
+    </defs>
+    <path d="M0 120 Q200 60 420 110 T840 90 T1200 100 V200 H0Z" fill="url(#loma-a)"></path>
+    <path d="M0 160 Q260 110 520 150 T1000 140 T1200 150 V200 H0Z" fill="url(#loma-b)"></path>
   </svg>
   <div class="capa pinos">
     {pinos.map((p) => (
       <svg viewBox="0 0 40 60" style={`left:${p.x}%;height:${p.h}px;opacity:${p.d}`}>
-        <path d="M20 0 L34 22 H27 L38 40 H28 L40 56 H0 L12 40 H2 L13 22 H6Z" />
-        <rect x="17" y="56" width="6" height="4" />
+        <rect x="17" y="54" width="6" height="6" fill="#5a3a24" />
+        <path d="M20 0 L31 17 Q25 16 20 19 Q15 16 9 17Z M20 10 L35 34 Q28 32 20 36 Q12 32 5 34Z M20 24 L39 55 Q30 52 20 57 Q10 52 1 55Z" />
+        <path
+          class="pinos__nieve"
+          d="M20 0 L25 8 Q20 6 15 8Z M10 26 L5 34 Q9 33 12 33Z M30 26 L35 34 Q31 33 28 33Z M8 44 L1 55 Q7 53 11 53Z M32 44 L39 55 Q33 53 29 53Z"
+        />
       </svg>
     ))}
   </div>
 
+  <!-- Cabaña con la chimenea encendida -->
+  <div class="capa cabana">
+    <div class="humo">
+      {humo.map((h) => (
+        <i style={`animation-delay:${-h}s`} />
+      ))}
+    </div>
+    <svg viewBox="0 0 180 130">
+      <defs>
+        <radialGradient id="luz-cabana">
+          <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.75"></stop>
+          <stop offset="1" stop-color="#ffb347" stop-opacity="0"></stop>
+        </radialGradient>
+        <linearGradient id="troncos" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5b3820"></stop>
+          <stop offset="1" stop-color="#7d4f2c"></stop>
+        </linearGradient>
+      </defs>
+      <ellipse
+        class="cabana__luz"
+        cx="90"
+        cy="118"
+        rx="88"
+        ry="22"
+        fill="url(#luz-cabana)"
+      ></ellipse>
+      <rect x="112" y="14" width="16" height="34" fill="#6d4a3a"></rect>
+      <path d="M109 16 Q120 4 131 16Z" fill="#f4f8fb"></path>
+      <rect x="36" y="56" width="108" height="60" fill="url(#troncos)"></rect>
+      <path
+        d="M36 66 H144 M36 76 H144 M36 86 H144 M36 96 H144 M36 106 H144"
+        stroke="#3a2212"
+        stroke-width="1.6"
+        opacity="0.55"
+      ></path>
+      <path d="M36 60 L90 18 L144 60Z" fill="#6b4326"></path>
+      <path
+        class="cabana__techo"
+        d="M18 64 Q20 56 28 52 L82 12 Q90 6 98 12 L152 52 Q160 56 162 64 Q154 70 146 63 L90 24 L34 63 Q26 70 18 64Z"
+      ></path>
+      <path d="M38 62 l2 9 l2 -10 l3 7 l2 -10 M134 60 l2 9 l3 -7 l2 8 l2 -7" fill="#e8f4fa"></path>
+      <g class="cabana__ventanas">
+        <circle cx="60" cy="86" r="26" fill="url(#luz-cabana)"></circle>
+        <circle cx="121" cy="86" r="26" fill="url(#luz-cabana)"></circle>
+        <rect x="50" y="76" width="21" height="20" rx="2" fill="#ffd978"></rect>
+        <rect x="111" y="76" width="21" height="20" rx="2" fill="#ffd978"></rect>
+        <circle cx="90" cy="44" r="6" fill="#ffd978"></circle>
+      </g>
+      <path
+        d="M60.500 76 V96 M50 86 H71 M121.500 76 V96 M111 86 H132 M90 38 V50 M84 44 H96"
+        stroke="#4a2c17"
+        stroke-width="2"
+      ></path>
+      <path
+        d="M48 98 H73 M109 98 H134"
+        stroke="#f4f8fb"
+        stroke-width="4"
+        stroke-linecap="round"
+      ></path>
+      <path d="M80 116 V84 Q90 74 100 84 V116Z" fill="#8c2f27"></path>
+      <circle cx="90" cy="92" r="6" fill="none" stroke="#2f7d4a" stroke-width="3.5"></circle>
+      <circle cx="90" cy="98" r="1.8" fill="#e0b04a"></circle>
+      <circle cx="97" cy="103" r="1.4" fill="#e0b04a"></circle>
+    </svg>
+  </div>
+
   <svg class="capa arbol-navidad" viewBox="0 0 320 360" preserveAspectRatio="xMidYMax meet">
     <defs>
-      <filter id="brillo-luz" x="-100%" y="-100%" width="300%" height="300%">
-        <feGaussianBlur stdDeviation="3"></feGaussianBlur>
-      </filter>
+      <linearGradient id="rama" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:color-mix(in srgb, var(--arbol) 48%, #001a10)"></stop>
+        <stop offset="0.7" style="stop-color:color-mix(in srgb, var(--arbol) 88%, #001a10)"></stop>
+        <stop offset="1" style="stop-color:color-mix(in srgb, var(--arbol) 86%, #fff)"></stop>
+      </linearGradient>
+      <linearGradient id="lado-sombra" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0.35" stop-color="#00120c" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#00120c" stop-opacity="0.5"></stop>
+      </linearGradient>
+      <radialGradient id="luz-arbol">
+        <stop offset="0" stop-color="#ffdf94" stop-opacity="0.38"></stop>
+        <stop offset="1" stop-color="#ffdf94" stop-opacity="0"></stop>
+      </radialGradient>
+      {[
+        ['promo', 'var(--promo)'],
+        ['oro', 'var(--marca)'],
+        ['blanca', '#dfe8ee'],
+      ].map(([nombre, color]) => (
+        <radialGradient id={`esfera-${nombre}`} cx="0.34" cy="0.3" r="0.8">
+          <stop offset="0" style={`stop-color:color-mix(in srgb, ${color} 35%, #fff)`} />
+          <stop offset="0.35" style={`stop-color:${color}`} />
+          <stop offset="1" style={`stop-color:color-mix(in srgb, ${color} 45%, #14060a)`} />
+        </radialGradient>
+      ))}
+      <linearGradient id="oro-estrella" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff3c2"></stop>
+        <stop offset="0.5" stop-color="#f0c75a"></stop>
+        <stop offset="1" stop-color="#b98524"></stop>
+      </linearGradient>
+      <linearGradient id="caja-roja" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" style="stop-color:color-mix(in srgb, var(--promo) 82%, #fff)"></stop>
+        <stop offset="1" style="stop-color:color-mix(in srgb, var(--promo) 62%, #14060a)"></stop>
+      </linearGradient>
+      <linearGradient id="caja-oro" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4dc9c"></stop>
+        <stop offset="1" stop-color="#a27c35"></stop>
+      </linearGradient>
       <radialGradient id="halo-estrella">
         <stop offset="0" stop-color="#fff6c9" stop-opacity="0.9"></stop>
         <stop offset="1" stop-color="#fff6c9" stop-opacity="0"></stop>
       </radialGradient>
     </defs>
+
+    <!-- Copa del árbol: ocho pisos de ramas con agujas y nieve -->
+    <ellipse cx="160" cy="350" rx="150" ry="14" fill="#000" opacity="0.22"></ellipse>
+    <rect x="146" y="316" width="28" height="38" rx="3" fill="#5a3a24"></rect>
+    <rect x="146" y="316" width="10" height="38" rx="3" fill="#7d5434"></rect>
+    {pisos.map((piso) => (
+      <g>
+        <path d={piso.d} fill="url(#rama)" />
+        <path d={piso.d} fill="url(#lado-sombra)" />
+        <path class="agujas" d={piso.agujas} />
+        <path class="nieve-rama" d={piso.nieve} />
+      </g>
+    ))}
+  </svg>
+
+  <!-- Capa aparte con lo que se mueve: así el árbol, que es lo pesado, se
+       pinta una sola vez y no en cada cuadro. -->
+  <svg class="capa arbol-navidad" viewBox="0 0 320 360" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      {['var(--promo)', '#ffd86b', '#ffffff', '#7fe0a8'].map((c, i) => (
+        <radialGradient id={`foco-${i}`}>
+          <stop offset="0.2" style={`stop-color:${c}`} stop-opacity="0.9" />
+          <stop offset="1" style={`stop-color:${c}`} stop-opacity="0" />
+        </radialGradient>
+      ))}
+    </defs>
+    <ellipse class="luz-arbol" cx="160" cy="210" rx="150" ry="150" fill="url(#luz-arbol)"></ellipse>
 
     <!-- Estrella con halo, rayos y destellos -->
     <circle class="estrella__halo" cx="160" cy="34" r="46" fill="url(#halo-estrella)"></circle>
@@ -160,7 +367,8 @@ const pinos = [
       <path d="M160 -6 V8 M160 60 V74 M120 34 H134 M186 34 H200 M132 6 L141 15 M179 53 L188 62 M188 6 L179 15 M141 53 L132 62"></path>
     </g>
     <polygon
-      class="t-oro estrella__cuerpo"
+      class="estrella__cuerpo"
+      fill="url(#oro-estrella)"
       points="160,12 166,28 184,28 170,38 175,55 160,45 145,55 150,38 136,28 154,28"
     ></polygon>
     <g class="destellos">
@@ -168,29 +376,6 @@ const pinos = [
       <path d="M200 52 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z"></path>
       <path d="M206 10 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z"></path>
     </g>
-
-    <!-- Copa del árbol: tres pisos con sombra y nieve en los bordes -->
-    <path
-      class="t-acento"
-      d="M160 52 L222 150 Q206 158 190 150 Q175 160 160 150 Q145 160 130 150 Q114 158 98 150 Z"
-    ></path>
-    <path class="sombra-piso" d="M160 52 L222 150 Q206 158 190 150 Q175 160 160 150 Z"></path>
-    <path
-      class="t-acento"
-      d="M160 100 L246 232 Q226 242 205 232 Q183 244 160 232 Q137 244 115 232 Q94 242 74 232 Z"
-    ></path>
-    <path class="sombra-piso" d="M160 100 L246 232 Q226 242 205 232 Q183 244 160 232 Z"></path>
-    <path
-      class="t-acento"
-      d="M160 170 L276 318 Q251 330 226 318 Q193 332 160 318 Q127 332 94 318 Q69 330 44 318 Z"
-    ></path>
-    <path class="sombra-piso" d="M160 170 L276 318 Q251 330 226 318 Q193 332 160 318 Z"></path>
-    <g class="nieve-arbol">
-      <path d="M98 150 Q114 158 130 150 Q145 160 160 150 Q175 160 190 150 Q206 158 222 150"></path>
-      <path d="M74 232 Q94 242 115 232 Q137 244 160 232 Q183 244 205 232 Q226 242 246 232"></path>
-      <path d="M44 318 Q69 330 94 318 Q127 332 160 318 Q193 332 226 318 Q251 330 276 318"></path>
-    </g>
-    <rect x="146" y="320" width="28" height="32" rx="3" fill="#6b4226"></rect>
 
     <!-- Guirnaldas que se dibujan al entrar -->
     <g class="guirnaldas">
@@ -203,7 +388,7 @@ const pinos = [
     <g class="luces-arbol">
       {luces.map((l) => (
         <g class={`foco foco--${l.tono}`} style={`--i:${l.i}`}>
-          <circle class="foco__brillo" cx={l.x} cy={l.y} r="7" filter="url(#brillo-luz)" />
+          <circle class="foco__brillo" cx={l.x} cy={l.y} r="11" fill={`url(#foco-${l.tono})`} />
           <circle class="foco__luz" cx={l.x} cy={l.y} r="3.6" />
         </g>
       ))}
@@ -216,19 +401,31 @@ const pinos = [
         style={`transform-origin:${e.x}px ${e.y - e.r - 8}px;animation-delay:${e.d}s`}
       >
         <line x1={e.x} y1={e.y - e.r - 8} x2={e.x} y2={e.y - e.r} />
-        <circle cx={e.x} cy={e.y} r={e.r} />
+        <rect x={e.x - 2.5} y={e.y - e.r - 3} width="5" height="4" rx="1" fill="#e6cf98" />
+        <circle cx={e.x} cy={e.y} r={e.r} fill={`url(#esfera-${e.tono})`} />
         <circle class="esfera__reflejo" cx={e.x - e.r * 0.35} cy={e.y - e.r * 0.35} r={e.r * 0.3} />
       </g>
     ))}
 
     <!-- Regalos -->
     <g class="regalo-nav regalo-nav--1">
-      <rect class="t-promo" x="34" y="310" width="62" height="44" rx="4"></rect>
-      <rect class="t-oro" x="60" y="310" width="10" height="44"></rect>
+      <rect fill="url(#caja-roja)" x="34" y="310" width="62" height="44" rx="4"></rect>
+      <rect fill="url(#caja-oro)" x="60" y="310" width="10" height="44"></rect>
       <g class="tapa">
-        <rect class="t-promo tapa__caja" x="30" y="300" width="70" height="14" rx="3"></rect>
-        <rect class="t-oro" x="60" y="300" width="10" height="14"></rect>
-        <path class="t-oro" d="M65 300 C52 284 44 296 64 300 M65 300 C78 284 86 296 66 300"></path>
+        <rect
+          class="tapa__caja"
+          fill="url(#caja-roja)"
+          x="30"
+          y="300"
+          width="70"
+          height="14"
+          rx="3"
+        ></rect>
+        <rect fill="url(#caja-oro)" x="60" y="300" width="10" height="14"></rect>
+        <path
+          fill="url(#caja-oro)"
+          d="M65 300 C52 284 44 296 64 300 M65 300 C78 284 86 296 66 300"
+        ></path>
       </g>
       <g class="chispas-regalo">
         <circle cx="50" cy="290" r="2.4"></circle>
@@ -239,9 +436,9 @@ const pinos = [
       </g>
     </g>
     <g class="regalo-nav regalo-nav--2">
-      <rect class="t-oro" x="226" y="316" width="64" height="38" rx="4"></rect>
-      <rect class="t-promo" x="226" y="330" width="64" height="8"></rect>
-      <rect class="t-promo" x="252" y="316" width="10" height="38"></rect>
+      <rect fill="url(#caja-oro)" x="226" y="316" width="64" height="38" rx="4"></rect>
+      <rect fill="url(#caja-roja)" x="226" y="330" width="64" height="8"></rect>
+      <rect fill="url(#caja-roja)" x="252" y="316" width="10" height="38"></rect>
     </g>
   </svg>
 
@@ -292,6 +489,17 @@ const pinos = [
     container-type: inline-size;
     --px: 0;
     --py: 0;
+    --arbol: color-mix(in srgb, var(--tema-acento) 72%, #0b5a37);
+    --nieve-1: color-mix(in srgb, #e9f6fa 72%, var(--tema-cielo-2));
+    --nieve-2: color-mix(in srgb, #bcd9e2 42%, var(--tema-cielo-2));
+    --nieve-3: color-mix(in srgb, #cfe6ec 46%, var(--tema-cielo-2));
+    --nieve-4: color-mix(in srgb, #a9cbd6 26%, var(--tema-cielo-2));
+  }
+  :global(:root[data-tema='claro']) .escena {
+    --nieve-1: #ffffff;
+    --nieve-2: #dbe9ee;
+    --nieve-3: #e8f2f3;
+    --nieve-4: #cfe1e6;
   }
   .capa {
     position: absolute;
@@ -321,6 +529,9 @@ const pinos = [
   :global(:root[data-tema='oscuro']) .estrella-cielo {
     opacity: 0.8;
   }
+  :global(:root[data-tema='oscuro']) .aurora {
+    opacity: 1;
+  }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-tema='claro'])) .estrella-cielo {
       opacity: 0.8;
@@ -333,7 +544,11 @@ const pinos = [
     width: clamp(60px, 18cqw, 110px);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fffbe9, #f3e6bf 60%, #e3d2a1);
+    background:
+      radial-gradient(circle at 64% 30%, rgb(190 165 110 / 35%) 0 9%, transparent 10%),
+      radial-gradient(circle at 38% 62%, rgb(190 165 110 / 28%) 0 13%, transparent 14%),
+      radial-gradient(circle at 70% 68%, rgb(190 165 110 / 25%) 0 7%, transparent 8%),
+      radial-gradient(circle at 35% 35%, #fffbe9, #f3e6bf 60%, #e3d2a1);
     box-shadow:
       0 0 40px rgb(255 246 210 / 45%),
       0 0 120px rgb(255 246 210 / 20%);
@@ -357,7 +572,6 @@ const pinos = [
     width: 100%;
     fill: var(--marca);
     stroke: var(--marca);
-    filter: drop-shadow(0 0 6px rgb(255 230 160 / 45%));
   }
   .trineo .riendas,
   .trineo .patin {
@@ -366,7 +580,6 @@ const pinos = [
   .trineo .nariz {
     fill: #ff3b30;
     stroke: none;
-    filter: drop-shadow(0 0 3px #ff3b30);
   }
   .patas {
     transform-box: fill-box;
@@ -396,30 +609,84 @@ const pinos = [
     height: 30%;
     translate: calc(var(--px) * -8px) 0;
   }
-  .loma--atras {
-    fill: color-mix(in srgb, #ffffff 70%, var(--tema-acento));
-    opacity: 0.18;
-  }
-  .loma--frente {
+  .cumbre {
     fill: #f4f8fb;
-    opacity: 0.22;
+    opacity: 0.75;
   }
-  :global(:root[data-tema='claro']) .loma--atras {
-    opacity: 0.55;
-  }
-  :global(:root[data-tema='claro']) .loma--frente {
-    fill: #e7eef3;
-    opacity: 0.9;
+  .montanas {
+    left: 0;
+    bottom: 12%;
+    width: 100%;
+    height: 52%;
+    opacity: 0.8;
+    translate: calc(var(--px) * -4px) 0;
   }
   .pinos {
-    inset: auto 0 6% 0;
-    height: 80px;
+    inset: auto 0 9% 0;
+    height: 100px;
     translate: calc(var(--px) * -10px) 0;
   }
   .pinos svg {
     position: absolute;
     bottom: 0;
-    fill: color-mix(in srgb, var(--tema-acento) 55%, #000);
+    fill: color-mix(in srgb, var(--arbol) 52%, #001a10);
+  }
+  .pinos .pinos__nieve {
+    fill: #f4f8fb;
+    opacity: 0.85;
+  }
+
+  /* Aurora: solo de noche. Son degradados, sin desenfoque (más liviano). */
+  .aurora {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .aurora i {
+    position: absolute;
+    left: 34%;
+    top: -34%;
+    width: 60%;
+    height: 90%;
+    background: radial-gradient(ellipse at center, rgb(74 222 170 / 34%), transparent 66%);
+    transform: rotate(-14deg);
+  }
+  .aurora i:nth-child(2) {
+    left: 56%;
+    top: -30%;
+    background: radial-gradient(ellipse at center, rgb(90 160 255 / 28%), transparent 66%);
+    transform: rotate(10deg);
+  }
+
+  /* Cabaña */
+  .cabana {
+    z-index: 1;
+    left: 47%;
+    bottom: 4%;
+    width: clamp(120px, 15cqw, 180px);
+    translate: calc(var(--px) * -11px) 0;
+  }
+  .cabana svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .cabana__techo {
+    fill: #f4f8fb;
+  }
+  .humo {
+    position: absolute;
+    left: 66%;
+    top: 6%;
+  }
+  .humo i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin: -11px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(230 240 245 / 60%), transparent 70%);
+    opacity: 0;
   }
 
   /* 5. Árbol */
@@ -432,16 +699,20 @@ const pinos = [
     overflow: visible;
     translate: calc(var(--px) * -14px) calc(var(--py) * -6px);
   }
-  .sombra-piso {
-    fill: #000;
-    opacity: 0.16;
-  }
-  .nieve-arbol path {
+  .agujas {
     fill: none;
-    stroke: #f4f8fb;
-    stroke-width: 5;
+    stroke: color-mix(in srgb, var(--arbol) 62%, #fff);
+    stroke-width: 1.3;
     stroke-linecap: round;
-    opacity: 0.9;
+    opacity: 0.5;
+  }
+  .nieve-rama {
+    fill: none;
+    stroke: #f7fbfd;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.94;
   }
   .guirnaldas path {
     fill: none;
@@ -451,7 +722,7 @@ const pinos = [
     stroke-dashoffset: 0;
   }
   .foco__brillo {
-    opacity: 0.55;
+    opacity: 0.8;
   }
   .foco--0 {
     --c: var(--promo);
@@ -465,21 +736,12 @@ const pinos = [
   .foco--3 {
     --c: #7fe0a8;
   }
-  .foco circle {
+  .foco .foco__luz {
     fill: var(--c);
   }
   .esfera line {
     stroke: var(--marca);
     stroke-width: 1.2;
-  }
-  .esfera--promo circle:not(.esfera__reflejo) {
-    fill: var(--promo);
-  }
-  .esfera--oro circle:not(.esfera__reflejo) {
-    fill: var(--marca);
-  }
-  .esfera--blanca circle:not(.esfera__reflejo) {
-    fill: #f4f1ea;
   }
   .esfera__reflejo {
     fill: #fff;
@@ -514,8 +776,15 @@ const pinos = [
 
   @media (max-width: 767px) {
     .arbol-navidad {
-      height: 96%;
-      right: 10%;
+      height: 92%;
+      right: 4%;
+    }
+    .cabana {
+      left: 4%;
+      bottom: 12%;
+    }
+    .pinos svg:nth-child(-n + 2) {
+      display: none;
     }
   }
 
@@ -534,14 +803,30 @@ const pinos = [
     .trineo-vuelo {
       width: clamp(150px, 17cqw, 210px);
     }
-    /* Los dos pinos de la izquierda quedarían cortados por el texto */
-    .pinos svg:nth-child(-n + 2) {
-      display: none;
+    /* El suelo se desvanece antes de llegar al texto */
+    .montanas,
+    .lomas {
+      mask-image: linear-gradient(90deg, transparent 36%, #000 54%);
     }
   }
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
+    .aurora i {
+      animation: nav-aurora 12s ease-in-out infinite;
+    }
+    .aurora i:nth-child(2) {
+      animation-delay: -5s;
+    }
+    .humo i {
+      animation: nav-humo 6s linear infinite;
+    }
+    .cabana__ventanas {
+      animation: nav-hogar 3s ease-in-out infinite;
+    }
+    .luz-arbol {
+      animation: nav-hogar 4s ease-in-out infinite;
+    }
     .estrella-cielo {
       animation: nav-titilar 3s ease-in-out infinite;
     }
@@ -638,6 +923,40 @@ const pinos = [
     }
   }
 
+  @keyframes nav-aurora {
+    0%,
+    100% {
+      translate: -4% 0;
+      opacity: 0.55;
+    }
+    50% {
+      translate: 6% 5%;
+      opacity: 1;
+    }
+  }
+  @keyframes nav-humo {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+      scale: 0.4;
+    }
+    15% {
+      opacity: 0.9;
+    }
+    50% {
+      translate: 12px -34px;
+    }
+    100% {
+      opacity: 0;
+      translate: 4px -78px;
+      scale: 2.4;
+    }
+  }
+  @keyframes nav-hogar {
+    50% {
+      opacity: 0.72;
+    }
+  }
   @keyframes nav-titilar {
     50% {
       opacity: 0.15;

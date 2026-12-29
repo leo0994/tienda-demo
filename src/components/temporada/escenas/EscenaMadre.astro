@@ -3,33 +3,75 @@
  * Escena del Día de la Madre. Capas:
  *  1. Pétalos que caen planeando (canvas); al tocar la escena se suelta
  *     un puñado.
- *  2. Dos ramos de flores a los lados: los tallos crecen (se dibujan),
- *     las hojas se abren y cada flor florece pétalo a pétalo; después se
- *     mecen con la brisa.
+ *  2. Dos ramos distintos a los lados (rosas, margaritas, tulipanes y
+ *     lavanda, con papel y moño): los tallos crecen, las hojas se abren y
+ *     cada flor florece; después se mecen con la brisa.
  *  3. Dos mariposas que revolotean alrededor del arco.
  *  4. Destellos suaves que aparecen y se apagan.
  */
-type Tipo = 'margarita' | 'cinco' | 'rosa';
-const flores: { x: number; y: number; r: number; tipo: Tipo; tono: string; d: number }[] = [
-  { x: 64, y: 128, r: 30, tipo: 'margarita', tono: 'blanca', d: 0.9 },
-  { x: 124, y: 74, r: 36, tipo: 'rosa', tono: 'acento', d: 1.2 },
-  { x: 176, y: 156, r: 26, tipo: 'cinco', tono: 'clara', d: 1.5 },
-  { x: 96, y: 210, r: 22, tipo: 'cinco', tono: 'acento', d: 1.8 },
-  { x: 150, y: 236, r: 20, tipo: 'margarita', tono: 'clara', d: 2.1 },
-];
-const base = { x: 112, y: 360 };
-const ramo = flores.map((f, i) => {
-  const c1x = base.x + (f.x - base.x) * 0.1;
-  const c2x = f.x + (base.x - f.x) * 0.25;
-  const tallo = `M${base.x} ${base.y} C${c1x} ${base.y - 90} ${c2x} ${f.y + 90} ${f.x} ${f.y}`;
-  // Hoja a media altura del tallo
-  const hx = (base.x + f.x) / 2 + (i % 2 ? 10 : -10);
-  const hy = (base.y + f.y) / 2 + 20;
-  const angulo = f.x < base.x ? -40 : 40;
-  const n = f.tipo === 'margarita' ? 10 : 5;
-  const petalos = Array.from({ length: f.tipo === 'rosa' ? 0 : n }, (_, k) => (360 / n) * k);
-  return { ...f, tallo, hoja: { x: hx, y: hy, angulo }, petalos, i };
+import Rosa from './Rosa.astro';
+
+type Tipo = 'rosa' | 'margarita' | 'cinco' | 'tulipan' | 'lavanda' | 'hojas';
+type Flor = { x: number; y: number; r: number; tipo: Tipo; tono: string };
+const rama = (x: number, y: number, r: number, tipo: Tipo, tono = 'acento'): Flor => ({
+  x,
+  y,
+  r,
+  tipo,
+  tono,
 });
+// Van de atrás hacia adelante: primero el follaje, al final las rosas.
+// Los dos ramos son distintos para que no se vean como un espejo.
+const ramos: Record<string, Flor[]> = {
+  izq: [
+    rama(20, 116, 17, 'hojas'),
+    rama(206, 150, 16, 'hojas'),
+    rama(178, 44, 15, 'lavanda'),
+    rama(74, 34, 15, 'lavanda'),
+    rama(38, 212, 24, 'tulipan', 'clara'),
+    rama(48, 152, 29, 'margarita', 'blanca'),
+    rama(182, 206, 25, 'cinco', 'clara'),
+    rama(170, 122, 32, 'rosa', 'clara'),
+    rama(136, 244, 24, 'margarita', 'blanca'),
+    rama(84, 238, 26, 'rosa', 'honda'),
+    rama(108, 104, 42, 'rosa', 'acento'),
+  ],
+  der: [
+    rama(24, 72, 16, 'hojas'),
+    rama(204, 96, 17, 'hojas'),
+    rama(116, 26, 16, 'lavanda'),
+    rama(34, 178, 15, 'lavanda'),
+    rama(170, 60, 26, 'tulipan', 'honda'),
+    rama(72, 74, 25, 'cinco', 'clara'),
+    rama(182, 158, 30, 'margarita', 'blanca'),
+    rama(56, 226, 22, 'margarita', 'blanca'),
+    rama(156, 236, 26, 'rosa', 'clara'),
+    rama(74, 152, 32, 'rosa', 'honda'),
+    rama(128, 116, 40, 'rosa', 'acento'),
+  ],
+};
+const base = { x: 112, y: 330 };
+const armar = (lista: Flor[]) =>
+  lista.map((f, i) => {
+    const c1x = base.x + (f.x - base.x) * 0.1;
+    const c2x = f.x + (base.x - f.x) * 0.25;
+    const cy = Math.min(base.y - 20, f.y + 90);
+    const tallo = `M${base.x} ${base.y} C${c1x} ${base.y - 80} ${c2x} ${cy} ${f.x} ${f.y}`;
+    const n = f.tipo === 'margarita' ? 14 : f.tipo === 'cinco' ? 5 : 0;
+    return {
+      ...f,
+      i,
+      tallo,
+      d: 0.5 + i * 0.14,
+      angulo: (Math.atan2(f.x - base.x, base.y - f.y) * 180) / Math.PI,
+      petalos: Array.from({ length: n }, (_, k) => (360 / n) * k),
+      hoja: {
+        x: (base.x + f.x) / 2,
+        y: (base.y + f.y) / 2 + 16,
+        giro: f.x < base.x ? 200 : -20,
+      },
+    };
+  });
 const destellos = [
   { x: 20, y: 30, d: 0 },
   { x: 78, y: 18, d: -1.4 },
@@ -42,66 +84,146 @@ const destellos = [
 <div class="escena escena--completa" aria-hidden="true">
   <canvas class="lienzo" data-petalos></canvas>
 
-  {['izq', 'der'].map((lado) => (
-    <svg class={`capa ramo ramo--${lado}`} viewBox="0 0 220 360">
-      {ramo.map((f) => (
-        <g class="flor-tallo" style={`--d:${f.d + (lado === 'der' ? 0.3 : 0)}s;--i:${f.i}`}>
-          <path class="tallo" d={f.tallo} pathLength="1" />
-          <g transform={`rotate(${f.hoja.angulo} ${f.hoja.x} ${f.hoja.y})`}>
-            <ellipse class="hoja" cx={f.hoja.x} cy={f.hoja.y} rx="16" ry="6" />
-          </g>
-          <g class={`flor flor--${f.tono}`} style={`transform-origin:${f.x}px ${f.y}px`}>
-            {f.tipo === 'rosa' ? (
-              <>
-                {[0, 72, 144, 216, 288].map((a) => (
-                  <circle
-                    class="petalo"
-                    cx={f.x + Math.cos((a * Math.PI) / 180) * f.r * 0.5}
-                    cy={f.y + Math.sin((a * Math.PI) / 180) * f.r * 0.5}
-                    r={f.r * 0.55}
-                  />
-                ))}
-                {[36, 108, 180, 252, 324].map((a) => (
-                  <circle
-                    class="petalo petalo--interior"
-                    cx={f.x + Math.cos((a * Math.PI) / 180) * f.r * 0.25}
-                    cy={f.y + Math.sin((a * Math.PI) / 180) * f.r * 0.25}
-                    r={f.r * 0.38}
-                  />
-                ))}
-                <path
-                  class="espiral"
-                  d={`M${f.x} ${f.y} m-4 0 a4 4 0 1 1 8 0 a7 7 0 1 1 -14 0 a10 10 0 1 1 20 0`}
-                />
-              </>
-            ) : (
-              <>
-                {f.petalos.map((a) =>
-                  f.tipo === 'margarita' ? (
+  {Object.entries(ramos).map(([lado, lista]) => (
+    <div class={`capa ramo ramo--${lado}`}>
+      <svg class="ramo__defs" viewBox="0 0 220 360">
+        <defs>
+          <linearGradient id={`hoja-${lado}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:color-mix(in srgb, var(--tallo) 78%, #fff)" />
+            <stop offset="1" style="stop-color:color-mix(in srgb, var(--tallo) 62%, #04140a)" />
+          </linearGradient>
+          <radialGradient id={`centro-${lado}`} cx="0.38" cy="0.32" r="0.8">
+            <stop offset="0" stop-color="#ffe9a8" />
+            <stop offset="0.55" stop-color="#e0a93a" />
+            <stop offset="1" stop-color="#8a5a16" />
+          </radialGradient>
+          <linearGradient id={`blanca-${lado}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="1" style="stop-color:color-mix(in srgb, var(--tema-acento) 45%, #fff)" />
+          </linearGradient>
+          {['clara', 'honda'].map((tono) => (
+            <linearGradient
+              id={`petalo-${lado}-${tono}`}
+              class={`tono--${tono}`}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop offset="0" style="stop-color:color-mix(in srgb, var(--rosa) 70%, #fff)" />
+              <stop offset="1" style="stop-color:color-mix(in srgb, var(--rosa) 70%, #1d0510)" />
+            </linearGradient>
+          ))}
+        </defs>
+      </svg>
+      {[0, 1].map((n) => (
+        <svg class={`ramo__capa ramo__capa--${n}`} viewBox="0 0 220 360">
+          {armar(lista)
+            .filter((f) => (f.i < 5 ? 0 : 1) === n)
+            .map((f) => (
+              <g class={`flor-tallo tono--${f.tono}`} style={`--d:${f.d}s;--i:${f.i}`}>
+                <path class="tallo" d={f.tallo} pathLength="1" />
+                {f.tipo !== 'hojas' && f.tipo !== 'lavanda' && (
+                  <g transform={`translate(${f.hoja.x} ${f.hoja.y}) rotate(${f.hoja.giro})`}>
+                    <g class="hoja">
+                      <path
+                        d="M0 0 C10 -13 28 -12 38 0 C28 9 10 9 0 0Z"
+                        fill={`url(#hoja-${lado})`}
+                      />
+                      <path class="nervio" d="M2 0 H34" />
+                    </g>
+                  </g>
+                )}
+                <g class="flor" style={`transform-origin:${f.x}px ${f.y}px`}>
+                  {f.tipo === 'rosa' && (
+                    <>
+                      {[20, 140, 260].map((a) => (
+                        <path
+                          transform={`translate(${f.x} ${f.y}) rotate(${a})`}
+                          d={`M0 0 Q${f.r * 0.5} ${-f.r * 0.9} 0 ${-f.r * 1.35} Q${-f.r * 0.5} ${-f.r * 0.9} 0 0Z`}
+                          fill={`url(#hoja-${lado})`}
+                        />
+                      ))}
+                      <Rosa id={`rosa-${lado}-${f.i}`} x={f.x} y={f.y} r={f.r} />
+                    </>
+                  )}
+                  {f.petalos.map((a) => (
                     <ellipse
-                      class="petalo"
                       cx={f.x}
-                      cy={f.y - f.r * 0.55}
-                      rx={f.r * 0.22}
-                      ry={f.r * 0.5}
+                      cy={f.y - f.r * (f.tipo === 'margarita' ? 0.6 : 0.5)}
+                      rx={f.r * (f.tipo === 'margarita' ? 0.17 : 0.4)}
+                      ry={f.r * (f.tipo === 'margarita' ? 0.46 : 0.46)}
+                      fill={`url(#${f.tono === 'blanca' ? `blanca-${lado}` : `petalo-${lado}-${f.tono}`})`}
                       transform={`rotate(${a} ${f.x} ${f.y})`}
                     />
-                  ) : (
-                    <circle
-                      class="petalo"
-                      cx={f.x + Math.cos((a * Math.PI) / 180 - Math.PI / 2) * f.r * 0.5}
-                      cy={f.y + Math.sin((a * Math.PI) / 180 - Math.PI / 2) * f.r * 0.5}
-                      r={f.r * 0.48}
-                    />
-                  ),
-                )}
-                <circle class="centro" cx={f.x} cy={f.y} r={f.r * 0.3} />
-              </>
-            )}
+                  ))}
+                  {f.petalos.length > 0 && (
+                    <circle cx={f.x} cy={f.y} r={f.r * 0.26} fill={`url(#centro-${lado})`} />
+                  )}
+                  {f.tipo === 'tulipan' && (
+                    <g
+                      transform={`translate(${f.x} ${f.y}) rotate(${f.angulo * 0.6}) scale(${f.r / 24})`}
+                    >
+                      <path
+                        d="M-7 14 C-24 4 -20 -18 -15 -28 C-6 -18 0 -4 0 16Z"
+                        fill={`url(#petalo-${lado}-${f.tono})`}
+                      />
+                      <path
+                        d="M7 14 C24 4 20 -18 15 -28 C6 -18 0 -4 0 16Z"
+                        fill={`url(#petalo-${lado}-${f.tono})`}
+                      />
+                      <path
+                        d="M0 17 C-14 8 -11 -18 0 -32 C11 -18 14 8 0 17Z"
+                        fill={`url(#petalo-${lado}-${f.tono})`}
+                      />
+                    </g>
+                  )}
+                  {f.tipo === 'lavanda' && (
+                    <g
+                      transform={`translate(${f.x} ${f.y}) rotate(${f.angulo * 0.7})`}
+                      class="lavanda"
+                    >
+                      {Array.from({ length: 13 }, (_, k) => (
+                        <ellipse
+                          cx={k === 0 ? 0 : k % 2 ? -4.5 : 4.5}
+                          cy={-22 + k * 4.4}
+                          rx={3.2 + k * 0.12}
+                          ry="4.6"
+                          transform={`rotate(${k === 0 ? 0 : k % 2 ? -28 : 28} ${k % 2 ? -4.5 : 4.5} ${-22 + k * 4.4})`}
+                        />
+                      ))}
+                    </g>
+                  )}
+                  {f.tipo === 'hojas' &&
+                    Array.from({ length: 9 }, (_, k) => (
+                      <g
+                        transform={`translate(${f.x} ${f.y}) rotate(${f.angulo * 0.6}) translate(0 ${k * 11 - 12}) rotate(${k === 0 ? 0 : k % 2 ? -62 : 62})`}
+                      >
+                        <path
+                          d="M0 0 C-8 -7 -7 -19 0 -24 C7 -19 8 -7 0 0Z"
+                          fill={`url(#hoja-${lado})`}
+                        />
+                      </g>
+                    ))}
+                </g>
+              </g>
+            ))}
+        </svg>
+      ))}
+      <svg class="ramo__papel" viewBox="0 0 220 360">
+        <!-- Papel del ramo y moño -->
+        <g class="envoltura">
+          <path class="papel" d="M72 292 Q112 276 152 292 L132 372 H92Z" />
+          <path class="papel papel--doblez" d="M72 292 Q100 300 116 372 H92Z" />
+          <g class="mono">
+            <path d="M112 318 C92 298 72 304 76 320 C78 334 98 332 112 320Z" />
+            <path d="M112 318 C132 298 152 304 148 320 C146 334 126 332 112 320Z" />
+            <path d="M108 322 L92 356 L102 352 L108 360 L113 324Z M115 322 L132 356 L122 352 L116 360 L111 324Z" />
+            <circle cx="112" cy="319" r="6.5" />
           </g>
         </g>
-      ))}
-    </svg>
+      </svg>
+    </div>
   ))}
 
   {[1, 2].map((n) => (
@@ -160,8 +282,6 @@ const destellos = [
     --px: 0;
     --py: 0;
     --flor-acento: var(--tema-acento);
-    --flor-clara: color-mix(in srgb, var(--tema-acento) 50%, #fff);
-    --flor-blanca: #fff7fa;
     --tallo: var(--tema-acento-2, #5f8a4a);
   }
   .escena > :not(.lienzo) {
@@ -187,7 +307,17 @@ const destellos = [
     height: 100%;
     width: auto;
     max-width: 48%;
+    aspect-ratio: 220 / 360;
+  }
+  .ramo svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: visible;
+  }
+  .ramo__capa {
+    transform-origin: 51% 92%;
   }
   .ramo--izq {
     left: 1%;
@@ -200,8 +330,8 @@ const destellos = [
   }
   .tallo {
     fill: none;
-    stroke: var(--tallo);
-    stroke-width: 4;
+    stroke: color-mix(in srgb, var(--tallo) 80%, #04140a);
+    stroke-width: 3.4;
     stroke-linecap: round;
     stroke-dasharray: 1;
   }
@@ -210,41 +340,48 @@ const destellos = [
     transform-box: fill-box;
     transform-origin: left center;
   }
-  .flor--acento .petalo {
-    fill: var(--flor-acento);
-  }
-  .flor--clara .petalo {
-    fill: var(--flor-clara);
-  }
-  .flor--blanca .petalo {
-    fill: var(--flor-blanca);
-    stroke: color-mix(in srgb, var(--tema-acento) 35%, transparent);
+  .nervio {
+    stroke: rgb(255 255 255 / 28%);
     stroke-width: 1;
   }
-  .petalo--interior {
-    filter: brightness(0.8);
+  .tono--acento {
+    --rosa: var(--tema-acento);
   }
-  .espiral {
-    fill: none;
-    stroke: rgb(0 0 0 / 25%);
-    stroke-width: 1.5;
+  .tono--clara {
+    --rosa: color-mix(in srgb, var(--tema-acento) 48%, #fff);
   }
-  .centro {
+  .tono--honda {
+    --rosa: color-mix(in srgb, var(--tema-acento) 58%, #7a0f3a);
+  }
+  .lavanda ellipse {
+    fill: #a48be0;
+  }
+  .lavanda ellipse:nth-child(3n) {
+    fill: #c6b4f2;
+  }
+  :global(:root[data-tema='claro']) .lavanda ellipse:nth-child(3n) {
+    fill: #7d62c4;
+  }
+  .papel {
+    fill: color-mix(in srgb, var(--tema-acento) 22%, #fff6ee);
+  }
+  .papel--doblez {
+    fill: color-mix(in srgb, var(--tema-acento) 42%, #fff6ee);
+  }
+  .mono {
     fill: var(--marca);
+    stroke: rgb(0 0 0 / 18%);
+    stroke-width: 1;
   }
-  .flor-tallo {
-    transform-box: view-box;
-    transform-origin: 112px 360px;
-  }
-
   /* Mariposas */
   .mariposa {
     position: absolute;
     z-index: 2;
     left: 0;
     top: 0;
-    width: 46px;
+    width: 58px;
     translate: 20cqw 30cqh;
+    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 30%));
   }
   .mariposa svg {
     display: block;
@@ -255,7 +392,7 @@ const destellos = [
     fill: var(--flor-acento);
   }
   .mariposa--2 {
-    width: 36px;
+    width: 46px;
   }
   .mariposa--2 path:not(.antenas) {
     fill: var(--marca);
@@ -297,7 +434,7 @@ const destellos = [
   @media (min-width: 768px) {
     .ramo {
       height: 104%;
-      max-width: 24%;
+      max-width: 25%;
     }
   }
 
@@ -305,23 +442,29 @@ const destellos = [
   @media (prefers-reduced-motion: no-preference) {
     /* Crecer y florecer al entrar */
     .tallo {
-      animation: mad-crecer 1.2s cubic-bezier(0.5, 0, 0.3, 1) both;
+      animation: mad-crecer 1.2s cubic-bezier(0.5, 0, 0.3, 1) backwards;
       animation-delay: calc(var(--d) - 0.8s);
     }
     .hoja {
-      animation: mad-hoja 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+      animation: mad-hoja 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
       animation-delay: calc(var(--d) - 0.3s);
     }
     .flor {
-      animation:
-        mad-florecer 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both,
-        mad-cabecear 4s ease-in-out infinite;
-      animation-delay: var(--d), calc(var(--d) + 1s);
+      animation: mad-florecer 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+      animation-delay: var(--d);
     }
-    /* Después, la brisa mece cada tallo a su ritmo */
-    .flor-tallo {
+    /* Después, la brisa mece el ramo en dos capas (fondo y frente) con
+       distinto ritmo. Se mueve la capa entera, no cada flor: así el
+       navegador no repinta las flores en cada cuadro. */
+    .ramo__capa {
       animation: mad-brisa 6s ease-in-out infinite;
-      animation-delay: calc(var(--i) * -0.9s);
+    }
+    .ramo__capa--1 {
+      animation-duration: 4s;
+      animation-delay: -1.4s;
+    }
+    .ramo--der .ramo__capa {
+      animation-direction: reverse;
     }
     .mariposa--1 {
       animation: mad-vuelo-1 12s ease-in-out infinite;
@@ -359,15 +502,6 @@ const destellos = [
       scale: 0;
       rotate: -90deg;
       opacity: 0;
-    }
-  }
-  @keyframes mad-cabecear {
-    0%,
-    100% {
-      rotate: -4deg;
-    }
-    50% {
-      rotate: 5deg;
     }
   }
   @keyframes mad-brisa {

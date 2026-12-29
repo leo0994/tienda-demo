@@ -67,33 +67,44 @@
 }
 
 /* La escena ocupa todo el banner, sin recuadro. Lo único quieto es la zona
-   del texto: una máscara la recorta con borde suave. motor.ts mide el
-   texto y pone --tx, --ty, --tw y --th.
-   La máscara une dos degradados: uno tapa la franja horizontal del texto
-   y otro la vertical; solo queda oculto donde coinciden, o sea, el texto. */
+   del texto: un velo con el mismo fondo del banner tapa ahí la escena, con
+   borde suave. motor.ts mide el texto y pone --tx, --ty, --tw y --th.
+   ¿Por qué un velo y no una máscara sobre la escena? La máscara se recalcula
+   en cada cuadro de la animación; el velo no se mueve y se pinta una vez.
+   La forma une dos degradados (franja horizontal y vertical del texto) y
+   se queda solo con el cruce: el rectángulo del texto. */
 .banner-tema .escena.escena--completa {
+  inset: 0;
+}
+.banner-tema:has(.escena--completa)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: inherit;
+  will-change: transform;
   --borde-suave: 46px;
   --x1: var(--tx, 0px);
   --x2: calc(var(--tx, 0px) + var(--tw, 46%));
   --y1: var(--ty, 0px);
   --y2: calc(var(--ty, 0px) + var(--th, 100%));
-  inset: 0;
   mask-image:
     linear-gradient(
       90deg,
-      #000 calc(var(--x1) - var(--borde-suave)),
-      transparent var(--x1),
-      transparent var(--x2),
-      #000 calc(var(--x2) + var(--borde-suave))
+      transparent calc(var(--x1) - var(--borde-suave)),
+      #000 var(--x1),
+      #000 var(--x2),
+      transparent calc(var(--x2) + var(--borde-suave))
     ),
     linear-gradient(
       180deg,
-      #000 calc(var(--y1) - var(--borde-suave)),
-      transparent var(--y1),
-      transparent var(--y2),
-      #000 calc(var(--y2) + var(--borde-suave))
+      transparent calc(var(--y1) - var(--borde-suave)),
+      #000 var(--y1),
+      #000 var(--y2),
+      transparent calc(var(--y2) + var(--borde-suave))
     );
-  mask-composite: add;
+  mask-composite: intersect;
 }
 @media (min-width: 768px) {
   .banner-tema:has(.escena--completa) .banner-tema__texto {
@@ -109,7 +120,9 @@
   .banner-tema .escena.escena--completa {
     inset: 0 0 auto;
     height: 270px;
-    mask-image: linear-gradient(#000 82%, transparent);
+  }
+  .banner-tema:has(.escena--completa)::after {
+    mask-image: linear-gradient(transparent 220px, #000 270px);
   }
   .banner-tema.banner-tema:has(.escena--completa) {
     padding: 276px var(--espacio-4) var(--espacio-5);
@@ -757,30 +770,12 @@
     animation: tema-cable 6s ease-in-out infinite;
   }
   /* Título con un brillo de escarcha que lo recorre */
-  .temporada--navidad .banner-tema__titulo {
-    background: linear-gradient(
-        100deg,
-        var(--tema-acento) 0 42%,
-        color-mix(in srgb, var(--tema-acento) 25%, #fff) 50%,
-        var(--tema-acento) 58% 100%
-      )
-      0 0 / 300% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation:
-      tema-subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both,
-      tema-escarcha 7s ease-in-out 1.5s infinite;
-  }
-  .temporada--navidad .cuenta-dias b {
-    animation: tema-brinco 5s ease-in-out infinite;
-  }
-
-  /* Halloween: el título parpadea como letrero viejo */
+  /* El texto solo se anima al entrar; después queda quieto: nada se mueve
+     detrás ni dentro de la información del banner. */
   .temporada--halloween .banner-tema__titulo {
     animation:
-      tema-subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both,
-      tema-letrero 6s linear 1.2s infinite;
+      tema-subir 0.6s ease both,
+      tema-letrero 1.4s linear 0.7s;
   }
   .franja-tema--halloween svg {
     animation: tema-aletear 0.5s ease-in-out infinite alternate;
@@ -847,15 +842,6 @@
 @keyframes tema-cable {
   50% {
     translate: 0 1.5px;
-  }
-}
-@keyframes tema-escarcha {
-  0% {
-    background-position: 100% 0;
-  }
-  35%,
-  100% {
-    background-position: 0% 0;
   }
 }
 @keyframes tema-letrero {
@@ -927,24 +913,6 @@
   from {
     opacity: 0;
     transform: translateY(18px);
-  }
-}
-@keyframes tema-titilar {
-  50% {
-    opacity: 0.35;
-  }
-}
-@keyframes tema-brinco {
-  0%,
-  80%,
-  100% {
-    transform: translateY(0);
-  }
-  88% {
-    transform: translateY(-8px) rotate(-3deg);
-  }
-  94% {
-    transform: translateY(0) rotate(2deg);
   }
 }
 @keyframes tema-aletear {
