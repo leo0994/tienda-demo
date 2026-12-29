@@ -1,0 +1,39 @@
+---
+/**
+ * Fondo de video de un banner, con su degradado y el botón de pausa.
+ *
+ * El HTML solo trae la imagen de respaldo (--tema-respaldo). El video lo
+ * agrega src/lib/fondoVideo.ts y solo para el tema activo: así no se
+ * descarga nada de los otros. El texto del banner va aparte, encima.
+ */
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+interface Props {
+  tema: string;
+  idioma: Idioma;
+}
+const { tema, idioma } = Astro.props;
+const t = usarTraducciones(idioma);
+---
+
+<div class="fondo-video" data-fondo-video={tema} aria-hidden="true"></div>
+<div class="fondo-video__velo" aria-hidden="true"></div>
+<button
+  type="button"
+  class="boton-pausa"
+  data-pausar-animaciones
+  data-texto-pausar={t('banner.pausar')}
+  data-texto-reproducir={t('banner.reproducir')}
+  aria-label={t('banner.pausar')}
+>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+    <path class="boton-pausa__pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+    <path class="boton-pausa__play" d="M8 5l11 7-11 7z"></path>
+  </svg>
+</button>
+
+<script>
+  import { iniciarFondoVideo } from '@/lib/fondoVideo';
+  iniciarFondoVideo();
+</script>

@@ -7,7 +7,9 @@ import { contenidoTemporadas, textosDe, type Temporada } from '@/datos/temporada
 import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { obtenerConfig } from '@/lib/catalogo';
-import { diasHasta, paletas, rangos, temaPorFecha, temas } from '@/lib/temas';
+import { aFecha, hoyEnCostaRica, proximoRango, temaPorFecha } from '@/lib/calendario';
+import { archivosBanner } from '@/lib/temas';
+import { definicionDe, temas, type Tema } from '@/temas/registro';
 
 export function getStaticPaths() {
   return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
@@ -15,34 +17,26 @@ export function getStaticPaths() {
 
 const idioma = Astro.params.idioma as Idioma;
 const t = usarTraducciones(idioma);
-const hoy = temaPorFecha(new Date());
-const fecha = (m: [number, number]) =>
-  `${String(m[1]).padStart(2, '0')}/${String(m[0]).padStart(2, '0')}`;
-// Muestras: los mismos colores que usa la tienda (src/lib/temas.ts)
-const clasico = { boton: '#c2a35a', claro: '#f7f5f0', oscuro: '#0d0907' };
-const colores = (tema: string) => {
-  const p = paletas[tema as Temporada];
-  return p
-    ? { boton: p.oscuro.acento, claro: p.claro.fondo, oscuro: p.oscuro.superficie }
-    : clasico;
+// Se calculan al publicar el sitio, con la fecha de Costa Rica; son una referencia
+const ahora = hoyEnCostaRica();
+const hoy = temaPorFecha(ahora);
+const corta = (n: number) => {
+  const f = aFecha(n);
+  return `${String(f.getDate()).padStart(2, '0')}/${String(f.getMonth() + 1).padStart(2, '0')}`;
 };
-const fuentes: Record<Temporada, string> = {
-  navidad: "'Mountains of Christmas', cursive",
-  halloween: "'Creepster', cursive",
-  patrias: 'var(--fuente-titulos)',
-  amor: "'Pacifico', cursive",
-  madre: "'Dancing Script', cursive",
-  padre: "'Alfa Slab One', serif",
+// Muestras: los mismos colores que usa la tienda (src/temas)
+const colores = (tema: Tema) => {
+  if (tema === 'clasico') return { boton: '#c2a35a', claro: '#f7f5f0', oscuro: '#0d0907' };
+  const { claro, oscuro } = definicionDe(tema).paleta;
+  return { boton: oscuro.acento, claro: claro.fondo, oscuro: oscuro.superficie };
 };
 const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada[]).map((id) => ({
   id,
   nombre: t(`temporada.${id}` as ClaveUI),
   original: textosDe(contenidoTemporadas[id]),
-  paleta: paletas[id].oscuro,
-  fuente: fuentes[id],
+  paleta: definicionDe(id).paleta.oscuro,
+  fuente: definicionDe(id).letra.familia,
 }));
-// Los días se calculan al publicar el sitio; sirven como referencia
-const ahora = new Date();
 ---
 
 <LayoutAdmin idioma={idioma} actual="temas" titulo={t('temasAdmin.titulo')}>
@@ -60,24 +54,27 @@ const ahora = new Date();
   <div class="detalle-admin__grilla">
     <ul class="lista-temas" role="list">
       {temas.map((tema) => {
-        const rango = rangos.find((r) => r.tema === tema);
+        const rango = proximoRango(tema, ahora);
         const c = colores(tema);
-        const faltan = rango ? diasHasta(ahora, rango.desde[0], rango.desde[1]) : null;
+        const faltan = rango
+          ? Math.ceil((aFecha(rango.desde).getTime() - ahora.getTime()) / 86_400_000)
+          : null;
         return (
           <li class="tema-admin">
             <div
               class="tema-admin__muestra"
-              style={`background: linear-gradient(135deg, ${c.claro} 50%, ${c.oscuro} 50%)`}
+              style={`background: url(${archivosBanner(tema).respaldo}) 75% 50% / cover`}
             >
               <span style={`background: ${c.boton}`} />
             </div>
             <div class="tema-admin__datos">
               <strong>{t(`temporada.${tema}` as ClaveUI)}</strong>
               <small>
-                {rango ? `${fecha(rango.desde)} – ${fecha(rango.hasta)}` : t('temasAdmin.base')}
-                {tema === 'padre' && ` · ${t('temasAdmin.fechaAprox')}`}
+                {rango
+                  ? `${corta(rango.desde)} – ${corta(rango.hasta)}`
+                  : t(tema === 'clasico' ? 'temasAdmin.base' : 'temasAdmin.manual')}
                 {faltan !== null &&
-                  hoy !== tema &&
+                  faltan > 0 &&
                   ` · ${formatear(t('temasAdmin.empieza'), { n: faltan })}`}
               </small>
               <span
@@ -87,7 +84,7 @@ const ahora = new Date();
                   ? t('temasAdmin.activo')
                   : rango
                     ? t('temasAdmin.programado')
-                    : t('temasAdmin.base')}
+                    : t(tema === 'clasico' ? 'temasAdmin.base' : 'temasAdmin.manual')}
               </span>
             </div>
             <dl class="tema-admin__colores">

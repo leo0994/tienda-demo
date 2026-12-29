@@ -24,7 +24,8 @@ import {
   restaurarTemporada,
 } from '@/lib/ajustesEnVivo';
 import { entrarDemo } from '@/lib/sesion';
-import type { Paleta } from '@/lib/temas';
+import { archivosBanner } from '@/lib/temas';
+import type { Paleta } from '@/temas/tipos';
 
 export interface TemaEditable {
   id: string;
@@ -201,7 +202,7 @@ export default function EditorTemporadas({ idioma, modoDemo, temas, inicial }: P
           <div
             class="mini-banner"
             style={{
-              '--mb-fondo': `linear-gradient(165deg, ${p.cielo1}, ${p.cielo2})`,
+              '--mb-fondo': `linear-gradient(90deg, ${p.fondo} 20%, ${p.fondo}99 50%, ${p.fondo}00 80%), url(${archivosBanner(tema.id).respaldo}) 75% 50% / cover`,
               '--mb-acento': p.acento,
               '--mb-sobre': p.sobreAcento,
               '--mb-texto': p.texto,

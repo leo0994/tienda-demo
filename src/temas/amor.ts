@@ -1,0 +1,102 @@
+import type { DefinicionTema } from './tipos';
+
+export const amor = {
+  id: 'amor',
+  prioridad: 20,
+  calendario: { tipo: 'fijo', desde: [2, 1], hasta: [2, 14] },
+  paleta: {
+    claro: {
+      fondo: '#fff3f4',
+      superficie: '#fffcfd',
+      acento: '#b51446',
+      sobreAcento: '#ffffff',
+      texto: '#3f121c',
+      secundario: '#7b4f56',
+      borde: '#f8d8dc',
+      promo: '#b51446',
+      sobrePromo: '#ffffff',
+      acento2: '#ad7c2f',
+      cielo1: '#ffe1e5',
+      cielo2: '#ffecfa',
+      brillo: '#fc93ac',
+    },
+    oscuro: {
+      fondo: '#1b070c',
+      superficie: '#321018',
+      acento: '#d5305a',
+      sobreAcento: '#ffffff',
+      texto: '#fdf0f1',
+      secundario: '#dcb1b6',
+      borde: '#51262f',
+      promo: '#d5305a',
+      sobrePromo: '#ffffff',
+      acento2: '#e3b667',
+      cielo1: '#4b0f20',
+      cielo2: '#24071c',
+      brillo: '#ffa3ba',
+    },
+  },
+  letra: { familia: "'Cormorant Garamond', serif", peso: 700, escala: 1.12 },
+  forma: { radio: 18, boton: 999 },
+  icono:
+    '<path d="M12 20.5s-7.5-4.6-9-9.700C2 7 4.5 4.5 7.3 4.5c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.900C19.5 4.5 22 7 21 10.800c-1.5 5.1-9 9.7-9 9.700z"/>',
+  cinta: 'linear-gradient(90deg, #7a0f28, #d8486a, #c8a24a, #d8486a, #7a0f28)',
+  contenido: {
+    barra: {
+      es: '14 DE FEBRERO · Regalos para pareja y amigos, envío 24/7',
+      en: 'FEBRUARY 14 · Gifts for your partner and friends, delivered 24/7',
+    },
+    etiqueta: { es: 'Amor y Amistad', en: 'Valentine’s' },
+    fechas: { es: '01 – 14 feb', en: 'Feb 01 – 14' },
+    titulo: { es: 'Brindá con quien querés', en: 'Toast with the ones you love' },
+    subtitulo: {
+      es: 'Vinos, espumantes y chocolates para pareja o amigos.',
+      en: 'Wine, sparkling and chocolate for partners or friends.',
+    },
+    boton: { es: 'Ver ideas para regalar', en: 'See gift ideas' },
+    enlace: 'seccion/vinos/',
+    tituloOfertas: { es: 'Especiales de Amor y Amistad', en: 'Valentine’s specials' },
+    cuenta: {
+      mes: 2,
+      dia: 14,
+      texto: { es: 'días para el 14 de febrero', en: 'days until February 14' },
+    },
+    especial: {
+      titulo: { es: 'Amigo secreto por presupuesto', en: 'Secret friend by budget' },
+      tarjetas: [
+        {
+          nombre: { es: 'Un detalle', en: 'A small treat' },
+          detalle: { es: 'Chocolate', en: 'Chocolate' },
+          producto: 'chocolate-cacao-tico',
+        },
+        {
+          nombre: { es: 'Para compartir', en: 'To share' },
+          detalle: { es: 'Vino rosado', en: 'Rosé wine' },
+          producto: 'vino-garza-blanca-rosado',
+        },
+        {
+          nombre: { es: 'Para brindar', en: 'For a toast' },
+          detalle: { es: 'Espumante dulce', en: 'Sweet sparkling' },
+          producto: 'espumante-burbuja-moscato',
+        },
+        {
+          nombre: { es: 'Regalo premium', en: 'Premium gift' },
+          detalle: { es: 'Whisky de 12 años', en: '12-year whisky' },
+          producto: 'whisky-roble-negro',
+        },
+      ],
+    },
+    coleccion: [
+      'espumante-burbuja-moscato',
+      'vino-garza-blanca-rosado',
+      'chocolate-cacao-tico-oscuro',
+      'chocolate-cacao-tico',
+      'sangria-brisa',
+      'vino-cerro-alto-merlot',
+      'crema-cafe-montana',
+      'galletas-cas-chocolate',
+      'espumante-burbuja',
+      'ginebra-bruma',
+    ],
+  },
+} as const satisfies DefinicionTema;

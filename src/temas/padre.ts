@@ -1,0 +1,96 @@
+import type { DefinicionTema } from './tipos';
+
+/** Tercer domingo de junio. */
+export const padre = {
+  id: 'padre',
+  prioridad: 20,
+  calendario: { tipo: 'movil', evento: 'dia-del-padre', antes: 11, despues: 0 },
+  paleta: {
+    claro: {
+      fondo: '#faf7ec',
+      superficie: '#fffef9',
+      acento: '#005c64',
+      sobreAcento: '#ffffff',
+      texto: '#04262e',
+      secundario: '#3d5e64',
+      borde: '#e1dfcc',
+      promo: '#b23b19',
+      sobrePromo: '#ffffff',
+      acento2: '#bb731b',
+      cielo1: '#d1f3f6',
+      cielo2: '#ffeacb',
+      brillo: '#ffa44e',
+    },
+    oscuro: {
+      fondo: '#021115',
+      superficie: '#052327',
+      acento: '#f0b13f',
+      sobreAcento: '#001a20',
+      texto: '#f7f3e9',
+      secundario: '#a8c8ca',
+      borde: '#1a3e43',
+      promo: '#b84221',
+      sobrePromo: '#ffffff',
+      acento2: '#39abab',
+      cielo1: '#00343f',
+      cielo2: '#001924',
+      brillo: '#ff9b50',
+    },
+  },
+  letra: { familia: "'Zilla Slab', serif", peso: 700 },
+  forma: { radio: 8, boton: 8 },
+  icono:
+    '<path d="M4 11h16a8 8 0 0 1-16 0zM8.5 18 6 21.5M15.5 18l2.5 3.5M3 11h18M8.5 7.5c-1-1.5 1-2 0-3.5M12 7.5c-1-1.5 1-2 0-3.5M15.5 7.5c-1-1.5 1-2 0-3.5"/>',
+  cinta: 'linear-gradient(90deg, #1f4a52, #f2b33d, #b8431f, #f2b33d, #1f4a52)',
+  contenido: {
+    barra: {
+      es: 'DÍA DEL PADRE · Regalos listos con envío 24/7',
+      en: 'FATHER’S DAY · Ready-made gifts delivered 24/7',
+    },
+    etiqueta: { es: 'Día del Padre', en: 'Father’s Day' },
+    fechas: { es: 'junio · 3.er domingo', en: 'June · 3rd Sunday' },
+    titulo: { es: 'Para papá, un buen trago', en: 'A good drink for dad' },
+    subtitulo: {
+      es: 'Whisky, cervezas y todo para la parrilla.',
+      en: 'Whisky, beer and everything for the grill.',
+    },
+    boton: { es: 'Ver regalos para papá', en: 'See gifts for dad' },
+    enlace: 'seccion/licores/',
+    tituloOfertas: { es: 'Regalos del Día del Padre', en: 'Father’s Day gifts' },
+    especial: {
+      titulo: { es: 'Elegí el regalo de papá', en: 'Choose dad’s gift' },
+      tarjetas: [
+        {
+          etiqueta: { es: 'El clásico', en: 'The classic' },
+          nombre: { es: 'Whisky', en: 'Whisky' },
+          detalle: { es: 'Suave y versátil', en: 'Smooth and versatile' },
+          producto: 'whisky-roble-negro-joven',
+        },
+        {
+          etiqueta: { es: 'El parrillero', en: 'The griller' },
+          nombre: { es: 'Cerveza artesanal', en: 'Craft beer' },
+          detalle: { es: 'IPA para la parrilla', en: 'An IPA for the grill' },
+          producto: 'cerveza-colibri-ipa',
+        },
+        {
+          etiqueta: { es: 'El premium', en: 'The premium' },
+          nombre: { es: 'Reserva especial', en: 'Special reserve' },
+          detalle: { es: 'Whisky de 12 años', en: '12-year whisky' },
+          producto: 'whisky-roble-negro',
+        },
+      ],
+    },
+    coleccion: [
+      'carbon-fogata',
+      'cerveza-colibri-ipa',
+      'whisky-roble-negro',
+      'cerveza-ceibo-roja',
+      'ron-tucan-anejo',
+      'salsa-inglesa-casera',
+      'mani-salado-cosecha',
+      'hielo-glaciar',
+      'whisky-roble-negro-joven',
+      'chicharrones-pizote',
+    ],
+  },
+} as const satisfies DefinicionTema;

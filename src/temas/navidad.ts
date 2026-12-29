@@ -1,0 +1,98 @@
+import type { DefinicionTema } from './tipos';
+
+/** Los Reyes cierran la temporada, por eso llega al 6 de enero. */
+export const navidad = {
+  id: 'navidad',
+  prioridad: 20,
+  calendario: { tipo: 'fijo', desde: [12, 1], hasta: [1, 6] },
+  paleta: {
+    claro: {
+      fondo: '#faf7ec',
+      superficie: '#fffdf9',
+      acento: '#0a693c',
+      sobreAcento: '#ffffff',
+      texto: '#0a281a',
+      secundario: '#446352',
+      borde: '#dfe0ca',
+      promo: '#be2323',
+      sobrePromo: '#ffffff',
+      acento2: '#be2323',
+      cielo1: '#daf6e9',
+      cielo2: '#fdf6e4',
+      brillo: '#e7bf4a',
+    },
+    oscuro: {
+      fondo: '#02140d',
+      superficie: '#012517',
+      acento: '#4cb86a',
+      sobreAcento: '#05160d',
+      texto: '#eff6ee',
+      secundario: '#aac6af',
+      borde: '#183e2b',
+      promo: '#cc3430',
+      sobrePromo: '#ffffff',
+      acento2: '#e6443d',
+      cielo1: '#003025',
+      cielo2: '#031527',
+      brillo: '#f6d476',
+    },
+  },
+  letra: { familia: "'Playfair Display', serif", peso: 700 },
+  forma: { radio: 10, boton: 8 },
+  icono: '<path d="M12 2.5 7 9h2.5L5.5 14H9l-4 5h14l-4-5h3.5L14.5 9H17z"/><path d="M12 19v2.5"/>',
+  cinta: 'linear-gradient(90deg, #0a693c, #c8a24a, #a8121c, #c8a24a, #0a693c)',
+  contenido: {
+    barra: {
+      es: 'NAVIDAD · Canastas y regalos con envío 24/7',
+      en: 'CHRISTMAS · Gift baskets delivered 24/7',
+    },
+    etiqueta: { es: 'Navidad', en: 'Christmas' },
+    fechas: { es: '01 dic – 06 ene', en: 'Dec 01 – Jan 06' },
+    titulo: { es: 'Brindá esta Navidad', en: 'Raise a glass this Christmas' },
+    subtitulo: {
+      es: 'Licores, vinos y todo para la cena, 24/7.',
+      en: 'Spirits, wine and everything for dinner, 24/7.',
+    },
+    boton: { es: 'Ver regalos y canastas', en: 'See gifts and baskets' },
+    enlace: 'seccion/vinos/',
+    tituloOfertas: { es: 'Especiales navideños', en: 'Christmas specials' },
+    cuenta: { mes: 12, dia: 25, texto: { es: 'días para Navidad', en: 'days until Christmas' } },
+    especial: {
+      titulo: { es: 'Canastas y regalos', en: 'Gift baskets' },
+      tarjetas: [
+        {
+          nombre: { es: 'Para la cena', en: 'For dinner' },
+          detalle: { es: 'Un tinto que combina con todo', en: 'A red that goes with everything' },
+          producto: 'vino-cerro-alto-reserva',
+        },
+        {
+          nombre: { es: 'Para brindar', en: 'For a toast' },
+          detalle: { es: 'Espumante para la medianoche', en: 'Sparkling wine for midnight' },
+          producto: 'espumante-burbuja',
+        },
+        {
+          nombre: { es: 'Regalo premium', en: 'Premium gift' },
+          detalle: { es: 'Whisky de 12 años', en: '12-year whisky' },
+          producto: 'whisky-roble-negro',
+        },
+        {
+          nombre: { es: 'Para la sobremesa', en: 'After dinner' },
+          detalle: { es: 'Crema de café para el cafecito', en: 'Coffee cream for dessert' },
+          producto: 'crema-cafe-montana',
+        },
+      ],
+    },
+    coleccion: [
+      'espumante-burbuja',
+      'vino-cerro-alto-reserva',
+      'whisky-roble-negro',
+      'ron-tucan-anejo',
+      'crema-cafe-montana',
+      'queque-seco-horno',
+      'chocolate-cacao-tico-oscuro',
+      'mani-salado-cosecha',
+      'vino-garza-blanca-tinto',
+      'galletas-cas-chocolate',
+    ],
+  },
+} as const satisfies DefinicionTema;

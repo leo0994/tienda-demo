@@ -12,6 +12,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Banners de video en bucle para los 15 temas, producidos con Blender (`scripts/videos`), con imagen de respaldo, versión para celular y botón para pausar las animaciones. Solo se descarga el del tema activo (ADR-0009).
+- Ocho temas nuevos: Año Nuevo, Semana Santa, Verano, Fútbol, Black Friday, Regreso a clases, Día del Niño y Temporada lluviosa.
+- Registro de temas en `src/temas`: un archivo por tema con fechas, colores, letra, formas, ícono, textos y colección de productos.
+- El tema se elige con la fecha de Costa Rica y calcula solo las fechas que cambian (Semana Santa, Día del Padre, Black Friday).
 - Banner de cada tema unido de lado a lado: el paisaje cruza todo el fondo, una guirnalda pasa por arriba y algo se mueve por debajo del texto (trencito en Navidad, cerca con gato y mano en Halloween, desfile de faroles en Fiestas patrias, rosal con pajaritos en Amor y amistad).
 - Día de la Madre con más vida: cada flor se mece a su ritmo, un colibrí visita los ramos, tres mariposas, y una corona de flores que se abre en ola alrededor del arco.
 - Día del Padre con estilo nuevo: parrillada al atardecer, colores petróleo y mostaza, letra Alfa Slab One, cinta retro y tarjetas a juego.

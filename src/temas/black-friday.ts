@@ -1,0 +1,108 @@
+import type { DefinicionTema } from './tipos';
+
+/** Del lunes de esa semana al lunes siguiente. */
+export const blackFriday = {
+  id: 'black-friday',
+  prioridad: 40,
+  calendario: { tipo: 'movil', evento: 'black-friday', antes: 4, despues: 3 },
+  paleta: {
+    claro: {
+      fondo: '#f9f6f2',
+      superficie: '#fefefc',
+      acento: '#2a2620',
+      sobreAcento: '#ffffff',
+      texto: '#2d1f05',
+      secundario: '#67573c',
+      borde: '#e3dfd7',
+      promo: '#181612',
+      sobrePromo: '#ffffff',
+      acento2: '#9f7932',
+      cielo1: '#f5eee0',
+      cielo2: '#f7f5f1',
+      brillo: '#e9b452',
+    },
+    oscuro: {
+      fondo: '#0e0d0b',
+      superficie: '#1d1b19',
+      acento: '#e4b65c',
+      sobreAcento: '#160e02',
+      texto: '#f8f3eb',
+      secundario: '#cabca5',
+      borde: '#383633',
+      promo: '#e4b65c',
+      sobrePromo: '#120f0b',
+      acento2: '#a59d91',
+      cielo1: '#2a261f',
+      cielo2: '#141210',
+      brillo: '#eebb58',
+    },
+  },
+  letra: {
+    familia: "'Outfit', sans-serif",
+    peso: 800,
+    escala: 1.02,
+    mayusculas: true,
+    espaciado: '-0.02em',
+  },
+  forma: { radio: 4, boton: 2 },
+  icono:
+    '<path d="M20.5 13 13 20.5a1.5 1.5 0 0 1-2.1 0L3.5 13V3.5H13l7.5 7.400a1.5 1.5 0 0 1 0 2.100z"/><circle cx="8" cy="8" r="1.4"/>',
+  cinta: 'linear-gradient(90deg, #0b0b0b, #d9a441, #f6e0a4, #d9a441, #0b0b0b)',
+  contenido: {
+    barra: {
+      es: 'BLACK FRIDAY · Precios especiales por pocos días',
+      en: 'BLACK FRIDAY · Special prices for a few days',
+    },
+    etiqueta: { es: 'Black Friday', en: 'Black Friday' },
+    fechas: { es: 'Última semana de noviembre', en: 'Last week of November' },
+    titulo: { es: 'Black Friday en la pulpe', en: 'Black Friday at the pulpe' },
+    subtitulo: {
+      es: 'Las ofertas más fuertes del año, con envío a tu casa.',
+      en: 'The strongest deals of the year, delivered to your home.',
+    },
+    boton: { es: 'Ver las ofertas', en: 'See the deals' },
+    enlace: '#ofertas',
+    tituloOfertas: { es: 'Ofertas de Black Friday', en: 'Black Friday deals' },
+    especial: {
+      titulo: { es: 'Selección dorada', en: 'The gold selection' },
+      tarjetas: [
+        {
+          etiqueta: { es: 'Añejo', en: 'Aged' },
+          nombre: { es: 'Ron 7 años', en: '7-year rum' },
+          detalle: { es: 'Vainilla y caramelo', en: 'Vanilla and caramel' },
+          producto: 'ron-tucan-anejo',
+        },
+        {
+          etiqueta: { es: 'Reposado', en: 'Reposado' },
+          nombre: { es: 'Tequila', en: 'Tequila' },
+          detalle: { es: '100 % agave', en: '100% agave' },
+          producto: 'tequila-sol-de-agave',
+        },
+        {
+          etiqueta: { es: 'Tinto', en: 'Red' },
+          nombre: { es: 'Cabernet', en: 'Cabernet' },
+          detalle: { es: 'Con cuerpo', en: 'Full-bodied' },
+          producto: 'vino-garza-blanca-tinto',
+        },
+        {
+          etiqueta: { es: 'Artesanal', en: 'Craft' },
+          nombre: { es: 'IPA four pack', en: 'IPA four pack' },
+          detalle: { es: 'Lúpulo cítrico', en: 'Citrus hops' },
+          producto: 'cerveza-colibri-ipa',
+        },
+      ],
+    },
+    coleccion: [
+      'ron-tucan-anejo',
+      'tequila-sol-de-agave',
+      'vino-garza-blanca-tinto',
+      'espumante-burbuja',
+      'vodka-nieve-alta',
+      'cerveza-colibri-ipa',
+      'cerveza-quetzal-lager',
+      'nachos-zapote',
+      'cola-chispa',
+      'whisky-roble-negro',
+    ],
+  },
+} as const satisfies DefinicionTema;

@@ -1,321 +1,204 @@
 /*
- * Temas de temporada. Los colores salen de cssTemporadas() (src/lib/temas.ts)
- * y se activan con data-temporada en <html>. Aquí viven las piezas que
- * cambian con el tema: la franja decorativa, el banner, la sección
- * especial y sus animaciones. El dorado de marca no cambia nunca.
+ * Temas de temporada. Ninguna regla de este archivo nombra un tema: los
+ * colores, letras, formas y sombras llegan como variables CSS desde el
+ * registro (src/temas → cssTemporadas() en src/lib/temas.ts) y se activan
+ * con data-temporada en <html>. El dorado de marca no cambia nunca.
  */
-
-/* ── Mostrar solo lo del tema activo ── */
-:root:not([data-temporada='navidad']) [data-solo-temporada='navidad'],
-:root:not([data-temporada='halloween']) [data-solo-temporada='halloween'],
-:root:not([data-temporada='patrias']) [data-solo-temporada='patrias'],
-:root:not([data-temporada='amor']) [data-solo-temporada='amor'],
-:root:not([data-temporada='madre']) [data-solo-temporada='madre'],
-:root:not([data-temporada='padre']) [data-solo-temporada='padre'],
-:root[data-temporada]:not([data-temporada='clasico']) [data-sin-temporada] {
-  display: none !important;
+:root {
+  --tema-respaldo: url('/temas/clasico.webp');
+  --tema-letra: var(--fuente-titulos);
+  --tema-letra-peso: 700;
+  --tema-letra-escala: 1.12;
+  --tema-letra-caja: uppercase;
+  --tema-letra-espaciado: 0.01em;
+  --radio-boton: var(--radio);
 }
 
-/* Colores de las ilustraciones (SVG) */
-.t-acento {
-  fill: var(--tema-acento, var(--marca));
-}
-.t-acento-suave {
-  fill: color-mix(in srgb, var(--tema-acento, var(--marca)) 18%, transparent);
-}
-.t-promo {
-  fill: var(--promo, var(--marca));
-}
-.t-calabaza {
-  fill: color-mix(in srgb, var(--tema-acento, var(--marca)) 78%, #000);
-}
-.t-oro {
-  fill: var(--marca-texto);
-}
-.t-texto {
-  fill: var(--texto);
-}
-.t-linea {
-  stroke: var(--texto-secundario);
-}
-.t-borde-oro {
-  stroke: var(--marca-texto);
-  stroke-width: 3;
-}
-.t-borde-texto {
-  stroke: var(--texto);
-  stroke-width: 3;
-}
-
+/* ─────────────────────────── La tienda entera ─────────────────────────── */
 /* Ambiente: la página toma una luz suave del color del tema arriba */
 :root[data-temporada]:not([data-temporada='clasico']) body {
   background:
     radial-gradient(
-        1400px 520px at 50% -180px,
+        1400px 620px at 60% -160px,
         color-mix(in srgb, var(--tema-cielo-1) 60%, transparent),
         transparent 70%
       )
       no-repeat,
     var(--fondo);
 }
-
-/* Insignias de oferta con el color de promo del tema */
+.boton-principal-grande,
+.boton-borde,
+.boton-agregar {
+  border-radius: var(--radio-boton);
+}
+.insignia-producto:not(.insignia-producto--agotado) {
+  border-radius: calc(var(--radio-chico) * 0.7);
+}
 :root[data-temporada]:not([data-temporada='clasico'])
   .insignia-producto:not(.insignia-producto--agotado) {
   background: var(--promo);
   color: var(--sobre-promo);
 }
-
-/* La escena ocupa todo el banner y el texto va encima, como un cartel sobre
-   un paisaje. Tres reglas para que no se vea partido ni moleste al leer:
-    1. Lo quieto (montañas, suelo, cielo) va de lado a lado, también detrás
-       del texto.
-    2. Lo que se mueve rodea al texto: por eso el banner deja una franja
-       libre arriba (guirnaldas) y otra abajo (el suelo).
-    3. Las partículas del canvas se borran donde hay letras (motor.ts). */
-.banner-tema .escena.escena--completa {
-  inset: 0;
+:root[data-temporada]:not([data-temporada='clasico'])
+  :is(.tarjeta-producto, .boton-borde, .tarjeta-tema):hover {
+  border-color: var(--tema-acento);
 }
-@media (min-width: 768px) {
-  .banner-tema:has(.escena--completa) {
-    padding-block: 80px 104px;
-  }
-  .temporada--madre .banner-tema:has(.escena--completa) {
-    padding-block: 60px 52px;
-  }
-  .banner-tema:has(.escena--completa) .banner-tema__texto {
-    max-width: min(540px, 45%);
-  }
-  .temporada--madre .banner-tema:has(.escena--completa) .banner-tema__texto {
-    max-width: 520px;
-  }
-}
-/* En el celular el texto usa todo el ancho: la escena va arriba y se
-   funde con el fondo antes de llegar a él. */
-@media (max-width: 767px) {
-  .banner-tema .escena.escena--completa {
-    inset: 0 0 auto;
-    height: 270px;
-  }
-  .banner-tema:has(.escena--completa)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: inherit;
-    mask-image: linear-gradient(transparent 220px, #000 270px);
-  }
-  .banner-tema.banner-tema:has(.escena--completa) {
-    padding: 276px var(--espacio-4) var(--espacio-5);
-  }
-  .banner-tema.banner-tema:has(.escena--completa) .banner-tema__texto {
-    max-width: 100%;
-  }
-  .temporada:not(.temporada--madre) .banner-tema:has(.escena--completa) .banner-tema__texto {
-    padding-block: 0;
-  }
+:root[data-temporada]:not([data-temporada='clasico']) .bloque__cabecera h2 {
+  font-family: var(--tema-letra);
+  font-weight: var(--tema-letra-peso);
+  text-transform: var(--tema-letra-caja);
+  letter-spacing: var(--tema-letra-espaciado);
 }
 
-/* Escenas: se congelan cuando el banner sale de pantalla (motor.ts) */
-.banner-tema[data-pausada] .escena,
-.banner-tema[data-pausada] .escena * {
-  animation-play-state: paused !important;
+/* Enlaces de la barra de promos: del color que contrasta con ella */
+:root[data-temporada]:not([data-temporada='clasico']) .encabezado--tienda .barra-superior a {
+  color: inherit;
 }
 
-/* ─────────────────────────── Franja decorativa ─────────────────────────── */
-.franja-tema > [data-solo-temporada] {
-  height: 30px;
-  overflow: hidden;
-  background: var(--encabezado-fondo);
-  border-bottom: 1px solid var(--encabezado-borde);
-}
-.franja-tema__fila {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-}
-.franja-tema--halloween svg {
-  fill: var(--encabezado-secundario);
-}
-.franja-tema--madre svg circle:not(.t-oro),
-.franja-tema--amor svg path {
-  fill: var(--tema-acento);
-  opacity: 0.8;
-}
-.franja-tema__cable {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 30px;
-}
-.franja-tema__cable path {
-  fill: none;
-  stroke: var(--encabezado-secundario);
-  stroke-width: 1.5;
-}
-.luces {
-  position: absolute;
-  inset: 10px 0 auto;
-  display: flex;
-  justify-content: space-around;
-}
-.luz {
-  width: 9px;
-  height: 13px;
-  border-radius: 50% 50% 45% 45%;
-  --c: var(--promo);
-  background: var(--c);
-  box-shadow: 0 0 8px var(--c);
-}
-.luz--1 {
-  --c: var(--marca);
-}
-.luz--2 {
-  --c: #ffffff;
-}
-.luz--3 {
-  --c: var(--tema-acento);
-}
-/* Cinta retro de rayas. Cada mosaico mide 88 px / sen(115°) = 97,1 px, así
-   las rayas inclinadas calzan de un mosaico al otro. */
-.franja-tema--padre {
-  background: repeating-linear-gradient(
-      115deg,
-      #f2b33d 0 22px,
-      #d9572b 22px 44px,
-      #1f7a80 44px 66px,
-      #f6ead0 66px 88px
-    )
-    0 0 / 97.1px 100% !important;
-}
-.franja-tema--patrias {
-  display: flex;
-  flex-direction: column;
-  height: auto !important;
-  border: 0 !important;
-}
-.franja-tema--patrias span {
+/* Cinta fina sobre el encabezado, con los colores del tema */
+.cinta-tema {
+  display: none;
   height: 6px;
-  background: #002b7f;
+  background: var(--tema-cinta);
 }
-.franja-tema--patrias span:nth-child(2),
-.franja-tema--patrias span:nth-child(4) {
-  height: 5px;
-  background: #ffffff;
+:root[data-temporada]:not([data-temporada='clasico']) .cinta-tema {
+  display: block;
 }
-.franja-tema--patrias span:nth-child(3) {
-  height: 10px;
-  background: #ce1126;
-}
-@media (max-width: 639px) {
-  .franja-tema > [data-solo-temporada] {
-    height: 22px;
-  }
-  .franja-tema__fila > :nth-child(n + 8),
-  .luz:nth-child(n + 10) {
-    display: none;
-  }
+.icono-tema {
+  flex-shrink: 0;
 }
 
-/* ─────────────────────────────── Banner ─────────────────────────────── */
-.temporada {
-  padding-top: var(--espacio-5);
-}
-.banner-tema {
+/* ──────────────────────────── Banner de cine ──────────────────────────── */
+.banner-cine {
   position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 360px;
-  padding: var(--espacio-7) var(--espacio-7);
-  overflow: hidden;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-grande);
-  /* Cielo propio de cada tema: degradado de dos tonos y un halo de luz */
-  background:
-    radial-gradient(
-      ellipse 60% 70% at 78% 18%,
-      color-mix(in srgb, var(--tema-brillo, var(--marca)) 16%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      165deg,
-      var(--tema-cielo-1, var(--superficie)),
-      var(--tema-cielo-2, var(--superficie))
-    );
-  box-shadow:
-    0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset,
-    0 18px 40px -24px color-mix(in srgb, var(--tema-cielo-1, #000) 80%, #000);
   isolation: isolate;
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--texto);
+  --velo: var(--fondo);
 }
-.banner-tema__texto {
+.banner-cine__fila {
   position: relative;
   z-index: 2;
   display: flex;
+  align-items: center;
+  /* Alto reservado desde el inicio: nada se corre cuando llega el video */
+  min-height: clamp(440px, 40vw, 600px);
+  padding-block: var(--espacio-7);
+}
+.fondo-video,
+.fondo-video__video,
+.fondo-video__velo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fondo-video {
+  background: var(--tema-respaldo) 70% 85% / cover no-repeat;
+}
+.fondo-video__video {
+  object-fit: cover;
+  object-position: 70% 85%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.fondo-video__video--listo {
+  opacity: 1;
+}
+/* Degradado del lado del texto: opaco donde se lee, limpio donde está la escena */
+.fondo-video__velo {
+  z-index: 1;
+  /* Donde empieza el contenido: en pantallas anchas el degradado lo sigue */
+  --margen: max(0px, calc((100% - var(--ancho-contenido)) / 2));
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--velo) 94%, transparent) var(--margen),
+      color-mix(in srgb, var(--velo) 86%, transparent) calc(var(--margen) + 330px),
+      color-mix(in srgb, var(--velo) 74%, transparent) calc(var(--margen) + 480px),
+      transparent calc(var(--margen) + 800px)
+    ),
+    linear-gradient(0deg, color-mix(in srgb, var(--velo) 55%, transparent), transparent 22%);
+}
+.banner-cine__texto {
+  display: flex;
   flex-direction: column;
-  gap: var(--espacio-3);
-  max-width: 560px;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: min(500px, 46%);
 }
-.banner-tema__etiqueta {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--texto-secundario);
-}
-.banner-tema__titulo {
-  font-family: var(--fuente-titulos);
-  margin: 0;
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
-  line-height: 1;
-  color: var(--tema-acento);
-  text-transform: none;
-  text-wrap: balance;
-}
-.banner-tema__sub {
-  margin: 0;
-  max-width: 460px;
-  font-size: 1.0625rem;
-  color: var(--texto-secundario);
-}
-.banner-tema__acciones {
+.banner-cine__etiqueta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espacio-3);
+  gap: var(--espacio-2) var(--espacio-3);
+  margin: 0;
+  font-weight: 600;
+  /* El acento aclarado: así pasa 4.5:1 aunque sea un rojo intenso */
+  color: color-mix(in srgb, var(--tema-acento, var(--marca-texto)) 62%, var(--texto));
 }
-.banner-tema__boton {
-  align-self: flex-start;
+.banner-cine__etiqueta span {
+  font-weight: 400;
+  color: var(--texto-secundario);
 }
-.banner-tema__ilustracion {
+.banner-cine__titulo {
+  font-family: var(--tema-letra);
+  font-size: calc(clamp(2.4rem, 4.8vw, 4rem) * var(--tema-letra-escala));
+  font-weight: var(--tema-letra-peso);
+  line-height: 1.04;
+  letter-spacing: var(--tema-letra-espaciado);
+  text-transform: var(--tema-letra-caja);
+  text-wrap: balance;
+}
+.banner-cine__sub {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 1.125rem;
+  color: var(--texto-secundario);
+}
+
+/* Botón de pausa: para quien se distrae o se marea con el movimiento */
+.boton-pausa {
   position: absolute;
-  z-index: 1;
-  right: 5%;
-  bottom: 0;
-  height: 92%;
-  width: auto;
-  max-width: 44%;
+  z-index: 3;
+  right: max(var(--espacio-6), calc((100% - var(--ancho-contenido)) / 2 + var(--espacio-6)));
+  bottom: var(--espacio-4);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 50%);
+  color: #fff;
+  cursor: pointer;
+}
+.boton-pausa:hover {
+  background: rgb(0 0 0 / 75%);
+}
+.boton-pausa__play,
+:root[data-animaciones='pausadas'] .boton-pausa__pausa {
+  display: none;
+}
+:root[data-animaciones='pausadas'] .boton-pausa__play {
+  display: block;
 }
 
 /* Cuenta regresiva */
 .cuenta-dias {
   display: flex;
-  align-items: center;
-  gap: var(--espacio-3);
-  margin: var(--espacio-2) 0 0;
+  align-items: baseline;
+  gap: var(--espacio-2);
+  margin: 0;
   color: var(--texto-secundario);
 }
 .cuenta-dias b {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 6px;
-  border-radius: var(--radio);
-  background: var(--promo);
-  color: var(--sobre-promo);
-  font-size: 1.125rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
 }
 .reloj {
   display: flex;
@@ -324,146 +207,40 @@
   gap: var(--espacio-2);
 }
 .reloj__texto {
-  font-size: 0.8125rem;
+  flex-basis: 100%;
+  font-size: 0.9375rem;
   color: var(--texto-secundario);
 }
 .reloj__caja {
   display: grid;
-  min-width: 44px;
-  padding: 6px 8px;
+  min-width: 60px;
+  padding: 8px 10px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-chico);
-  background: var(--fondo);
+  background: color-mix(in srgb, var(--superficie) 85%, transparent);
   text-align: center;
 }
 .reloj__caja b {
-  font-size: 1.125rem;
+  font-size: 1.375rem;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .reloj__caja small {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--texto-secundario);
 }
 
-/* ── Navidad ── */
-.temporada--navidad .banner-tema__titulo,
-.temporada--navidad .especial__titulo {
-  font-family: 'Mountains of Christmas', cursive;
-  font-weight: 700;
-}
-/* ── Halloween ── */
-.temporada--halloween .banner-tema__titulo,
-.temporada--halloween .especial__titulo,
-.tarjeta-tema__rip {
-  font-family: 'Creepster', cursive;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-}
-/* En modo claro el título de Halloween no lleva resplandor (se ve sucio) */
-:root[data-tema='claro'] .temporada--halloween .banner-tema__titulo {
-  text-shadow: none !important;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-tema='oscuro']) .temporada--halloween .banner-tema__titulo {
-    text-shadow: none !important;
-  }
-}
-
-/* ── Fiestas patrias ── */
-.temporada--patrias .banner-tema {
-  padding-left: calc(120px + var(--espacio-6));
-}
-.temporada--patrias .especial__titulo {
-  text-transform: uppercase;
-}
-.banner-tema__titulo--patrias {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--espacio-4);
-  color: var(--texto);
-}
-.patrias__dia {
-  font-size: clamp(6rem, 14vw, 9.5rem);
-  line-height: 0.8;
-  color: var(--tema-acento);
-}
-.patrias__resto {
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-
-/* ── Amor y amistad ── */
-.temporada--amor .banner-tema__titulo,
-.temporada--amor .especial__titulo {
-  font-family: 'Pacifico', cursive;
-  font-weight: 400;
-  line-height: 1.15;
-}
-.temporada--amor .banner-tema__boton,
-.temporada--madre .banner-tema__boton {
-  border-radius: 999px;
-}
-/* Título escrito a mano: se revela de izquierda a derecha */
-.temporada--amor .banner-tema__titulo {
-  padding-bottom: 0.1em;
-}
-/* ── Día de la Madre ── */
-.temporada--madre .banner-tema {
-  justify-content: center;
-  text-align: center;
-}
-.temporada--madre .banner-tema__texto {
-  align-items: center;
-  max-width: 560px;
-  padding: var(--espacio-7) var(--espacio-6) var(--espacio-6);
-  border: 2px solid var(--tema-acento);
-  border-radius: 280px 280px 16px 16px;
-  background: var(--fondo);
-}
-.temporada--madre .banner-tema__boton {
-  align-self: center;
-}
-.temporada--madre .banner-tema__titulo,
-.temporada--madre .especial__titulo {
-  font-family: 'Dancing Script', cursive;
-  font-weight: 700;
-}
-.temporada--madre .cuenta-dias {
-  justify-content: center;
-}
-
-/* ── Día del Padre: parrillada al atardecer, con aire retro ── */
-.temporada--padre .banner-tema__titulo,
-.temporada--padre .especial__titulo,
-.tarjeta-tema__nombre:where(.temporada--padre *) {
-  font-family: 'Alfa Slab One', serif;
-  font-weight: 400;
-  color: var(--tema-acento);
-}
-.temporada--padre .banner-tema__titulo {
-  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
-  line-height: 1.06;
-}
-.temporada--padre .banner-tema__sub {
-  font-size: 1.1875rem;
-  font-weight: 600;
-  color: var(--texto);
-}
-.temporada--padre .banner-tema__boton {
-  border-radius: 999px;
-}
-/* ───────────────────────────── Sección especial ───────────────────────────── */
+/* ─────────────────────────── Sección especial ─────────────────────────── */
 .especial {
-  padding-top: var(--espacio-6);
+  padding-top: var(--espacio-7);
 }
 .especial__titulo {
-  position: relative;
-  padding-bottom: var(--espacio-2);
   margin: 0 0 var(--espacio-4);
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  color: var(--tema-acento);
-  text-transform: none;
+  font-family: var(--tema-letra);
+  font-size: calc(clamp(1.6rem, 3vw, 2.1rem) * var(--tema-letra-escala));
+  font-weight: var(--tema-letra-peso);
+  letter-spacing: var(--tema-letra-espaciado);
+  text-transform: var(--tema-letra-caja);
 }
 .especial__grilla {
   display: grid;
@@ -476,200 +253,126 @@
 .especial__grilla--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.especial__titulo::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 64px;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--tema-acento), var(--tema-acento-2, var(--marca)));
+.tarjeta-tema {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
 }
+/* Recortes de la misma escena del banner: no se descarga nada más */
+.tarjeta-tema__foto {
+  display: block;
+  height: 132px;
+  overflow: hidden;
+}
+.tarjeta-tema__foto::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--tema-respaldo) var(--recorte, 70%) 78% / auto 250% no-repeat;
+}
+.tarjeta-tema__cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--espacio-4);
+}
+.tarjeta-tema__etiqueta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tema-acento);
+}
+.tarjeta-tema__nombre {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.tarjeta-tema__detalle,
+.tarjeta-tema__producto {
+  font-size: 0.875rem;
+  color: var(--texto-secundario);
+}
+.tarjeta-tema__precio {
+  margin-top: auto;
+  padding-top: var(--espacio-3);
+  font-weight: 700;
+  color: var(--marca-texto);
+}
+
+/* ─────────────────────────── Tablet y celular ─────────────────────────── */
 @media (max-width: 899px) {
   .especial__grilla,
   .especial__grilla--3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .banner-cine__texto {
+    max-width: 54%;
+  }
+  .fondo-video__velo {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--velo) 94%, transparent) 0%,
+      color-mix(in srgb, var(--velo) 84%, transparent) 48%,
+      color-mix(in srgb, var(--velo) 30%, transparent) 66%,
+      transparent 80%
+    );
+  }
 }
-.tarjeta-tema {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  height: 100%;
-  overflow: hidden;
-  padding: var(--espacio-4);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  background: linear-gradient(
-    180deg,
-    var(--superficie),
-    color-mix(in srgb, var(--superficie) 82%, var(--tema-cielo-1, var(--superficie)))
-  );
-  color: var(--texto);
-  text-decoration: none;
-}
-.tarjeta-tema__nombre {
-  font-size: 1rem;
-}
-.tarjeta-tema__detalle,
-.tarjeta-tema__producto {
-  font-size: 0.8125rem;
-  color: var(--texto-secundario);
-}
-.tarjeta-tema__producto {
-  font-style: italic;
-}
-.tarjeta-tema__precio {
-  margin-top: auto;
-  padding-top: var(--espacio-2);
-  font-weight: 700;
-  color: var(--marca-texto);
-}
-.tarjeta-tema__etiqueta {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--texto-secundario);
-}
-
-/* Navidad: cada tarjeta es una caja de regalo */
-.temporada--navidad .tarjeta-tema {
-  padding: 0;
-}
-.temporada--navidad .tarjeta-tema > :not(.deco--navidad) {
-  padding-inline: var(--espacio-4);
-}
-.temporada--navidad .tarjeta-tema > :last-child {
-  padding-bottom: var(--espacio-4);
-}
-
-/* Halloween: lápidas */
-.temporada--halloween .tarjeta-tema {
-  align-items: center;
-  padding-top: var(--espacio-6);
-  border-radius: 90px 90px 8px 8px;
-  text-align: center;
-}
-.tarjeta-tema__rip {
-  font-size: 1.4rem;
-  color: var(--texto-secundario);
-}
-
-/* Patrias: cinta de la bandera en la esquina */
-
-/* Amor: tarjetas redondas con corazón */
-.temporada--amor .tarjeta-tema {
-  align-items: center;
-  border-radius: 20px;
-  text-align: center;
-}
-
-/* Madre: pasos numerados */
-.temporada--madre .tarjeta-tema {
-  border-radius: 16px;
-}
-
-/* Padre: tarjetas con cinta retro arriba */
-.temporada--padre .tarjeta-tema {
-  align-items: center;
-  padding: calc(var(--espacio-5) + 14px) var(--espacio-4) var(--espacio-5);
-  border-radius: 16px;
-  background:
-    linear-gradient(#f2b33d 0 25%, #d9572b 25% 50%, #1f7a80 50% 75%, #f6ead0 75%) 0 0 / 100% 16px
-      no-repeat,
-    var(--superficie);
-  text-align: center;
-}
-.temporada--padre .tarjeta-tema__nombre {
-  font-size: 1.45rem;
-}
-.tarjeta-tema__elegir {
-  margin-top: var(--espacio-2);
-  padding: 8px 18px;
-  border: 2px solid var(--tema-acento);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--tema-acento);
-}
-
-/* ─────────────────────────────── Celular ─────────────────────────────── */
 @media (max-width: 767px) {
-  .banner-tema {
+  /* La escena va arriba y el texto abajo: ninguno tapa al otro */
+  .fondo-video {
+    height: 300px;
+    background-position: 74% 50%;
+  }
+  .fondo-video__video {
+    object-position: 74% 50%;
+  }
+  .fondo-video__velo {
+    height: 301px;
+    background: linear-gradient(
+      0deg,
+      var(--velo) 0%,
+      color-mix(in srgb, var(--velo) 84%, transparent) 15%,
+      transparent 48%
+    );
+  }
+  .banner-cine__fila {
     align-items: flex-start;
-    min-height: 420px;
-    padding: var(--espacio-5);
+    min-height: 0;
+    padding-block: 268px var(--espacio-6);
   }
-  .banner-tema__ilustracion {
-    right: 2%;
-    height: 52%;
-    max-width: 58%;
-    opacity: 0.9;
-  }
-  .banner-tema__texto {
+  .banner-cine__texto {
     max-width: 100%;
+    gap: var(--espacio-3);
   }
-  .temporada--navidad .banner-tema__texto,
-  .temporada--padre .banner-tema__texto {
-    padding-bottom: 150px;
+  .boton-pausa {
+    right: var(--espacio-4);
+    top: var(--espacio-4);
+    bottom: auto;
   }
-  .temporada--amor .banner-tema__texto {
-    padding-bottom: 170px;
-  }
-  .temporada--amor .banner-tema__ilustracion {
-    height: 44%;
-  }
-  .temporada--patrias .banner-tema__texto {
-    padding-top: 84px;
-    padding-bottom: 170px;
-  }
-  .reloj {
-    flex-basis: 100%;
-  }
-  .reloj__texto {
-    flex-basis: 100%;
-  }
-  .temporada--halloween .banner-tema__texto {
-    padding-bottom: 90px;
-  }
-  .temporada--patrias .banner-tema {
-    padding-left: calc(28px + var(--espacio-4));
-  }
-  .temporada--madre .banner-tema {
-    padding: var(--espacio-4) var(--espacio-4) 130px;
-  }
-  .temporada--madre .banner-tema__texto {
-    padding: var(--espacio-6) var(--espacio-4) var(--espacio-5);
-    border-radius: 200px 200px 16px 16px;
+  .tarjeta-tema__foto {
+    height: 96px;
   }
 }
 
-/* ─────────────────────────────── Animaciones ───────────────────────────────
- * Todas viven aquí adentro: si la persona pidió menos movimiento en su
- * sistema, el tema se ve igual pero quieto.
- */
+/* ────────────────────────────── Movimiento ────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  /* Entrada del texto del banner */
-  [data-solo-temporada] .banner-tema__texto > * {
+  .banner-cine__texto > * {
     animation: tema-subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  [data-solo-temporada] .banner-tema__texto > :nth-child(2) {
-    animation-delay: 0.08s;
+  .banner-cine__texto > :nth-child(2) {
+    animation-delay: 0.07s;
   }
-  [data-solo-temporada] .banner-tema__texto > :nth-child(3) {
-    animation-delay: 0.16s;
+  .banner-cine__texto > :nth-child(3) {
+    animation-delay: 0.14s;
   }
-  [data-solo-temporada] .banner-tema__texto > :nth-child(n + 4) {
-    animation-delay: 0.24s;
-  }
-
-  /* Tarjetas de la sección especial: entran escalonadas y se elevan */
-  .especial__grilla > li {
-    animation: tema-subir 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 0.08s + 0.2s);
+  .banner-cine__texto > :nth-child(n + 4) {
+    animation-delay: 0.21s;
   }
   .tarjeta-tema {
     transition:
@@ -677,217 +380,28 @@
       box-shadow 0.25s ease,
       border-color 0.25s ease;
   }
+  .tarjeta-tema__foto::before {
+    transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
   a.tarjeta-tema:hover {
-    border-color: var(--tema-acento);
+    transform: translateY(-4px);
     box-shadow: var(--sombra);
   }
-  /* Inclinación 3D hacia el mouse (las variables las pone BannerTemporada) */
-  a.tarjeta-tema {
-    transform: perspective(800px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
-  }
-  a.tarjeta-tema:hover {
-    transform: perspective(800px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)) translateY(-4px);
-  }
-  a.tarjeta-tema::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(
-      circle at var(--gx, 50%) var(--gy, 50%),
-      rgb(255 255 255 / 14%),
-      transparent 45%
-    );
-    opacity: 0;
-    transition: opacity 0.25s;
-    pointer-events: none;
-  }
-  a.tarjeta-tema:hover::after {
-    opacity: 1;
-  }
-  /* Madre: los pasos se unen con una línea por la que viaja un pétalo */
-  .temporada--madre .especial__grilla > li {
-    position: relative;
-  }
-  @media (max-width: 899px) {
-    .temporada--madre .especial__grilla > li::after {
-      display: none;
-    }
-  }
-  .temporada--madre .especial__grilla > li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    top: 48px;
-    left: 100%;
-    width: var(--espacio-4);
-    height: 8px;
-    background:
-      radial-gradient(circle, var(--tema-acento) 3px, transparent 3.5px) 0 50% / 8px 8px no-repeat,
-      linear-gradient(90deg, var(--tema-acento) 50%, transparent 0) 0 50% / 6px 2px repeat-x;
-    animation: tema-paso 2.4s linear infinite;
-  }
-
-  /* Navidad */
-  /* Luces del encabezado: una ola que recorre la cadena */
-  .luz {
-    animation: tema-cadena 2.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 0.15s);
-  }
-  .franja-tema__cable {
-    animation: tema-cable 6s ease-in-out infinite;
-  }
-  /* Título con un brillo de escarcha que lo recorre */
-  /* El texto solo se anima al entrar; después queda quieto: nada se mueve
-     detrás ni dentro de la información del banner. */
-  .temporada--halloween .banner-tema__titulo {
-    animation:
-      tema-subir 0.6s ease both,
-      tema-letrero 1.4s linear 0.7s;
-  }
-  .franja-tema--halloween svg {
-    animation: tema-aletear 0.5s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * -0.12s);
-  }
-
-  /* Fiestas patrias: el 15 entra con un golpe y brilla */
-  .patrias__dia {
-    display: inline-block;
-    animation: tema-quince 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both;
-  }
-
-  /* Amor: el título se escribe solo */
-  .temporada--amor .banner-tema__titulo {
-    animation: tema-escribir 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.15s both;
-  }
-  .franja-tema--amor svg {
-    animation: tema-latido 1.6s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.13s);
-    transform-origin: center;
-  }
-
-  /* Madre: el arco aparece y el título se escribe solo */
-  .temporada--madre .banner-tema__texto {
-    animation: tema-arco 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .temporada--madre .banner-tema__titulo {
-    animation: tema-escribir 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.5s both;
-  }
-  .franja-tema--madre svg {
-    animation: tema-girar 8s linear infinite;
-    animation-delay: calc(var(--i) * -0.7s);
-  }
-
-  .franja-tema--padre {
-    animation: tema-cinta 12s linear infinite;
-  }
-}
-
-@keyframes tema-cadena {
-  0%,
-  100% {
-    opacity: 0.35;
-    box-shadow: 0 0 2px var(--c);
-  }
-  12% {
-    opacity: 1;
-    box-shadow:
-      0 0 10px var(--c),
-      0 0 18px var(--c);
-  }
-  40% {
-    opacity: 0.6;
-  }
-}
-@keyframes tema-cable {
-  50% {
-    translate: 0 1.5px;
-  }
-}
-@keyframes tema-letrero {
-  0%,
-  100% {
-    opacity: 1;
-    text-shadow: 0 0 18px color-mix(in srgb, var(--tema-acento) 55%, transparent);
-  }
-  42% {
-    opacity: 1;
-  }
-  43% {
-    opacity: 0.35;
-    text-shadow: none;
-  }
-  44% {
-    opacity: 1;
-  }
-  45% {
-    opacity: 0.5;
-    text-shadow: none;
-  }
-  47% {
-    opacity: 1;
-    text-shadow: 0 0 26px color-mix(in srgb, var(--tema-acento) 70%, transparent);
-  }
-}
-@keyframes tema-quince {
-  from {
-    opacity: 0;
-    transform: scale(2.2) rotate(-8deg);
-  }
-}
-@keyframes tema-escribir {
-  from {
-    clip-path: inset(-20% 100% -40% -5%);
-  }
-  to {
-    clip-path: inset(-20% -10% -40% -5%);
-  }
-}
-@keyframes tema-arco {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.94);
-    box-shadow: none;
-  }
-}
-@keyframes tema-paso {
-  to {
-    background-position:
-      100% 50%,
-      0 50%;
+  a.tarjeta-tema:hover .tarjeta-tema__foto::before {
+    scale: 1.07;
   }
 }
 @keyframes tema-subir {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(14px);
   }
 }
-@keyframes tema-aletear {
-  to {
-    transform: scaleY(0.55);
-  }
-}
-@keyframes tema-latido {
-  0%,
-  60%,
-  100% {
-    transform: scale(1);
-  }
-  20% {
-    transform: scale(1.18);
-  }
-  40% {
-    transform: scale(0.96);
-  }
-}
-@keyframes tema-girar {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes tema-cinta {
-  to {
-    background-position: 291.3px 0;
-  }
+/* Botón de pausa: todo llega a su estado final sin moverse */
+:root[data-animaciones='pausadas'] :is(*, *::before, *::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

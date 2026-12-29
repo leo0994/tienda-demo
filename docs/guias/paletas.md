@@ -1,6 +1,6 @@
 # Paletas de los temas
 
-Cada tema de temporada tiene una paleta para modo claro y otra para modo oscuro, en `src/lib/temas.ts`. De ahí sale el CSS (`cssTemporadas()`), así que **cambiar un color es cambiarlo en un solo lugar**.
+Cada tema de temporada tiene una paleta para modo claro y otra para modo oscuro, en su archivo de `src/temas/`. De ahí sale el CSS (`cssTemporadas()`), así que **cambiar un color es cambiarlo en un solo lugar**.
 
 ## Cómo se diseñaron
 
@@ -38,4 +38,4 @@ Si cambiás un color y la prueba falla, te dice qué pareja y cuánto le falta.
 python3 scripts/paletas.py
 ```
 
-Copiá los hex que imprime (`/tmp/pal/paletas.json`) a `src/lib/temas.ts`.
+Copiá los hex que imprime (`/tmp/pal/paletas.json`) al archivo del tema en `src/temas/`.

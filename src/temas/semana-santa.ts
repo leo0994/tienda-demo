@@ -1,0 +1,102 @@
+import type { DefinicionTema } from './tipos';
+
+/** Del viernes de Dolores al Domingo de Resurrección. */
+export const semanaSanta = {
+  id: 'semana-santa',
+  prioridad: 30,
+  calendario: { tipo: 'movil', evento: 'pascua', antes: 9, despues: 0 },
+  paleta: {
+    claro: {
+      fondo: '#fef5ea',
+      superficie: '#fffdf9',
+      acento: '#874213',
+      sobreAcento: '#ffffff',
+      texto: '#331b0d',
+      secundario: '#6e5243',
+      borde: '#eeddc6',
+      promo: '#3b4f25',
+      sobrePromo: '#ffffff',
+      acento2: '#526d34',
+      cielo1: '#fdecd5',
+      cielo2: '#fcf4e8',
+      brillo: '#ffa46e',
+    },
+    oscuro: {
+      fondo: '#140b06',
+      superficie: '#27180e',
+      acento: '#e79f5c',
+      sobreAcento: '#190c03',
+      texto: '#faf2ec',
+      secundario: '#d0b8a9',
+      borde: '#443227',
+      promo: '#465a30',
+      sobrePromo: '#ffffff',
+      acento2: '#84a561',
+      cielo1: '#372010',
+      cielo2: '#1d0f06',
+      brillo: '#ffb066',
+    },
+  },
+  letra: { familia: "'Fraunces', serif", peso: 600, espaciado: '-0.01em' },
+  forma: { radio: 12, boton: 10 },
+  icono:
+    '<path d="M4 15c0-5 4-8 8-8s8 3 8 8c0 1.5-1 2.5-2.5 2.5h-11C5 17.5 4 16.5 4 15zM8.5 9l1.5 3M12 7.5l1.5 3M15.5 9l1.2 2.5"/>',
+  cinta: 'linear-gradient(90deg, #8a5a2a, #e8a65a, #6a7a34, #e8a65a, #8a5a2a)',
+  contenido: {
+    barra: {
+      es: 'SEMANA SANTA · Lo tradicional para la mesa de la casa',
+      en: 'EASTER WEEK · Traditional food for the family table',
+    },
+    etiqueta: { es: 'Semana Santa', en: 'Easter Week' },
+    fechas: { es: 'Semana Santa', en: 'Easter Week' },
+    titulo: { es: 'Sabores de Semana Santa', en: 'Easter Week flavors' },
+    subtitulo: {
+      es: 'Pan casero, empanadas, café y todo para comer en familia.',
+      en: 'Homestyle bread, turnovers, coffee and everything for a family meal.',
+    },
+    boton: { es: 'Ver panadería', en: 'See the bakery' },
+    enlace: 'seccion/panaderia/',
+    tituloOfertas: { es: 'Especiales de Semana Santa', en: 'Easter Week specials' },
+    especial: {
+      titulo: { es: 'La mesa de siempre', en: 'The traditional table' },
+      tarjetas: [
+        {
+          etiqueta: { es: 'Recién horneado', en: 'Freshly baked' },
+          nombre: { es: 'Pan dulce', en: 'Sweet bread' },
+          detalle: { es: 'Para el café de la tarde', en: 'For afternoon coffee' },
+          producto: 'pan-dulce-horno',
+        },
+        {
+          etiqueta: { es: 'De la casa', en: 'House favorite' },
+          nombre: { es: 'Empanadas de queso', en: 'Cheese turnovers' },
+          detalle: { es: 'Doradas y calientitas', en: 'Golden and warm' },
+          producto: 'empanadas-horno',
+        },
+        {
+          etiqueta: { es: 'Para la olla', en: 'For the pot' },
+          nombre: { es: 'Atún en agua', en: 'Tuna in water' },
+          detalle: { es: 'Para arroz, ensalada o torta', en: 'For rice, salad or patties' },
+          producto: 'atun-mar-azul',
+        },
+        {
+          etiqueta: { es: 'El de altura', en: 'High-altitude' },
+          nombre: { es: 'Café molido', en: 'Ground coffee' },
+          detalle: { es: 'Recién chorreado', en: 'Freshly brewed' },
+          producto: 'cafe-montana-molido',
+        },
+      ],
+    },
+    coleccion: [
+      'pan-dulce-horno',
+      'empanadas-horno',
+      'atun-mar-azul',
+      'cafe-montana-molido',
+      'queso-tierno-pradera',
+      'natilla-pradera',
+      'tortillas-maiz',
+      'arroz-espiga',
+      'frijoles-negros-cosecha',
+      'huevos-gallina-feliz',
+    ],
+  },
+} as const satisfies DefinicionTema;

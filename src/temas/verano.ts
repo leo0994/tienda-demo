@@ -1,0 +1,102 @@
+import type { DefinicionTema } from './tipos';
+
+/** Época seca. Prioridad baja: cede ante Amor, Clases y Semana Santa. */
+export const verano = {
+  id: 'verano',
+  prioridad: 5,
+  calendario: { tipo: 'fijo', desde: [1, 7], hasta: [3, 31] },
+  paleta: {
+    claro: {
+      fondo: '#edfafa',
+      superficie: '#faffff',
+      acento: '#006678',
+      sobreAcento: '#ffffff',
+      texto: '#012630',
+      secundario: '#3c606b',
+      borde: '#cbe6e7',
+      promo: '#ab3415',
+      sobrePromo: '#ffffff',
+      acento2: '#cb5a1a',
+      cielo1: '#d4f6f8',
+      cielo2: '#ebf8f9',
+      brillo: '#40d1f7',
+    },
+    oscuro: {
+      fondo: '#001016',
+      superficie: '#00202a',
+      acento: '#44d6d6',
+      sobreAcento: '#001313',
+      texto: '#ebf6f9',
+      secundario: '#a6c4cd',
+      borde: '#153c48',
+      promo: '#a7391e',
+      sobrePromo: '#ffffff',
+      acento2: '#fd923e',
+      cielo1: '#002d3a',
+      cielo2: '#001720',
+      brillo: '#36dede',
+    },
+  },
+  letra: { familia: "'Outfit', sans-serif", peso: 700, espaciado: '-0.02em' },
+  forma: { radio: 16, boton: 999 },
+  icono:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  cinta: 'linear-gradient(90deg, #0a7d92, #ffd27a, #f2743a, #ffd27a, #0a7d92)',
+  contenido: {
+    barra: {
+      es: 'VERANO · Bebidas bien frías y hielo hasta tu puerta',
+      en: 'SUMMER · Ice-cold drinks and ice at your door',
+    },
+    etiqueta: { es: 'Verano', en: 'Summer' },
+    fechas: { es: '07 ene – 31 mar', en: 'Jan 07 – Mar 31' },
+    titulo: { es: 'El verano se toma frío', en: 'Summer is served cold' },
+    subtitulo: {
+      es: 'Hielo, refrescos y todo para la playa, sin hacer fila.',
+      en: 'Ice, soft drinks and everything for the beach, no lines.',
+    },
+    boton: { es: 'Ver bebidas frías', en: 'See cold drinks' },
+    enlace: 'seccion/refrescos/',
+    tituloOfertas: { es: 'Ofertas de verano', en: 'Summer deals' },
+    especial: {
+      titulo: { es: 'Directo a la hielera', en: 'Straight to the cooler' },
+      tarjetas: [
+        {
+          etiqueta: { es: 'Imprescindible', en: 'Essential' },
+          nombre: { es: 'Hielo', en: 'Ice' },
+          detalle: { es: 'Bolsa lista para la hielera', en: 'Bag ready for the cooler' },
+          producto: 'hielo-glaciar',
+        },
+        {
+          etiqueta: { es: 'Refrescante', en: 'Refreshing' },
+          nombre: { es: 'Té frío de limón', en: 'Lemon iced tea' },
+          detalle: { es: 'Con mucho hielo', en: 'With plenty of ice' },
+          producto: 'te-frio-limon',
+        },
+        {
+          etiqueta: { es: 'Tropical', en: 'Tropical' },
+          nombre: { es: 'Piña colada lista', en: 'Ready piña colada' },
+          detalle: { es: 'Cremosa, solo servir', en: 'Creamy, just pour' },
+          producto: 'cocktail-listo-pina',
+        },
+        {
+          etiqueta: { es: 'Para picar', en: 'To nibble' },
+          nombre: { es: 'Platanitos', en: 'Plantain chips' },
+          detalle: { es: 'Crujientes, de plátano verde', en: 'Crunchy green plantain' },
+          producto: 'platanitos-pizote',
+        },
+      ],
+    },
+    coleccion: [
+      'hielo-glaciar',
+      'te-frio-limon',
+      'cocktail-listo-mojito',
+      'cocktail-listo-pina',
+      'hard-seltzer-brisa',
+      'hidratante-ola',
+      'cerveza-quetzal-light',
+      'cola-chispa',
+      'platanitos-pizote',
+      'naranja-chispa',
+    ],
+  },
+} as const satisfies DefinicionTema;

@@ -1,0 +1,103 @@
+import type { DefinicionTema } from './tipos';
+
+export const halloween = {
+  id: 'halloween',
+  prioridad: 20,
+  calendario: { tipo: 'fijo', desde: [10, 1], hasta: [11, 1] },
+  paleta: {
+    claro: {
+      fondo: '#fff5ea',
+      superficie: '#fffdf8',
+      acento: '#b84c00',
+      sobreAcento: '#ffffff',
+      texto: '#241737',
+      secundario: '#635276',
+      borde: '#efdac6',
+      promo: '#3a2659',
+      sobrePromo: '#ffffff',
+      acento2: '#34871d',
+      cielo1: '#fde2ce',
+      cielo2: '#f5e9fe',
+      brillo: '#f6922e',
+    },
+    oscuro: {
+      fondo: '#10091a',
+      superficie: '#211531',
+      acento: '#f68622',
+      sobreAcento: '#120c1c',
+      texto: '#f3f0fb',
+      secundario: '#c2b3d5',
+      borde: '#3b2d4f',
+      promo: '#f68622',
+      sobrePromo: '#120c1c',
+      acento2: '#98dc38',
+      cielo1: '#2e194b',
+      cielo2: '#20051c',
+      brillo: '#ffa242',
+    },
+  },
+  letra: { familia: "'Cinzel', serif", peso: 700, escala: 0.92, espaciado: '0.01em' },
+  forma: { radio: 6, boton: 6 },
+  icono:
+    '<path d="M12 6c-1.5-1.5-8-2-8 5.5S8 20 12 20s8-1 8-8.5S13.5 4.5 12 6z"/><path d="M12 6c0-2 .5-3 2-3.5M8.5 11l1.5 2H7zM15.5 11l1.5 2h-3zM8 16c2.5 1.5 5.5 1.5 8 0"/>',
+  cinta: 'linear-gradient(90deg, #3a1f5c, #f68622, #1a0f28, #f68622, #3a1f5c)',
+  contenido: {
+    barra: {
+      es: 'PROMO DE TEMPORADA · Todo para tu fiesta de Halloween',
+      en: 'SEASONAL PROMO · Everything for your Halloween party',
+    },
+    etiqueta: { es: 'Halloween', en: 'Halloween' },
+    fechas: { es: '01 oct – 01 nov', en: 'Oct 01 – Nov 01' },
+    titulo: { es: 'Noche de Halloween', en: 'Halloween night' },
+    subtitulo: {
+      es: 'Todo para tu fiesta: licores, snacks y hielo, 24/7.',
+      en: 'Everything for your party: spirits, snacks and ice, 24/7.',
+    },
+    boton: { es: 'Ver kits de fiesta', en: 'See party kits' },
+    enlace: 'seccion/licores/',
+    tituloOfertas: { es: 'Promos de Halloween', en: 'Halloween deals' },
+    cuenta: {
+      mes: 10,
+      dia: 31,
+      conHoras: true,
+      texto: { es: 'La noche de brujas empieza en', en: 'Halloween night starts in' },
+    },
+    especial: {
+      titulo: { es: 'Kits de terror para tu fiesta', en: 'Spooky party kits' },
+      tarjetas: [
+        {
+          nombre: { es: 'Kit Zombie', en: 'Zombie kit' },
+          detalle: { es: 'Guaro para el grupo', en: 'Guaro for the crowd' },
+          producto: 'guaro-machete',
+        },
+        {
+          nombre: { es: 'Kit Vampiro', en: 'Vampire kit' },
+          detalle: { es: 'Vino tinto, bien oscuro', en: 'Dark red wine' },
+          producto: 'vino-garza-blanca-tinto',
+        },
+        {
+          nombre: { es: 'Kit Bruja', en: 'Witch kit' },
+          detalle: { es: 'Cócteles listos', en: 'Ready-made cocktails' },
+          producto: 'cocktail-listo-mojito',
+        },
+        {
+          nombre: { es: 'Kit Calabaza', en: 'Pumpkin kit' },
+          detalle: { es: 'Bocas para compartir', en: 'Snacks to share' },
+          producto: 'mezcla-botanas',
+        },
+      ],
+    },
+    coleccion: [
+      'guaro-machete',
+      'cerveza-mapache-negra',
+      'vodka-nieve-alta-frutos',
+      'gomitas-arcoiris',
+      'nachos-zapote',
+      'palomitas-zapote',
+      'kola-roja-chispa',
+      'hielo-glaciar',
+      'vasos-desechables',
+      'chocolate-cacao-tico',
+    ],
+  },
+} as const satisfies DefinicionTema;

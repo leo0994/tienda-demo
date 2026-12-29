@@ -1,0 +1,108 @@
+import type { DefinicionTema } from './tipos';
+
+/** PENDIENTE: las fechas dependen del torneo; por ahora se activa a mano. */
+export const futbol = {
+  id: 'futbol',
+  prioridad: 20,
+  calendario: null,
+  paleta: {
+    claro: {
+      fondo: '#f2f9f0',
+      superficie: '#fcfffc',
+      acento: '#0f6428',
+      sobreAcento: '#ffffff',
+      texto: '#0d2818',
+      secundario: '#45614e',
+      borde: '#d6e5d3',
+      promo: '#0d4a22',
+      sobrePromo: '#ffffff',
+      acento2: '#2a75ba',
+      cielo1: '#e3f5df',
+      cielo2: '#f0f8ef',
+      brillo: '#72d699',
+    },
+    oscuro: {
+      fondo: '#031108',
+      superficie: '#072212',
+      acento: '#78d86e',
+      sobreAcento: '#081307',
+      texto: '#edf6f0',
+      secundario: '#adc5b4',
+      borde: '#213e2c',
+      promo: '#195c2e',
+      sobrePromo: '#ffffff',
+      acento2: '#e8cd62',
+      cielo1: '#062f19',
+      cielo2: '#001809',
+      brillo: '#92d98a',
+    },
+  },
+  letra: {
+    familia: 'var(--fuente-titulos)',
+    peso: 700,
+    escala: 1.12,
+    mayusculas: true,
+    espaciado: '0',
+  },
+  forma: { radio: 8, boton: 6 },
+  icono:
+    '<circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.400H9.700l-1.5-4.400zM12 3v5M20.5 9.5l-4.7 1.300M17.5 19l-3.2-3.800M6.5 19l3.2-3.800M3.5 9.5l4.7 1.3"/>',
+  cinta: 'linear-gradient(90deg, #0f4a24, #ffffff, #5fc25a, #ffffff, #0f4a24)',
+  contenido: {
+    barra: {
+      es: 'DÍA DE PARTIDO · Bocas y bebidas antes del pitazo',
+      en: 'MATCH DAY · Snacks and drinks before kick-off',
+    },
+    etiqueta: { es: 'Fútbol', en: 'Football' },
+    fechas: { es: 'Temporada de fútbol', en: 'Football season' },
+    titulo: { es: 'Hoy se juega en casa', en: 'Today we play at home' },
+    subtitulo: {
+      es: 'Cervezas, snacks y hielo antes de que empiece el partido.',
+      en: 'Beer, snacks and ice before the match starts.',
+    },
+    boton: { es: 'Armar la mejenga', en: 'Get match-ready' },
+    enlace: 'seccion/snacks/',
+    tituloOfertas: { es: 'Ofertas de partido', en: 'Match-day deals' },
+    especial: {
+      titulo: { es: 'Alineación titular', en: 'Starting lineup' },
+      tarjetas: [
+        {
+          etiqueta: { es: 'Capitana', en: 'Captain' },
+          nombre: { es: 'Cerveza lager', en: 'Lager' },
+          detalle: { es: 'Six pack bien frío', en: 'Ice-cold six pack' },
+          producto: 'cerveza-quetzal-lager',
+        },
+        {
+          etiqueta: { es: 'Delantero', en: 'Striker' },
+          nombre: { es: 'Nachos con queso', en: 'Cheese nachos' },
+          detalle: { es: 'Para compartir', en: 'To share' },
+          producto: 'nachos-zapote',
+        },
+        {
+          etiqueta: { es: 'Medio campo', en: 'Midfield' },
+          nombre: { es: 'Chicharrones', en: 'Pork rinds' },
+          detalle: { es: 'Con chile y limón', en: 'With chili and lime' },
+          producto: 'chicharrones-pizote',
+        },
+        {
+          etiqueta: { es: 'Arquero', en: 'Keeper' },
+          nombre: { es: 'Cola 2.5 L', en: '2.5 L cola' },
+          detalle: { es: 'Alcanza para todos', en: 'Enough for everyone' },
+          producto: 'cola-chispa',
+        },
+      ],
+    },
+    coleccion: [
+      'cerveza-quetzal-lager',
+      'cerveza-trueno-pilsen',
+      'nachos-zapote',
+      'chicharrones-pizote',
+      'papas-yiguirro-limon',
+      'cola-chispa',
+      'mani-japones-cosecha',
+      'hielo-glaciar',
+      'tortillitas-zapote-picantes',
+      'cerveza-trueno-sin-alcohol',
+    ],
+  },
+} as const satisfies DefinicionTema;
