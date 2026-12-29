@@ -201,7 +201,7 @@ export default function EditorTemporadas({ idioma, modoDemo, temas, inicial }: P
           <div
             class="mini-banner"
             style={{
-              '--mb-fondo': p.superficie,
+              '--mb-fondo': `linear-gradient(165deg, ${p.cielo1}, ${p.cielo2})`,
               '--mb-acento': p.acento,
               '--mb-sobre': p.sobreAcento,
               '--mb-texto': p.texto,

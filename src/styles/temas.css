@@ -47,6 +47,18 @@
   stroke-width: 3;
 }
 
+/* Ambiente: la página toma una luz suave del color del tema arriba */
+:root[data-temporada]:not([data-temporada='clasico']) body {
+  background:
+    radial-gradient(
+        1400px 520px at 50% -180px,
+        color-mix(in srgb, var(--tema-cielo-1) 60%, transparent),
+        transparent 70%
+      )
+      no-repeat,
+    var(--fondo);
+}
+
 /* Insignias de oferta con el color de promo del tema */
 :root[data-temporada]:not([data-temporada='clasico'])
   .insignia-producto:not(.insignia-producto--agotado) {
@@ -163,7 +175,21 @@
   overflow: hidden;
   border: 1px solid var(--borde);
   border-radius: var(--radio-grande);
-  background: var(--superficie);
+  /* Cielo propio de cada tema: degradado de dos tonos y un halo de luz */
+  background:
+    radial-gradient(
+      ellipse 60% 70% at 78% 18%,
+      color-mix(in srgb, var(--tema-brillo, var(--marca)) 16%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      var(--tema-cielo-1, var(--superficie)),
+      var(--tema-cielo-2, var(--superficie))
+    );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset,
+    0 18px 40px -24px color-mix(in srgb, var(--tema-cielo-1, #000) 80%, #000);
   isolation: isolate;
 }
 .banner-tema__texto {
@@ -388,6 +414,8 @@
   padding-top: var(--espacio-6);
 }
 .especial__titulo {
+  position: relative;
+  padding-bottom: var(--espacio-2);
   margin: 0 0 var(--espacio-4);
   font-size: clamp(1.75rem, 3.5vw, 2.25rem);
   color: var(--tema-acento);
@@ -403,6 +431,16 @@
 }
 .especial__grilla--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.especial__titulo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 64px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--tema-acento), var(--tema-acento-2, var(--marca)));
 }
 @media (max-width: 899px) {
   .especial__grilla,
@@ -420,7 +458,11 @@
   padding: var(--espacio-4);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: var(--superficie);
+  background: linear-gradient(
+    180deg,
+    var(--superficie),
+    color-mix(in srgb, var(--superficie) 82%, var(--tema-cielo-1, var(--superficie)))
+  );
   color: var(--texto);
   text-decoration: none;
 }
