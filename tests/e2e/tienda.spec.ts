@@ -144,9 +144,9 @@ test('cambiar de tema cambia título, colección y video sin recargar', async ({
     if (!localStorage.getItem('temaDemo')) localStorage.setItem('temaDemo', 'verano');
   });
   await page.goto('/es/tienda/');
-  await page.locator('[data-selector-temporada]').selectOption('lluvia');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Llueve. Hay cafecito.');
-  await expect(page.locator('[data-fondo-video="lluvia"] video')).toHaveCount(1);
+  await page.locator('[data-selector-temporada]').selectOption('amor');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Brindá con quien querés');
+  await expect(page.locator('[data-fondo-video="amor"] video')).toHaveCount(1);
   await expect(page.locator('.fondo-video video')).toHaveCount(1);
-  await expect(page.locator('#destacados')).toContainText('Café Montaña Molido');
+  await expect(page.locator('#destacados')).toContainText('Vino Garza Blanca');
 });

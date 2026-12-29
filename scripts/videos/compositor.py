@@ -348,7 +348,7 @@ class Escena:
 
     def luz(self, f, sola=False):
         """Un cuadro en luz lineal. sola: sin nada que vuele o caiga."""
-        vuela = lambda d: sola and type(d).__name__ in ('Particulas', 'Confeti', 'Murcielagos', 'Palomas', 'Lluvia', 'Estrella', 'Destellos')
+        vuela = lambda d: sola and type(d).__name__ in ('Particulas', 'Confeti', 'Murcielagos', 'Palomas', 'Estrella', 'Destellos')
         # Riel: va y viene en una elipse suave, con un acercamiento leve
         tx, ty = self.cam * onda(f), self.cam * 0.2 * onda(f, 1, 0.25)
         zoom = 1.05 + 0.022 * onda(f, 1, 0.2)

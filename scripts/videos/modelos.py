@@ -234,7 +234,3 @@ def hielo(pos, t, rot):
     caja((t, t * 0.95, t * 0.9), mat('hielo', '#eaf6ff', 0.06, trans=1, ior=1.31, relieve=0.25, escala=9), t * 0.14, pos=pos, rot=rot)
 
 
-def globo(pos, r, m, hilo, largo=1.4):
-    torno([(max(0.001, r * math.sin(math.pi * t) * (1 - 0.16 * (1 - t) ** 2)), r * 1.18 * -math.cos(math.pi * t)) for t in np.linspace(0, 1, 40)] , m, 56, pos=pos)
-    torno([(0.001, -r * 1.16), (r * 0.09, -r * 1.27), (0.001, -r * 1.26)], m, 16, pos=pos)
-    tubo([(0.03 * math.sin(k * 0.6), 0, -r * 1.26 - largo * k / 14) for k in range(15)], 0.004, hilo, 6, pos=pos)

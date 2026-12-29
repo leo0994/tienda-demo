@@ -12,9 +12,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
-- Los objetos de los banners ahora se mueven: copas que brindan, bola que rebota, rueda de carreta y % que giran, globos, lámparas y bolas del árbol que se mecen, avión de papel, mariposa, ramo al viento, llamas que bailan, palomas y lluvia. La cámara se desliza con profundidad y la zona del texto queda quieta.
-- Banners de video en bucle para los 15 temas, producidos con Blender (`scripts/videos`), con imagen de respaldo, versión para celular y botón para pausar las animaciones. Solo se descarga el del tema activo (ADR-0009).
-- Ocho temas nuevos: Año Nuevo, Semana Santa, Verano, Fútbol, Black Friday, Regreso a clases, Día del Niño y Temporada lluviosa.
+- Los objetos de los banners ahora se mueven: copas que brindan, bola que rebota, rueda de carreta y % que giran, lámparas y bolas del árbol que se mecen, mariposa, ramo al viento, llamas que bailan y palomas. La cámara se desliza con profundidad y la zona del texto queda quieta.
+- Banners de video en bucle para los 12 temas, producidos con Blender (`scripts/videos`), con imagen de respaldo, versión para celular y botón para pausar las animaciones. Solo se descarga el del tema activo (ADR-0009).
+- Cinco temas nuevos: Año Nuevo, Semana Santa, Verano, Fútbol y Black Friday.
 - Registro de temas en `src/temas`: un archivo por tema con fechas, colores, letra, formas, ícono, textos y colección de productos.
 - El tema se elige con la fecha de Costa Rica y calcula solo las fechas que cambian (Semana Santa, Día del Padre, Black Friday).
 - Banner de cada tema unido de lado a lado: el paisaje cruza todo el fondo, una guirnalda pasa por arriba y algo se mueve por debajo del texto (trencito en Navidad, cerca con gato y mano en Halloween, desfile de faroles en Fiestas patrias, rosal con pajaritos en Amor y amistad).

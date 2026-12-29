@@ -19,9 +19,6 @@ import { semanaSanta } from './semana-santa';
 import { verano } from './verano';
 import { futbol } from './futbol';
 import { blackFriday } from './black-friday';
-import { clases } from './clases';
-import { nino } from './nino';
-import { lluvia } from './lluvia';
 import type { DefinicionTema } from './tipos';
 
 export const definiciones = [
@@ -36,9 +33,6 @@ export const definiciones = [
   verano,
   futbol,
   blackFriday,
-  clases,
-  nino,
-  lluvia,
 ] as const;
 
 export type Temporada = (typeof definiciones)[number]['id'];
