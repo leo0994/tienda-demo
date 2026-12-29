@@ -14,5 +14,6 @@ Un ADR explica **por qué** se tomó una decisión técnica, para no tener que r
 | [0008](0008-escenas-animadas.md)             | Escenas por capas: SVG con CSS y canvas solo para partículas  | Reemplazada por la 0009 |
 | [0009](0009-banners-de-video.md)             | Banners de video propios y registro de temas                  | Aceptada                |
 | [0010](0010-demo-sin-servidor.md)            | La demo sigue en el navegador si el servidor no responde      | Aceptada                |
+| [0011](0011-renders-propios.md)              | Productos y personajes en 3D, producidos por nosotros         | Aceptada                |
 
 Para uno nuevo, copiá [la plantilla](0000-plantilla.md) con el siguiente número.

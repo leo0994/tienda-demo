@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { configTienda, inventario, productos, secciones } from '../src/datos/semilla';
 import {
@@ -8,6 +9,14 @@ import {
 } from '../src/lib/modelo';
 
 describe('modelo', () => {
+  it('cada producto de ejemplo tiene su render en los dos tamaños', () => {
+    for (const { id, imagen } of productos) {
+      expect(imagen).toBe(`/productos/${id}.webp`);
+      for (const t of ['', '-mini'])
+        expect(existsSync(`public/productos/${id}${t}.webp`), id + t).toBe(true);
+    }
+  });
+
   it('calcula el dígito verificador de un EAN-13', () => {
     // Ejemplo clásico de GS1: 400638133393 → 1
     expect(digitoVerificadorEan13('400638133393')).toBe(1);

@@ -205,7 +205,8 @@ function armarProducto(fila: FilaProducto, indice: number): Producto {
     esAlcohol: fila.secciones.some((s) => ALCOHOL.has(s)) && !fila.id.includes('sin-alcohol'),
     destacado: fila.destacado ?? false,
     activo: true,
-    imagen: null,
+    // Render propio, producido por scripts/productos
+    imagen: `/productos/${fila.id}.webp`,
     creadoEn: new Date(FECHA_BASE + indice * 3_600_000).toISOString(),
     presentaciones: fila.pres.map(([es, en, precio, oferta], j) => {
       // 200 + producto (5 dígitos) + presentación (4 dígitos) + verificador

@@ -307,6 +307,12 @@
   color: inherit;
 }
 
+/* Aire arriba para los que se paran sobre las tarjetas */
+.franja-ofertas .bloque__cabecera {
+  min-height: 78px;
+  align-items: flex-end;
+}
+
 /* ── Encabezados de bloque de la tienda ───────────────────── */
 .bloque {
   padding-block: var(--espacio-7) 0;
@@ -1537,7 +1543,11 @@ select,
   color: var(--texto);
   font: inherit;
 }
+.lista-pedidos > li {
+  min-width: 0; /* la tabla se desliza adentro, no empuja la página */
+}
 .fila-producto {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-4);
@@ -1636,8 +1646,12 @@ select,
   .tabla-presentaciones thead small {
     display: none;
   }
+  .tabla-presentaciones th,
+  .tabla-presentaciones td {
+    padding-inline: var(--espacio-1);
+  }
   .tabla-presentaciones input[type='number'] {
-    width: 84px;
+    width: 72px;
   }
 }
 

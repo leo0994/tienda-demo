@@ -12,16 +12,16 @@ Cada tema es **un archivo** en `src/temas/`. De ahí salen el selector, el calen
 
 ## Qué define cada archivo
 
-| Campo        | Qué controla                                                                                                                       |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `calendario` | Fechas fijas, móviles (Pascua, Día del Padre, Black Friday) o a mano                                                               |
-| `prioridad`  | Quién gana si dos temas coinciden                                                                                                  |
-| `paleta`     | Colores claros y oscuros ([cómo elegirlos](paletas.md))                                                                            |
-| `letra`      | Tipografía del título del banner                                                                                                   |
-| `forma`      | Qué tan redondas son las tarjetas y los botones                                                                                    |
-| `ambiente`   | El elenco: qué cuelga, vuela, se asoma, salta y brota. Los dibujos van en `src/lib/ambiente/formas.ts` y no se repiten entre temas |
-| `icono`      | Ícono de la barra de promos y del banner                                                                                           |
-| `contenido`  | Textos, sección especial, cuenta regresiva y colección de productos                                                                |
+| Campo        | Qué controla                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `calendario` | Fechas fijas, móviles (Pascua, Día del Padre, Black Friday) o a mano                                                      |
+| `prioridad`  | Quién gana si dos temas coinciden                                                                                         |
+| `paleta`     | Colores claros y oscuros ([cómo elegirlos](paletas.md))                                                                   |
+| `letra`      | Tipografía del título del banner                                                                                          |
+| `forma`      | Qué tan redondas son las tarjetas y los botones                                                                           |
+| `ambiente`   | El elenco: qué cuelga, vuela, se asoma, salta y brota. Los renders salen de `scripts/objetos` y no se repiten entre temas |
+| `icono`      | Ícono de la barra de promos y del banner                                                                                  |
+| `contenido`  | Textos, sección especial, cuenta regresiva y colección de productos                                                       |
 
 ## Fútbol: días de partido
 
