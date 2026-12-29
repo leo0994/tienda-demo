@@ -25,8 +25,10 @@ describe('temas de temporada', () => {
 
   it('genera el CSS de cada temporada sin tocar el dorado de marca', () => {
     const css = cssTemporadas();
-    expect(css).toContain(":root[data-temporada='navidad']{--fondo:#fbf8f1");
-    expect(css).toContain(":root[data-temporada='halloween'][data-tema='oscuro']{--fondo:#0d0907");
+    expect(css).toContain(`:root[data-temporada='navidad']{--fondo:${paletas.navidad.claro.fondo}`);
+    expect(css).toContain(
+      `:root[data-temporada='halloween'][data-tema='oscuro']{--fondo:${paletas.halloween.oscuro.fondo}`,
+    );
     expect(css).toContain('@media (prefers-color-scheme:dark)');
     expect(css).not.toContain('--marca:');
   });
@@ -65,5 +67,44 @@ describe('textos editables de los temas', () => {
     for (const c of Object.values(contenidoTemporadas)) {
       expect(validarTextosTemporada(textosDe(c))).toEqual({});
     }
+  });
+});
+
+describe('contraste de las paletas (WCAG AA)', () => {
+  // Luminancia relativa y relación de contraste, como las define WCAG 2
+  const luz = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const contraste = (a: string, b: string) => {
+    const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m);
+    return (x! + 0.05) / (y! + 0.05);
+  };
+  const parejas = [
+    ['texto', 'fondo', 7],
+    ['texto', 'superficie', 7],
+    ['texto', 'cielo1', 7],
+    ['secundario', 'fondo', 4.5],
+    ['secundario', 'superficie', 4.5],
+    ['secundario', 'cielo1', 4.5],
+    ['sobreAcento', 'acento', 4.5],
+    ['sobrePromo', 'promo', 4.5],
+    ['acento', 'superficie', 3],
+  ] as const;
+
+  it('todo texto se lee sobre su fondo en los dos modos', () => {
+    const fallas: string[] = [];
+    for (const [tema, modos] of Object.entries(paletas)) {
+      for (const [modo, p] of Object.entries(modos)) {
+        for (const [a, b, minimo] of parejas) {
+          const r = contraste(p[a], p[b]);
+          if (r < minimo) fallas.push(`${tema} ${modo}: ${a}/${b} ${r.toFixed(2)} < ${minimo}`);
+        }
+      }
+    }
+    expect(fallas).toEqual([]);
   });
 });
