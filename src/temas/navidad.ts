@@ -39,7 +39,14 @@ export const navidad = {
   },
   letra: { familia: "'Playfair Display', serif", peso: 700 },
   forma: { radio: 10, boton: 8 },
-  ambiente: { forma: 'copo', colores: ['#8fc7e8', '#c9e4f5', '#e3b84f'] },
+  ambiente: {
+    cuelga: 'bombillo',
+    vuela: 'copo',
+    movimiento: 'cae',
+    asoma: 'regalo',
+    salta: 'estrella',
+    brota: 'baston',
+  },
   icono: '<path d="M12 2.5 7 9h2.5L5.5 14H9l-4 5h14l-4-5h3.5L14.5 9H17z"/><path d="M12 19v2.5"/>',
   contenido: {
     barra: {

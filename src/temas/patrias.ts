@@ -43,7 +43,14 @@ export const patrias = {
     espaciado: '0.01em',
   },
   forma: { radio: 8, boton: 6 },
-  ambiente: { forma: 'papelillo', colores: ['#1f4fc4', '#ffffff', '#d4212d'] },
+  ambiente: {
+    cuelga: 'bandera',
+    vuela: 'farol',
+    movimiento: 'sube',
+    asoma: 'carreta',
+    salta: 'tricolor',
+    brota: 'trompo',
+  },
   icono: '<path d="M5 21V3.5M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/><path d="M5 9c4-2 7 2 14 0"/>',
   contenido: {
     barra: {

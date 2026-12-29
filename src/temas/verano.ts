@@ -39,7 +39,14 @@ export const verano = {
   },
   letra: { familia: "'Outfit', sans-serif", peso: 700, espaciado: '-0.02em' },
   forma: { radio: 16, boton: 999 },
-  ambiente: { forma: 'burbuja', sube: true, colores: ['#2fc1cf', '#ffb347', '#ff7d5c'] },
+  ambiente: {
+    cuelga: 'banderin',
+    vuela: 'gaviota',
+    movimiento: 'cruza',
+    asoma: 'sol',
+    salta: 'hielo',
+    brota: 'coco',
+  },
   icono:
     '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
   contenido: {

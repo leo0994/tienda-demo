@@ -136,7 +136,8 @@ test('con "reducir movimiento" queda la imagen y no se baja el video', async ({ 
   await comoMayorDeEdad(page);
   await page.goto('/es/tienda/');
   await expect(page.locator('.fondo-video video')).toHaveCount(0);
-  await expect(page.locator('[data-ambiente]')).toBeHidden();
+  for (const lienzo of await page.locator('[data-ambiente]').all())
+    await expect(lienzo).toBeHidden();
 });
 
 test('cambiar de tema cambia título, colección y video sin recargar', async ({ page }) => {

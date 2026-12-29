@@ -35,7 +35,30 @@
   position: relative;
   z-index: 1;
 }
+.zona {
+  position: relative;
+}
+.zona > :not(.zona__lienzo) {
+  position: relative;
+  z-index: 1;
+}
+.zona > .ola {
+  position: absolute;
+}
+.zona__lienzo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.zona__lienzo--guirnalda {
+  height: 92px;
+  color: var(--texto-secundario);
+}
 @media (prefers-reduced-motion: reduce) {
+  .zona__lienzo,
   .ambiente {
     display: none;
   }

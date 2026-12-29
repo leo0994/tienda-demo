@@ -39,7 +39,14 @@ export const anioNuevo = {
   },
   letra: { familia: "'Playfair Display', serif", peso: 700, escala: 1.04 },
   forma: { radio: 10, boton: 8 },
-  ambiente: { forma: 'papelillo', colores: ['#e8be62', '#93acee', '#f6dc9a'] },
+  ambiente: {
+    cuelga: 'serpentina',
+    vuela: 'confeti',
+    movimiento: 'cae',
+    asoma: 'copa',
+    salta: 'gota',
+    brota: 'fuegos',
+  },
   icono:
     '<path d="M8 3h5l-.6 7a2 2 0 0 1-3.8 0zM10.5 12v7M7.5 21h6M17 4v3M15.5 5.5h3M19 11v2M18 12h2"/>',
   contenido: {

@@ -1,6 +1,7 @@
 ---
 /** Productos de una sección con filtros (wireframe Catálogo). */
 import ListaSeccion from '@/components/tienda/ListaSeccion';
+import Zona from '@/components/ui/Zona.astro';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import { idiomas, type Idioma } from '@/i18n/ui';
 import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
@@ -20,11 +21,23 @@ const idioma = Astro.params.idioma as Idioma;
 const { seccion } = Astro.props as { seccion: Seccion };
 const t = usarTraducciones(idioma);
 const nombre = textoEn(seccion.nombre, idioma);
+// El color de cada sección, el mismo tono de sus tarjetas
+const tonos: Record<string, string> = {
+  licores: '#e08a2c',
+  cervezas: '#f0b429',
+  vinos: '#b83a63',
+  snacks: '#ee6a3c',
+  refrescos: '#2a9cc0',
+  panaderia: '#d08a45',
+  abarrotes: '#5fa052',
+};
+const tono = tonos[seccion.id] ?? 'var(--tema-acento)';
 const productos = productosDeSeccion(seccion.id);
 ---
 
 <LayoutTienda idioma={idioma} titulo={nombre}>
-  <section class="cabecera-seccion">
+  <section class="cabecera-seccion zona" data-zona style={`--tono: ${tono}`}>
+    <Zona modo="seccion" seccion={seccion.id} />
     <div class="contenedor">
       <p class="migas">
         <a href={`/${idioma}/tienda/`}>{t('tienda.inicio')}</a> / {nombre}
@@ -40,7 +53,13 @@ const productos = productosDeSeccion(seccion.id);
 
 <style>
   .cabecera-seccion {
-    padding-block: var(--espacio-6) 0;
+    padding-block: var(--espacio-6) var(--espacio-7);
+    overflow: hidden;
+    background: linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--tono) 14%, var(--fondo)),
+      color-mix(in srgb, var(--tono) 38%, var(--fondo))
+    );
   }
   h1 {
     font-size: clamp(1.75rem, 3.4vw, 2.25rem);

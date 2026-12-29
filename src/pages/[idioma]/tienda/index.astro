@@ -12,6 +12,7 @@ import ColeccionTemporada from '@/components/temporada/ColeccionTemporada';
 import FondoVideo from '@/components/temporada/FondoVideo.astro';
 import { contenidoTemporadas } from '@/datos/temporadas';
 import Ola from '@/components/ui/Ola.astro';
+import Zona from '@/components/ui/Zona.astro';
 import Insignia from '@/components/ui/Insignia.astro';
 import { bloques, diapositivas } from '@/datos/contenido';
 import { idiomas, type Idioma } from '@/i18n/ui';
@@ -83,8 +84,9 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       )}
 
       {id === 'secciones' && (
-        <div class="contenedor">
-          <section class="bloque" aria-labelledby="t-secciones">
+        <div class="zona" data-zona>
+          <Zona modo="guirnalda" />
+          <section class="contenedor bloque bloque--guirnalda" aria-labelledby="t-secciones">
             <div class="bloque__cabecera">
               <h2 id="t-secciones">{t('tienda.porSeccion')}</h2>
             </div>
@@ -100,8 +102,13 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       )}
 
       {id === 'destacados' && (
-        <div class="contenedor">
-          <section class="bloque" id="destacados" aria-labelledby="t-destacados">
+        <div class="zona" data-zona>
+          <Zona modo="productos" />
+          <section
+            class="contenedor bloque bloque--asomar"
+            id="destacados"
+            aria-labelledby="t-destacados"
+          >
             <div class="bloque__cabecera">
               <h2 id="t-destacados">
                 <span data-sin-temporada>{t('tienda.destacados')}</span>
@@ -123,7 +130,8 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       )}
 
       {id === 'ofertas' && (
-        <div class="franja-ofertas">
+        <div class="franja-ofertas zona" data-zona>
+          <Zona modo="ofertas" />
           <Ola />
           <section class="contenedor" id="ofertas" aria-labelledby="t-ofertas">
             <div class="bloque__cabecera">
@@ -143,8 +151,9 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       {id === 'pasos' && <Pasos idioma={idioma} variante="tienda" />}
 
       {id === 'ultimos' && (
-        <div class="contenedor">
-          <section class="bloque bloque--final" aria-labelledby="t-ultimos">
+        <div class="zona" data-zona>
+          <Zona modo="brota" />
+          <section class="contenedor bloque bloque--final" aria-labelledby="t-ultimos">
             <div class="bloque__cabecera">
               <h2 id="t-ultimos">{t('tienda.ultimos')}</h2>
             </div>
@@ -253,6 +262,17 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       overflow-x: auto;
       scrollbar-width: none;
     }
+  }
+  /* La guirnalda cuelga del banner: el título empieza más abajo */
+  .bloque--guirnalda {
+    padding-top: 92px;
+  }
+  /* Aire arriba de cada fila para quien se asoma */
+  .bloque--asomar .bloque__cabecera {
+    margin-bottom: var(--espacio-6);
+  }
+  .bloque--asomar :global(.grilla-productos) {
+    row-gap: 48px;
   }
   .bloque--final {
     padding-bottom: var(--espacio-8);

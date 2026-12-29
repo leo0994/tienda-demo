@@ -38,7 +38,14 @@ export const amor = {
   },
   letra: { familia: "'Cormorant Garamond', serif", peso: 700, escala: 1.12 },
   forma: { radio: 18, boton: 999 },
-  ambiente: { forma: 'corazon', sube: true, colores: ['#e8456f', '#f59ab2', '#c21d4e'] },
+  ambiente: {
+    cuelga: 'corazon',
+    vuela: 'globo',
+    movimiento: 'sube',
+    asoma: 'carta',
+    salta: 'petaloRosa',
+    brota: 'rosa',
+  },
   icono:
     '<path d="M12 20.5s-7.5-4.6-9-9.700C2 7 4.5 4.5 7.3 4.5c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.900C19.5 4.5 22 7 21 10.800c-1.5 5.1-9 9.7-9 9.700z"/>',
   contenido: {

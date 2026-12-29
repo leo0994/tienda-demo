@@ -1,4 +1,5 @@
 /** Todo lo que define un tema. Un archivo por tema en esta carpeta. */
+import type { Forma } from '@/lib/ambiente/formas';
 import type { TextoBilingue } from '@/i18n/utils';
 
 /**
@@ -66,12 +67,26 @@ export interface ContenidoTemporada {
   cuenta?: { mes: number; dia: number; texto: TextoBilingue; conHoras?: boolean };
 }
 
-/** Lo que flota despacio por toda la tienda (src/lib/ambiente.ts). */
+/** Cómo cruza la página lo que vuela. */
+export type Movimiento = 'cae' | 'sube' | 'cruza' | 'rebota';
+
+/**
+ * El elenco del tema: un personaje distinto para cada parte de la tienda.
+ * Los dibujos están en src/lib/ambiente/formas.ts y ningún tema repite los
+ * de otro (lo revisa tests/temas.test.ts).
+ */
 export interface Ambiente {
-  forma: 'copo' | 'hoja' | 'papelillo' | 'corazon' | 'petalo' | 'brasa' | 'burbuja' | 'destello';
-  /** Sube en vez de caer (burbujas, brasas, corazones). */
-  sube?: boolean;
-  colores: readonly string[];
+  /** Guirnalda sobre "Comprá por sección". */
+  cuelga: Forma;
+  /** Vuela entre los productos, sobre la calle del pie y en las demás páginas. */
+  vuela: Forma;
+  movimiento: Movimiento;
+  /** Se asoma por detrás de los productos destacados. */
+  asoma: Forma;
+  /** Salta desde las orillas de la franja de ofertas. */
+  salta: Forma;
+  /** Brota alrededor de "Recién agregados". */
+  brota: Forma;
 }
 
 export interface DefinicionTema {
