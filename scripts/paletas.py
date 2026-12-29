@@ -24,9 +24,12 @@ def ratio(a,b):
     x,y=sorted([lum(a),lum(b)],reverse=True); return (x+0.05)/(y+0.05)
 
 O = lambda *a: a  # se convierte al final, con la calma aplicada
-# Fondos, bordes y textos casi neutros: el color del tema vive en el acento.
-# Multiplica la saturación (C) de los tonos de base.
-CALMA = {'claro': 0.4, 'oscuro': 0.55}
+# Cuánto color llevan los fondos, bordes y textos (multiplica la saturación).
+# El cielo va más cargado: pinta las franjas y los paneles.
+COLOR = {
+    'claro': {'cielo1': 1.5, 'cielo2': 1.3, 'superficie': 0.5, None: 0.85},
+    'oscuro': {'cielo1': 1.25, 'cielo2': 1.1, None: 1.0},
+}
 BASE = ('fondo', 'superficie', 'borde', 'texto', 'secundario', 'cielo1', 'cielo2')
 temas = {
  'navidad': {
@@ -74,12 +77,12 @@ temas = {
   'claro': dict(fondo=O(.975,0.006,85), superficie=O(.996,0.0020,85), acento=O(.27,.012,80), sobreAcento='#ffffff', texto=O(.25,.045,80), secundario=O(.465,.045,80), borde=O(.905,0.012,85), promo=O(.2,.008,80), sobrePromo='#ffffff', acento2=O(.6,.1,80), cielo1=O(.95,0.02,85), cielo2=O(.97,0.006,85), brillo=O(.8,.13,80)),
  },
 }
-pares=[('texto','fondo',7),('texto','superficie',7),('secundario','fondo',4.5),('secundario','superficie',4.5),('sobreAcento','acento',4.5),('sobrePromo','promo',4.5),('acento','superficie',3),('acento','fondo',3),('texto','cielo1',7),('secundario','cielo1',4.5)]
+pares=[('texto','fondo',7),('texto','superficie',7),('secundario','fondo',4.5),('secundario','superficie',4.5),('sobreAcento','acento',4.5),('sobrePromo','promo',4.5),('acento','superficie',3),('acento','fondo',3),('sobrePromo','promo',4.5),('texto','cielo1',7),('secundario','cielo1',4.5)]
 for m in temas.values():
     for modo, p in m.items():
         for k, v in p.items():
             if isinstance(v, tuple):
-                p[k] = oklch(v[0], v[1] * (CALMA[modo] if k in BASE else 1), v[2])
+                p[k] = oklch(v[0], v[1] * (COLOR[modo].get(k, COLOR[modo][None]) if k in BASE else 1), v[2])
 ok=True
 for t,m in temas.items():
     for modo,p in m.items():

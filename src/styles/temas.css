@@ -22,6 +22,24 @@
 .boton-agregar {
   border-radius: var(--radio-boton);
 }
+/* El ambiente va detrás del contenido y no recibe toques */
+.ambiente {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ambiente ~ :is(.franja-demo, main, .paisaje, .pie) {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambiente {
+    display: none;
+  }
+}
 .icono-tema {
   flex-shrink: 0;
 }
@@ -115,33 +133,6 @@
   max-width: 26rem;
   font-size: 1.125rem;
   color: var(--texto-secundario);
-}
-
-/* Botón de pausa: para quien se distrae o se marea con el movimiento */
-.boton-pausa {
-  position: absolute;
-  z-index: 3;
-  right: max(var(--espacio-6), calc((100% - var(--ancho-contenido)) / 2 + var(--espacio-6)));
-  bottom: var(--espacio-4);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 50%;
-  background: rgb(0 0 0 / 50%);
-  color: #fff;
-  cursor: pointer;
-}
-.boton-pausa:hover {
-  background: rgb(0 0 0 / 75%);
-}
-.boton-pausa__play,
-:root[data-animaciones='pausadas'] .boton-pausa__pausa {
-  display: none;
-}
-:root[data-animaciones='pausadas'] .boton-pausa__play {
-  display: block;
 }
 
 /* Cuenta regresiva */
@@ -315,11 +306,6 @@ a.tarjeta-tema:hover {
     max-width: 100%;
     gap: var(--espacio-3);
   }
-  .boton-pausa {
-    right: var(--espacio-4);
-    top: var(--espacio-4);
-    bottom: auto;
-  }
 }
 
 /* ────────────────────────────── Movimiento ────────────────────────────── */
@@ -346,11 +332,15 @@ a.tarjeta-tema:hover {
     transform: translateY(14px);
   }
 }
-/* Botón de pausa: todo llega a su estado final sin moverse */
-:root[data-animaciones='pausadas'] :is(*:not(.boton-subir), *::before, *::after) {
-  animation-duration: 0.01ms !important;
-  animation-delay: 0s !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
+/* "Reducir movimiento" en el sistema: todo llega a su estado final, quieto */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.boton-subir),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

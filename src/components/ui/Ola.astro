@@ -1,0 +1,46 @@
+---
+/** Borde ondulado que se mueve, para las franjas de color. Decorativo. */
+interface Props {
+  /** Borde de abajo: la ola va al revés. */
+  abajo?: boolean;
+}
+const { abajo = false } = Astro.props;
+---
+
+<svg
+  class:list={['ola', { 'ola--abajo': abajo }]}
+  viewBox="0 0 2880 40"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <path d="M0 20Q180 -8 360 20T720 20T1080 20T1440 20T1800 20T2160 20T2520 20T2880 20V40H0z"></path>
+</svg>
+
+<style>
+  .ola {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 200%;
+    height: 28px;
+    fill: var(--promo);
+  }
+  .ola--abajo {
+    top: calc(100% - 1px);
+    bottom: auto;
+    scale: 1 -1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ola {
+      animation: ola 18s linear infinite;
+    }
+    .ola--abajo {
+      animation-direction: reverse;
+    }
+  }
+  @keyframes ola {
+    to {
+      translate: -50% 0;
+    }
+  }
+</style>

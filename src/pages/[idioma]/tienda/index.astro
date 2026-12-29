@@ -11,6 +11,7 @@ import BannerTemporada from '@/components/temporada/BannerTemporada.astro';
 import ColeccionTemporada from '@/components/temporada/ColeccionTemporada';
 import FondoVideo from '@/components/temporada/FondoVideo.astro';
 import { contenidoTemporadas } from '@/datos/temporadas';
+import Ola from '@/components/ui/Ola.astro';
 import Insignia from '@/components/ui/Insignia.astro';
 import { bloques, diapositivas } from '@/datos/contenido';
 import { idiomas, type Idioma } from '@/i18n/ui';
@@ -47,7 +48,7 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
         <>
           <BannerTemporada idioma={idioma} />
           <section class="banner banner-cine" aria-roledescription="carousel" data-sin-temporada>
-            <FondoVideo tema="clasico" idioma={idioma} />
+            <FondoVideo tema="clasico" />
             <div class="banner__carril">
               {slides.map((d, i) => (
                 <div
@@ -122,8 +123,9 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       )}
 
       {id === 'ofertas' && (
-        <div class="contenedor">
-          <section class="bloque" id="ofertas" aria-labelledby="t-ofertas">
+        <div class="franja-ofertas">
+          <Ola />
+          <section class="contenedor" id="ofertas" aria-labelledby="t-ofertas">
             <div class="bloque__cabecera">
               <h2 id="t-ofertas">
                 <span data-sin-temporada>{t('tienda.ofertas')}</span>
@@ -134,6 +136,7 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
             </div>
             <GrillaProductos client:visible productos={ofertas} idioma={idioma} fila />
           </section>
+          <Ola abajo />
         </div>
       )}
 

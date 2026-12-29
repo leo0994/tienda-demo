@@ -39,6 +39,11 @@ function colores(p: Paleta): string {
     `--boton-fondo-hover:color-mix(in srgb,${p.acento} 84%,${p.texto})`,
     `--boton-texto:${p.sobreAcento}`,
     `--tema-acento:${p.acento}`,
+    `--tema-acento-2:${p.acento2}`,
+    `--promo:${p.promo}`,
+    `--sobre-promo:${p.sobrePromo}`,
+    `--cielo-1:${p.cielo1}`,
+    `--cielo-2:${p.cielo2}`,
   ].join(';');
 }
 
@@ -76,8 +81,10 @@ export function cssTemporadas(): string {
     reglas.push(
       `${raiz}{${colores(claro)};${caracter(d)};${sombra(claro.texto, 7)}}`,
       `${raiz}[data-tema='oscuro']{${deNoche}}`,
-      // El banner es siempre una escena oscura: usa los colores de noche
-      `${raiz} .banner-cine{${colores(oscuro)}}`,
+      // El banner es siempre una escena oscura: usa los colores de noche. El
+      // pie también, sobre el "cielo" del tema.
+      `${raiz} :is(.banner-cine,.pie){${colores(oscuro)}}`,
+      `${raiz} .pie{--fondo-pie:${oscuro.cielo1};--marca-texto:#d9b96e}`,
     );
     oscuroDelSistema.push(`${raiz}:not([data-tema='claro']){${deNoche}}`);
     ocultar.push(`:root:not([data-temporada='${d.id}']) [data-solo-temporada='${d.id}']`);

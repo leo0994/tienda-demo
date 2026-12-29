@@ -525,7 +525,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   }
   .encabezado__secciones nav a[aria-current='page'] {
     color: var(--texto);
-    border-bottom-color: var(--marca-texto);
+    border-bottom-color: var(--tema-acento);
   }
   .aviso-tienda {
     min-width: 0;
@@ -540,7 +540,10 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     display: flex;
     align-items: center;
     gap: var(--espacio-2);
-    color: var(--tema-acento, var(--marca-texto));
+    padding: 4px var(--espacio-3);
+    border-radius: 999px;
+    background: var(--promo);
+    color: var(--sobre-promo);
     font-weight: 600;
     text-decoration: none;
   }
@@ -561,6 +564,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     }
     .aviso-tienda a {
       justify-content: center;
+      border-radius: var(--radio-chico);
     }
     .aviso-tienda > span {
       display: block;

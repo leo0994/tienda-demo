@@ -6,9 +6,9 @@
  *  - Mientras carga (o si el navegador no deja reproducir) queda la imagen
  *    de respaldo, que es el primer cuadro: el cambio no se nota.
  *  - Se detiene fuera de pantalla y con la pestaña oculta.
- *  - Arranca pausado con "reducir movimiento" o "ahorro de datos", y el
- *    botón de pausa detiene también las demás animaciones de la tienda.
- *    La elección se guarda en localStorage ("animaciones").
+ *  - Corre siempre. Solo queda la imagen fija si la persona pidió "reducir
+ *    movimiento" en su sistema (marea a quien tiene problemas de equilibrio)
+ *    o activó el "ahorro de datos" del navegador.
  */
 import { archivosBanner } from '@/lib/temas';
 
@@ -19,7 +19,9 @@ let enPantalla = false;
 let iniciado = false;
 
 const raiz = document.documentElement;
-const activas = () => raiz.dataset.animaciones !== 'pausadas';
+const conexion = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+const activas = () =>
+  !matchMedia('(prefers-reduced-motion: reduce)').matches && !conexion?.saveData;
 
 function quitar() {
   observador?.disconnect();
@@ -54,7 +56,7 @@ function montar() {
   if (actual === contenedor && (video || !activas())) return ajustar();
   quitar();
   contenedor = actual;
-  // Pausado desde el inicio: ni siquiera se descarga
+  // Imagen fija: el video ni siquiera se descarga
   if (!activas()) return;
 
   const a = archivosBanner(actual.dataset.fondoVideo!);
@@ -87,37 +89,13 @@ function montar() {
   observador.observe(actual);
 }
 
-function etiquetar() {
-  document.querySelectorAll<HTMLButtonElement>('[data-pausar-animaciones]').forEach((b) => {
-    b.setAttribute(
-      'aria-label',
-      (activas() ? b.dataset.textoPausar : b.dataset.textoReproducir) ?? '',
-    );
-  });
-}
-
 export function iniciarFondoVideo(): void {
   if (iniciado) return;
   iniciado = true;
-  document.querySelectorAll<HTMLButtonElement>('[data-pausar-animaciones]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const valor = activas() ? 'pausadas' : 'activas';
-      raiz.dataset.animaciones = valor;
-      try {
-        localStorage.setItem('animaciones', valor);
-      } catch {
-        // sin almacenamiento: vale solo para esta página
-      }
-    }),
-  );
-  new MutationObserver(() => {
-    etiquetar();
-    montar();
-  }).observe(raiz, {
+  new MutationObserver(montar).observe(raiz, {
     attributes: true,
-    attributeFilter: ['data-temporada', 'data-animaciones'],
+    attributeFilter: ['data-temporada'],
   });
   document.addEventListener('visibilitychange', ajustar);
-  etiquetar();
   montar();
 }
