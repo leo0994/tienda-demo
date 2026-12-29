@@ -1,28 +1,38 @@
 /**
- * Pétalos que caen dando vueltas. Cada pétalo gira sobre sí mismo y se
- * "voltea" (se achica en un eje y vuelve a crecer), como un pétalo real
- * que planea. Al tocar la escena se suelta un puñado de pétalos.
+ * Pétalos que caen dando vueltas, en bucle perfecto. Cada pétalo gira
+ * sobre sí mismo y se "voltea" (se achica en un eje y vuelve a crecer),
+ * como un pétalo real que planea. Todo es función del tiempo con vueltas
+ * enteras por período, así a los 12 s quedan igual que al inicio. Al
+ * tocar la escena se suelta un puñado (eso va aparte del bucle).
  */
-import { azar, type Efecto, type Lienzo } from './motor';
+import { azar, type Efecto } from './motor';
 
 interface Opciones {
   densidad: number;
   colores: { oscuro: string[]; claro: string[] };
+  periodo?: number;
 }
 
 interface Petalo {
   x: number;
-  y: number;
-  vx: number;
-  vy: number;
+  y0: number;
   tam: number;
-  giro: number;
-  vgiro: number;
-  volteo: number;
+  giros: number;
+  volteos: number;
+  vaivenes: number;
   fase: number;
   color: number;
-  vida: number | null;
 }
+
+interface Punado {
+  x: number;
+  y: number;
+  inicio: number;
+  angulos: number[];
+}
+
+const TAU = Math.PI * 2;
+const entero = (a: number, b: number) => Math.floor(azar(a, b + 1));
 
 function sprite(color: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -49,23 +59,28 @@ function sprite(color: string): HTMLCanvasElement {
 }
 
 export function crearPetalos(o: Opciones): Efecto {
+  const periodo = o.periodo ?? 12;
   let lista: Petalo[] = [];
+  let punados: Punado[] = [];
   let sprites: HTMLCanvasElement[] = [];
   let paleta = '';
 
-  const nuevo = (l: Lienzo, arriba: boolean): Petalo => ({
-    x: azar(-20, l.ancho),
-    y: arriba ? azar(-60, -20) : azar(0, l.alto),
-    vx: 0,
-    vy: azar(18, 40),
-    tam: azar(10, 20),
-    giro: azar(0, Math.PI * 2),
-    vgiro: azar(-1.4, 1.4),
-    volteo: azar(0, Math.PI * 2),
-    fase: azar(0, 6),
-    color: Math.floor(azar(0, 10)),
-    vida: null,
-  });
+  function dibujarPetalo(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    giro: number,
+    volteo: number,
+    tam: number,
+    color: number,
+  ) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(giro);
+    ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(volteo)));
+    ctx.drawImage(sprites[color % sprites.length]!, -tam / 2, -tam * 0.7, tam, tam * 1.4);
+    ctx.restore();
+  }
 
   return {
     preparar(l) {
@@ -75,53 +90,48 @@ export function crearPetalos(o: Opciones): Efecto {
         paleta = colores.join();
       }
       const n = Math.round(((l.ancho * l.alto) / 10_000) * o.densidad);
-      lista = Array.from({ length: n }, () => nuevo(l, false));
+      lista = Array.from({ length: n }, () => ({
+        x: azar(0, l.ancho),
+        y0: azar(0, 1),
+        tam: azar(10, 20),
+        giros: entero(1, 2) * (Math.random() < 0.5 ? -1 : 1),
+        volteos: entero(3, 5),
+        vaivenes: entero(1, 3),
+        fase: azar(0, TAU),
+        color: Math.floor(azar(0, 10)),
+      }));
+      punados = [];
     },
-    dibujar(l, dt, t) {
+    dibujar(l, _dt, t) {
       const { ctx } = l;
-      for (const toque of l.toques.splice(0)) {
-        for (let i = 0; i < 14; i++) {
-          const p = nuevo(l, false);
-          const ang = azar(0, Math.PI * 2);
-          Object.assign(p, {
-            x: toque.x,
-            y: toque.y,
-            vx: Math.cos(ang) * azar(40, 120),
-            vy: Math.sin(ang) * azar(20, 80) - 30,
-            vida: 3,
-          });
-          lista.push(p);
-        }
+      const f = (t % periodo) / periodo;
+      const alto = l.alto + 60;
+      // Brisa que va y viene, una vuelta por período
+      const brisa = Math.sin(TAU * f) * 30;
+      ctx.globalAlpha = 0.9;
+      for (const p of lista) {
+        const y = ((p.y0 + f) % 1) * alto - 30;
+        const x = p.x + brisa + Math.sin(TAU * p.vaivenes * f + p.fase) * 22;
+        const giro = p.fase + TAU * p.giros * f;
+        dibujarPetalo(ctx, x, y, giro, TAU * p.volteos * f + p.fase, p.tam, p.color);
       }
-      const brisa = Math.sin(t * 0.3) * 16 + 10;
-      lista = lista.filter((p) => {
-        p.fase += dt;
-        p.giro += p.vgiro * dt;
-        p.volteo += dt * 2.4;
-        if (p.vida !== null) {
-          p.vida -= dt;
-          if (p.vida <= 0) return false;
-          p.vx *= Math.pow(0.3, dt);
-          p.vy = p.vy * Math.pow(0.5, dt) + 30 * dt;
-        }
-        p.x += (p.vx + brisa + Math.sin(p.fase * 1.1) * 22) * dt;
-        p.y += p.vy * dt;
-        if (p.vida === null && (p.y > l.alto + 30 || p.x > l.ancho + 40))
-          Object.assign(p, nuevo(l, true));
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.giro);
-        ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.volteo)));
-        ctx.globalAlpha = p.vida !== null ? Math.min(1, p.vida) : 0.9;
-        ctx.drawImage(
-          sprites[p.color % sprites.length]!,
-          -p.tam / 2,
-          -p.tam * 0.7,
-          p.tam,
-          p.tam * 1.4,
-        );
-        ctx.restore();
+      for (const toque of l.toques.splice(0))
+        punados.push({
+          ...toque,
+          inicio: t,
+          angulos: Array.from({ length: 14 }, () => azar(0, TAU)),
+        });
+      punados = punados.filter((pu) => {
+        const a = t - pu.inicio;
+        if (a > 3) return false;
+        const avance = (1 - Math.exp(-1.2 * a)) / 1.2;
+        ctx.globalAlpha = Math.min(1, 3 - a);
+        pu.angulos.forEach((ang, i) => {
+          const x = pu.x + Math.cos(ang) * 90 * avance;
+          const y = pu.y + Math.sin(ang) * 50 * avance - 20 * avance + 12 * a * a;
+          dibujarPetalo(ctx, x, y, ang + a * 2, a * 3 + i, 14, i);
+        });
         return true;
       });
       ctx.globalAlpha = 1;

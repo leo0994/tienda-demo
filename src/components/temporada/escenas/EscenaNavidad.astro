@@ -57,7 +57,7 @@ const pinos = [
 ];
 ---
 
-<div class="escena escena--ventana" aria-hidden="true">
+<div class="escena escena--completa" aria-hidden="true">
   <div class="capa cielo">
     {estrellas.map((s) => (
       <span
@@ -516,6 +516,27 @@ const pinos = [
     .arbol-navidad {
       height: 96%;
       right: 10%;
+    }
+  }
+
+  /* En pantallas anchas la escena ocupa todo el banner */
+  @media (min-width: 768px) {
+    .luna {
+      left: 54%;
+      top: 9%;
+      width: clamp(70px, 9cqw, 110px);
+    }
+    .arbol-navidad {
+      right: 5%;
+      height: 97%;
+      max-width: 42%;
+    }
+    .trineo-vuelo {
+      width: clamp(150px, 17cqw, 210px);
+    }
+    /* Los dos pinos de la izquierda quedarían cortados por el texto */
+    .pinos svg:nth-child(-n + 2) {
+      display: none;
     }
   }
 

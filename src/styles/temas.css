@@ -66,33 +66,59 @@
   color: var(--sobre-promo);
 }
 
-/* Escena en ventana: la animación vive en su propio recuadro a la
-   derecha, como un video en bucle; el lado del texto queda quieto para
-   que nada moleste la publicidad. En el celular la ventana va arriba. */
-.banner-tema .escena.escena--ventana {
-  inset: 14px 14px 14px auto;
-  width: min(50%, 600px);
-  border-radius: calc(var(--radio-grande) - 4px);
-  background: linear-gradient(165deg, var(--tema-cielo-1), var(--tema-cielo-2));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--borde) 70%, transparent),
-    0 16px 34px -20px rgb(0 0 0 / 55%);
+/* La escena ocupa todo el banner, sin recuadro. Lo único quieto es la zona
+   del texto: una máscara la recorta con borde suave. motor.ts mide el
+   texto y pone --tx, --ty, --tw y --th.
+   La máscara une dos degradados: uno tapa la franja horizontal del texto
+   y otro la vertical; solo queda oculto donde coinciden, o sea, el texto. */
+.banner-tema .escena.escena--completa {
+  --borde-suave: 46px;
+  --x1: var(--tx, 0px);
+  --x2: calc(var(--tx, 0px) + var(--tw, 46%));
+  --y1: var(--ty, 0px);
+  --y2: calc(var(--ty, 0px) + var(--th, 100%));
+  inset: 0;
+  mask-image:
+    linear-gradient(
+      90deg,
+      #000 calc(var(--x1) - var(--borde-suave)),
+      transparent var(--x1),
+      transparent var(--x2),
+      #000 calc(var(--x2) + var(--borde-suave))
+    ),
+    linear-gradient(
+      180deg,
+      #000 calc(var(--y1) - var(--borde-suave)),
+      transparent var(--y1),
+      transparent var(--y2),
+      #000 calc(var(--y2) + var(--borde-suave))
+    );
+  mask-composite: add;
 }
-.banner-tema:has(.escena--ventana) .banner-tema__texto {
-  max-width: calc(100% - min(50%, 600px) - 24px);
+@media (min-width: 768px) {
+  .banner-tema:has(.escena--completa) .banner-tema__texto {
+    max-width: min(540px, 45%);
+  }
+  .temporada--madre .banner-tema:has(.escena--completa) .banner-tema__texto {
+    max-width: 520px;
+  }
 }
+/* En el celular el texto usa todo el ancho: la escena va arriba y se
+   funde con el fondo antes de llegar a él. */
 @media (max-width: 767px) {
-  .banner-tema:has(.escena--ventana) {
-    padding-top: calc(230px + var(--espacio-5));
+  .banner-tema .escena.escena--completa {
+    inset: 0 0 auto;
+    height: 270px;
+    mask-image: linear-gradient(#000 82%, transparent);
   }
-  .banner-tema .escena.escena--ventana {
-    inset: 12px 12px auto;
-    width: auto;
-    height: 230px;
+  .banner-tema.banner-tema:has(.escena--completa) {
+    padding: 276px var(--espacio-4) var(--espacio-5);
   }
-  .banner-tema:has(.escena--ventana) .banner-tema__texto {
+  .banner-tema.banner-tema:has(.escena--completa) .banner-tema__texto {
     max-width: 100%;
-    padding-bottom: 0;
+  }
+  .temporada:not(.temporada--madre) .banner-tema:has(.escena--completa) .banner-tema__texto {
+    padding-block: 0;
   }
 }
 

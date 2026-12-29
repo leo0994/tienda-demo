@@ -12,6 +12,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- La escena de cada tema ocupa todo el banner y se repite cada 12 s sin corte (el final es igual al inicio). Detrás del texto no se anima nada: una máscara con borde suave deja quieta esa zona, y en el celular la escena va arriba del texto.
+- Al cambiar de tema o de modo claro a oscuro, los colores entran con un círculo que se abre, sin recargar la página.
 - Paletas de los temas rediseñadas en OKLCH: fondos teñidos con el tono de cada tema, segundo acento, cielo en degradado para el banner y luz ambiente en la página. Una prueba revisa el contraste WCAG AA de todas; guía en `docs/guias/paletas.md`.
 - Panel → Temas: editor de los textos de cada tema (barra, título, subtítulo y botón, en español e inglés) con vista previa en vivo con la letra y los colores del tema; en la demo los cambios se ven en la tienda al instante. Las muestras de color usan las paletas reales.
 - Escenas animadas para cada tema (ADR-0008): nieve con profundidad y trineo en Navidad; casa embrujada, murciélagos, fantasma y relámpagos en Halloween; fuegos artificiales y bandera ondeando en Fiestas patrias; brindis, Cupido y corazones en Amor y amistad; flores que florecen y mariposas en el Día de la Madre; botella que sirve el trago en el Día del Padre. Se pausan fuera de pantalla y respetan "reducir movimiento".

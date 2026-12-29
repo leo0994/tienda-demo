@@ -1,50 +1,74 @@
 /**
- * Fuegos artificiales. Cada tanto sube un cohete con su estela y explota
- * en una de tres formas: esfera, anillo o sauce (chispas doradas que caen
- * despacio). Al tocar la escena, sube un cohete hacia ese punto.
+ * Fuegos artificiales en bucle perfecto.
  *
- * Física sencilla: cada chispa tiene velocidad, la gravedad la jala hacia
- * abajo y el aire la frena un poco en cada cuadro.
+ * En vez de ir lanzando cohetes al azar, se arma un "programa" fijo: en
+ * cada período (12 s) salen N cohetes a horas, posiciones y colores
+ * fijos. Cada cuadro se dibuja como una función del tiempo: para cada
+ * cohete se calcula su edad (cuánto hace que salió, contando en círculo
+ * dentro del período) y con eso dónde está cada chispa. Así, a los 12 s
+ * el cielo queda igual que al inicio.
+ *
+ * Física con fórmulas cerradas (sin sumar cuadro a cuadro): la chispa
+ * sale con velocidad v, el aire la frena (exponencial) y la gravedad la
+ * jala hacia abajo.
+ *
+ * Al tocar la escena, sube además un cohete hacia ese punto (ese sí va
+ * aparte del bucle, porque depende del visitante).
  */
 import { azar, type Efecto, type Lienzo } from './motor';
 
 interface Opciones {
   colores: { oscuro: string[]; claro: string[] };
-  /** Segundos entre cohetes automáticos. */
-  cada: [number, number];
+  /** Cohetes por período. */
+  cantidad: number;
   /** Zona horizontal donde suben (0 a 1 del ancho). */
   zona: [number, number];
+  periodo?: number;
 }
 
-interface Cohete {
+interface Programa {
+  sale: number;
   x: number;
-  y: number;
-  vx: number;
-  vy: number;
   metaY: number;
-  color: string;
-  estela: { x: number; y: number }[];
-}
-
-interface Chispa {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  vida: number;
-  total: number;
-  color: string;
-  tam: number;
-  sauce: boolean;
+  color: number;
+  segundo: number;
+  forma: 'esfera' | 'anillo' | 'sauce';
+  chispas: { ang: number; vel: number; tam: number; segundo: boolean }[];
 }
 
 const GRAVEDAD = 70;
+const SUBIDA = 0.9;
+const FRENO = 1.05;
+const TAU = Math.PI * 2;
+
+function crearPrograma(o: Opciones, periodo: number): Programa[] {
+  return Array.from({ length: o.cantidad }, (_, i) => {
+    const r = Math.random();
+    const forma = r < 0.33 ? 'anillo' : r > 0.82 ? 'sauce' : 'esfera';
+    const n = forma === 'anillo' ? 70 : 90;
+    return {
+      sale: (i / o.cantidad) * periodo + azar(-0.2, 0.2),
+      x: azar(...o.zona),
+      metaY: azar(0.14, 0.4),
+      color: Math.floor(azar(0, 10)),
+      segundo: Math.floor(azar(0, 10)),
+      forma,
+      chispas: Array.from({ length: n }, (_, k) => ({
+        ang: (k / n) * TAU + azar(-0.05, 0.05),
+        vel: forma === 'anillo' ? 150 : azar(40, 200),
+        tam: forma === 'sauce' ? 3 : azar(2.5, 4),
+        segundo: k % 3 === 0,
+      })),
+    };
+  });
+}
 
 export function crearFuegos(o: Opciones): Efecto {
-  let cohetes: Cohete[] = [];
-  let chispas: Chispa[] = [];
-  let espera = 0.6;
+  const periodo = o.periodo ?? 12;
+  let programa: Programa[] = [];
   const sprites = new Map<string, HTMLCanvasElement>();
+  // Cohetes que el visitante lanzó tocando (fuera del bucle)
+  let extras: { inicio: number; p: Programa }[] = [];
 
   function sprite(color: string) {
     let c = sprites.get(color);
@@ -62,113 +86,68 @@ export function crearFuegos(o: Opciones): Efecto {
     return c;
   }
 
-  const paleta = (l: Lienzo) => (l.oscuro ? o.colores.oscuro : o.colores.claro);
-
-  function lanzar(l: Lienzo, x?: number, y?: number) {
-    const desdeX = x ?? azar(o.zona[0], o.zona[1]) * l.ancho;
-    const metaY = y ?? azar(0.12, 0.38) * l.alto;
-    const colores = paleta(l);
-    cohetes.push({
-      x: desdeX + azar(-30, 30),
-      y: l.alto + 10,
-      vx: azar(-12, 12),
-      vy: -Math.sqrt(2 * GRAVEDAD * 2.2 * (l.alto - metaY)) - 40,
-      metaY,
-      color: colores[Math.floor(azar(0, colores.length))]!,
-      estela: [],
-    });
-  }
-
-  function explotar(c: Cohete, l: Lienzo) {
-    const forma = Math.random();
-    const colores = paleta(l);
-    const n = forma < 0.33 ? 80 : 110;
-    const sauce = forma > 0.82;
-    const segundo = colores[Math.floor(azar(0, colores.length))]!;
-    for (let i = 0; i < n; i++) {
-      const ang = (i / n) * Math.PI * 2 + azar(-0.05, 0.05);
-      // Anillo: todas a la misma velocidad; esfera: velocidades variadas
-      const vel = forma < 0.33 ? 150 : azar(40, 200);
-      const total = sauce ? azar(2, 2.8) : azar(1, 1.6);
-      chispas.push({
-        x: c.x,
-        y: c.y,
-        vx: Math.cos(ang) * vel,
-        vy: Math.sin(ang) * vel,
-        vida: total,
-        total,
-        color: sauce ? '#ffd36b' : i % 3 === 0 ? segundo : c.color,
-        tam: sauce ? 3 : azar(2.5, 4),
-        sauce,
-      });
+  /** Dibuja un cohete de cierta edad (segundos desde que salió). */
+  function dibujarCohete(l: Lienzo, p: Programa, edad: number) {
+    const { ctx } = l;
+    const colores = l.oscuro ? o.colores.oscuro : o.colores.claro;
+    const color = colores[p.color % colores.length]!;
+    const segundo = colores[p.segundo % colores.length]!;
+    const x0 = p.x * l.ancho;
+    const yMeta = p.metaY * l.alto;
+    if (edad < SUBIDA) {
+      // Subida que se frena al llegar, con una estela de puntos
+      const k = edad / SUBIDA;
+      for (let s = 0; s < 8; s++) {
+        const ks = Math.max(0, k - s * 0.025);
+        const y = l.alto + 10 - (l.alto + 10 - yMeta) * (1 - (1 - ks) ** 2);
+        ctx.globalAlpha = (1 - s / 8) * 0.8;
+        ctx.drawImage(sprite('#ffd36b'), x0 - 4, y - 4, 8, 8);
+      }
+      return;
+    }
+    const a = edad - SUBIDA;
+    const vida = p.forma === 'sauce' ? 2.6 : 1.5;
+    if (a > vida) return;
+    // Distancia recorrida con freno exponencial: v · (1 − e^(−k·a)) / k
+    const avance = (1 - Math.exp(-FRENO * a)) / FRENO;
+    const caida = 0.3 * GRAVEDAD * (p.forma === 'sauce' ? 0.5 : 1) * a * a;
+    const resto = 1 - a / vida;
+    for (const c of p.chispas) {
+      const x = x0 + Math.cos(c.ang) * c.vel * avance;
+      const y = yMeta + Math.sin(c.ang) * c.vel * avance + caida;
+      // Al final titilan (crepitan), con un patrón fijo para que el bucle cierre
+      const titila = resto < 0.3 ? (Math.sin(c.ang * 37 + a * 40) > -0.2 ? 1 : 0.2) : 1;
+      ctx.globalAlpha = Math.min(1, resto * 3) * titila;
+      const s = c.tam * 2.4;
+      const tono = p.forma === 'sauce' ? '#ffd36b' : c.segundo ? segundo : color;
+      ctx.drawImage(sprite(tono), x - s / 2, y - s / 2, s, s);
     }
   }
 
   return {
     preparar() {
-      cohetes = [];
-      chispas = [];
+      if (!programa.length) programa = crearPrograma(o, periodo);
+      extras = [];
     },
-    dibujar(l, dt) {
+    dibujar(l, _dt, t) {
       const { ctx } = l;
-      if (dt === 0) {
-        // Cuadro quieto (reducir movimiento): una explosión congelada
-        if (!chispas.length) {
-          lanzar(l, l.ancho * 0.72, l.alto * 0.3);
-          const c = cohetes.pop()!;
-          c.y = l.alto * 0.3;
-          explotar(c, l);
-          for (const p of chispas) {
-            p.x += p.vx * 0.5;
-            p.y += p.vy * 0.5;
-          }
-        }
-      } else {
-        espera -= dt;
-        if (espera <= 0) {
-          lanzar(l);
-          espera = azar(...o.cada);
-        }
-        for (const toque of l.toques.splice(0)) lanzar(l, toque.x, toque.y);
-      }
-
       ctx.globalCompositeOperation = l.oscuro ? 'lighter' : 'source-over';
-
-      // Cohetes y su estela
-      cohetes = cohetes.filter((c) => {
-        c.estela.push({ x: c.x, y: c.y });
-        if (c.estela.length > 10) c.estela.shift();
-        c.vy += GRAVEDAD * dt;
-        c.x += c.vx * dt;
-        c.y += c.vy * dt;
-        c.estela.forEach((p, i) => {
-          ctx.globalAlpha = (i / c.estela.length) * 0.8;
-          ctx.drawImage(sprite('#ffd36b'), p.x - 4, p.y - 4, 8, 8);
-        });
-        if (c.y <= c.metaY || c.vy >= 0) {
-          explotar(c, l);
-          return false;
-        }
-        return true;
+      for (const p of programa) {
+        // Edad "en círculo": si salió al final del período anterior, sigue viva
+        const edad = (((t - p.sale) % periodo) + periodo) % periodo;
+        dibujarCohete(l, p, edad);
+      }
+      for (const toque of l.toques.splice(0)) {
+        const [p] = crearPrograma({ ...o, cantidad: 1 }, periodo);
+        p!.x = toque.x / l.ancho;
+        p!.metaY = toque.y / l.alto;
+        extras.push({ inicio: t, p: p! });
+      }
+      extras = extras.filter(({ inicio, p }) => {
+        const edad = t - inicio;
+        dibujarCohete(l, p, edad);
+        return edad < SUBIDA + 3;
       });
-
-      // Chispas
-      const freno = Math.pow(0.35, dt);
-      chispas = chispas.filter((p) => {
-        p.vida -= dt;
-        if (p.vida <= 0) return false;
-        p.vx *= freno;
-        p.vy = p.vy * freno + GRAVEDAD * (p.sauce ? 0.5 : 1) * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        const k = p.vida / p.total;
-        // Al final titilan (crepitan)
-        ctx.globalAlpha = k < 0.3 ? k * 3 * (Math.random() > 0.3 ? 1 : 0.2) : 1;
-        const s = p.tam * 2.4;
-        ctx.drawImage(sprite(p.color), p.x - s / 2, p.y - s / 2, s, s);
-        return true;
-      });
-
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     },

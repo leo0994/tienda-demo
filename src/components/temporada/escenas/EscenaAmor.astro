@@ -25,7 +25,7 @@ const burbujas = [
 const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
 ---
 
-<div class="escena" aria-hidden="true">
+<div class="escena escena--completa" aria-hidden="true">
   <div class="capa bokeh">
     {bokeh.map((b) => (
       <span style={`left:${b.x}%;top:${b.y}%;width:${b.t}px;animation-delay:${b.d}s`} />
@@ -178,11 +178,11 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
   /* 3-5. Brindis */
   .brindis {
     z-index: 1;
-    right: 4%;
+    right: 6%;
     bottom: 0;
     height: 96%;
     width: auto;
-    max-width: 46%;
+    max-width: 88%;
     overflow: visible;
     translate: calc(var(--px) * -14px) calc(var(--py) * -6px);
   }
@@ -267,47 +267,54 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
 
   @media (max-width: 767px) {
     .brindis {
-      height: 44%;
-      max-width: 70%;
-      right: 2%;
+      right: 50%;
+      translate: 50% 0;
+    }
+  }
+
+  /* En pantallas anchas la escena ocupa todo el banner */
+  @media (min-width: 768px) {
+    .brindis {
+      right: 5%;
+      max-width: 44%;
     }
   }
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
     .bokeh span {
-      animation: amo-bokeh 14s ease-in-out infinite;
+      animation: amo-bokeh 12s ease-in-out infinite;
     }
     .corazon-fondo {
-      animation: amo-latir 1.4s ease-in-out infinite;
+      animation: amo-latir 1.5s ease-in-out infinite;
     }
     .ondas circle {
-      animation: amo-onda 4.2s ease-out infinite;
+      animation: amo-onda 4s ease-out infinite;
     }
     .ondas circle:nth-child(2) {
-      animation-delay: 1.4s;
+      animation-delay: 1.333s;
     }
     .ondas circle:nth-child(3) {
-      animation-delay: 2.8s;
+      animation-delay: 2.667s;
     }
     .burbujas circle {
-      animation: amo-burbuja 1.8s ease-in infinite;
+      animation: amo-burbuja 2s ease-in infinite;
     }
     /* Brindis cada 5 s */
     .copa--izq {
-      animation: amo-brindis-izq 5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+      animation: amo-brindis-izq 6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
     }
     .copa--der {
-      animation: amo-brindis-der 5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+      animation: amo-brindis-der 6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
     }
     .liquido {
-      animation: amo-chapoteo 5s ease-in-out infinite;
+      animation: amo-chapoteo 6s ease-in-out infinite;
     }
     .destello-brindis path {
-      animation: amo-destello 5s ease-out infinite;
+      animation: amo-destello 6s ease-out infinite;
     }
     .corazoncitos path {
-      animation: amo-saltar 5s ease-out infinite;
+      animation: amo-saltar 6s ease-out infinite;
     }
     .corazoncitos path:nth-child(2) {
       animation-delay: 0.08s;
@@ -317,11 +324,11 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
     }
     /* Cupido cada 9 s */
     .flecha {
-      animation: amo-flecha 9s cubic-bezier(0.3, 0, 0.6, 1) infinite;
+      animation: amo-flecha 12s cubic-bezier(0.3, 0, 0.6, 1) infinite;
       animation-delay: 1.5s;
     }
     .blanco {
-      animation: amo-impacto 9s ease-out infinite;
+      animation: amo-impacto 12s ease-out infinite;
       animation-delay: 1.5s;
     }
   }

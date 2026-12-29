@@ -30,7 +30,7 @@ const ventanas = [
 ];
 ---
 
-<div class="escena escena--ventana" aria-hidden="true">
+<div class="escena escena--completa" aria-hidden="true">
   <div class="capa cielo">
     <span class="luna">
       <i class="crater" style="left:22%;top:30%;width:18%"></i>
@@ -56,7 +56,10 @@ const ventanas = [
       ></path>
     </g>
     <!-- Colina -->
-    <path class="silueta" d="M0 360 L0 300 Q120 254 262 266 Q400 276 520 240 L520 360Z"></path>
+    <path
+      class="silueta"
+      d="M-90 380 Q-10 336 60 296 Q140 262 262 266 Q400 276 520 240 L560 236 L560 380Z"
+    ></path>
     <!-- Casa embrujada -->
     <g class="silueta casa">
       <path d="M300 272 L300 182 L292 182 L345 132 L398 182 L390 182 L390 272Z"></path>
@@ -310,6 +313,7 @@ const ventanas = [
 
   /* 3. Colina y casa */
   .colina {
+    overflow: visible;
     z-index: 1;
     right: 0;
     bottom: 0;
@@ -502,6 +506,26 @@ const ventanas = [
     }
     .murcielago-vuelo:nth-child(n + 6) {
       display: none;
+    }
+  }
+
+  /* En pantallas anchas la escena ocupa todo el banner */
+  @media (min-width: 768px) {
+    .luna {
+      right: 13%;
+      top: 6%;
+      width: min(240px, 66cqh);
+    }
+    .colina {
+      max-width: 58%;
+    }
+    .fantasma-vuelo {
+      left: 48%;
+      top: 18%;
+      width: clamp(54px, 7cqw, 84px);
+    }
+    .calabazas-escena {
+      left: 49%;
     }
   }
 

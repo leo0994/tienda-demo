@@ -160,6 +160,21 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
 export function vivificarBanner(banner: HTMLElement): void {
   if (banner.dataset.vivo) return;
   banner.dataset.vivo = 'si';
+
+  // Zona quieta: dónde está el texto dentro del banner (ver temas.css).
+  // offset* no cuenta las animaciones de entrada, así la medida es estable.
+  const texto = banner.querySelector<HTMLElement>('.banner-tema__texto');
+  if (texto) {
+    const medirTexto = () => {
+      banner.style.setProperty('--tx', `${texto.offsetLeft}px`);
+      banner.style.setProperty('--ty', `${texto.offsetTop}px`);
+      banner.style.setProperty('--tw', `${texto.offsetWidth}px`);
+      banner.style.setProperty('--th', `${texto.offsetHeight}px`);
+    };
+    const mirar = new ResizeObserver(medirTexto);
+    mirar.observe(texto);
+    mirar.observe(banner);
+  }
   new IntersectionObserver(([e]) => {
     if (e!.isIntersecting) delete banner.dataset.pausada;
     else banner.dataset.pausada = 'si';
