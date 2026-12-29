@@ -236,6 +236,9 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 )}
 
 <script>
+  import { temaPorFecha } from '@/lib/temas';
+  import { cambiarConTransicion } from '@/lib/transicionTema';
+
   // Secciones editadas por el visitante en la demo (solo si entró a la demo)
   if (document.querySelector('[data-seccion]') && localStorage.getItem('demoActiva') === 'si') {
     void import('@/lib/seccionesEnVivo');
@@ -250,7 +253,9 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   document.querySelectorAll<HTMLButtonElement>('[data-fijar-tema]').forEach((boton) =>
     boton.addEventListener('click', () => {
       const tema = boton.dataset.fijarTema ?? 'claro';
-      document.documentElement.dataset.tema = tema;
+      cambiarConTransicion(boton, () => {
+        document.documentElement.dataset.tema = tema;
+      });
       localStorage.setItem('tema', tema);
     }),
   );
@@ -263,9 +268,14 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     } catch {
       // sin almacenamiento
     }
+    // Cambia al instante, sin recargar: todo el tema depende de
+    // data-temporada (CSS) y las escenas escuchan ese atributo.
     selector.addEventListener('change', () => {
       localStorage.setItem('temaDemo', selector.value);
-      location.reload();
+      const temporada = selector.value === 'auto' ? temaPorFecha(new Date()) : selector.value;
+      cambiarConTransicion(selector, () => {
+        document.documentElement.dataset.temporada = temporada;
+      });
     });
   }
 
@@ -307,7 +317,9 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
       raiz.dataset.tema ??
       (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
     const nuevo = actual === 'oscuro' ? 'claro' : 'oscuro';
-    raiz.dataset.tema = nuevo;
+    cambiarConTransicion(boton, () => {
+      raiz.dataset.tema = nuevo;
+    });
     localStorage.setItem('tema', nuevo);
   });
 

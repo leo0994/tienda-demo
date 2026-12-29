@@ -25,6 +25,20 @@
   pointer-events: none;
 }
 
+/* Cambio de tema: el círculo lo anima transicionTema.ts; aquí se apagan
+   las animaciones de página para que no se mezclen. */
+.cambiando-tema::view-transition-old(root),
+.cambiando-tema::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.cambiando-tema::view-transition-new(root) {
+  z-index: 2;
+}
+.cambiando-tema .encabezado {
+  view-transition-name: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* ── Entre páginas: el contenido se desliza, el encabezado se queda ── */
   @view-transition {
