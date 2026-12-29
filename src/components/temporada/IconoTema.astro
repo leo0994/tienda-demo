@@ -1,0 +1,24 @@
+---
+/** Ícono de un tema (trazo fino, grilla de 24). Decorativo: el texto va al lado. */
+import { definicionDe, type Temporada } from '@/temas/registro';
+
+interface Props {
+  tema: string;
+  tamano?: number;
+}
+const { tema, tamano = 20 } = Astro.props;
+---
+
+<svg
+  class="icono-tema"
+  width={tamano}
+  height={tamano}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  set:html={definicionDe(tema as Temporada).icono}
+/>

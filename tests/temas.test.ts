@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { cssTemporadas, diasHasta, paletas, temaPorFecha } from '../src/lib/temas';
+import { existsSync } from 'node:fs';
+import {
+  diasHasta,
+  hoyEnCostaRica,
+  pascua,
+  proximoRango,
+  rangoDelAnio,
+  temaPorFecha,
+} from '../src/lib/calendario';
+import { archivosBanner, cssTemporadas } from '../src/lib/temas';
+import { definiciones, temas } from '../src/temas/registro';
+
+const paletas = Object.fromEntries(definiciones.map((d) => [d.id, d.paleta]));
 
 describe('temas de temporada', () => {
   it('elige el tema según la fecha', () => {
@@ -13,6 +25,59 @@ describe('temas de temporada', () => {
     expect(temaPorFecha(new Date(2026, 9, 1))).toBe('halloween');
     expect(temaPorFecha(new Date(2026, 10, 1))).toBe('halloween');
     expect(temaPorFecha(new Date(2026, 6, 1))).toBe('clasico');
+  });
+
+  it('los temas nuevos entran en su fecha y respetan la prioridad', () => {
+    expect(temaPorFecha(new Date(2026, 11, 31))).toBe('anio-nuevo'); // le gana a Navidad
+    expect(temaPorFecha(new Date(2027, 0, 1))).toBe('anio-nuevo');
+    expect(temaPorFecha(new Date(2027, 0, 10))).toBe('verano');
+    expect(temaPorFecha(new Date(2027, 0, 25))).toBe('clases'); // le gana al verano
+    expect(temaPorFecha(new Date(2027, 8, 9))).toBe('nino'); // le gana a Patrias
+    expect(temaPorFecha(new Date(2027, 8, 10))).toBe('patrias');
+    expect(temaPorFecha(new Date(2027, 4, 20))).toBe('lluvia');
+  });
+
+  it('calcula las fechas que cambian cada año', () => {
+    const dia = (f: Date) => [f.getFullYear(), f.getMonth() + 1, f.getDate()];
+    expect(dia(pascua(2026))).toEqual([2026, 4, 5]);
+    expect(dia(pascua(2027))).toEqual([2027, 3, 28]);
+    expect(dia(pascua(2030))).toEqual([2030, 4, 21]);
+    expect(temaPorFecha(new Date(2027, 2, 26))).toBe('semana-santa'); // Viernes Santo
+    expect(temaPorFecha(new Date(2026, 10, 27))).toBe('black-friday');
+    expect(temaPorFecha(new Date(2027, 10, 26))).toBe('black-friday');
+    expect(
+      rangoDelAnio({ tipo: 'movil', evento: 'dia-del-padre', antes: 0, despues: 0 }, 2027),
+    ).toEqual({
+      desde: 20270620,
+      hasta: 20270620,
+    });
+  });
+
+  it('usa el día de Costa Rica aunque el visitante esté en otro huso', () => {
+    // 05:30 UTC del 1 de octubre todavía es 30 de setiembre en Costa Rica
+    expect(hoyEnCostaRica(new Date('2026-10-01T05:30:00Z')).getDate()).toBe(30);
+    expect(temaPorFecha(hoyEnCostaRica(new Date('2026-10-01T05:30:00Z')))).toBe('clasico');
+    expect(temaPorFecha(hoyEnCostaRica(new Date('2026-10-01T06:30:00Z')))).toBe('halloween');
+  });
+
+  it('fútbol solo se activa a mano', () => {
+    expect(proximoRango('futbol', new Date(2026, 5, 15))).toBeNull();
+    expect(proximoRango('navidad', new Date(2027, 0, 3))?.desde).toBe(20261201);
+  });
+
+  it('cada tema tiene sus videos y su imagen de respaldo', () => {
+    for (const tema of temas) {
+      for (const ruta of Object.values(archivosBanner(tema))) {
+        expect(existsSync(`public${ruta}`), ruta).toBe(true);
+      }
+    }
+  });
+
+  it('cada tema tiene nombre en los dos idiomas', async () => {
+    const { ui } = await import('../src/i18n/ui');
+    for (const tema of temas) {
+      for (const textos of Object.values(ui)) expect(textos).toHaveProperty([`temporada.${tema}`]);
+    }
   });
 
   it('cada tema trae paleta clara y oscura', () => {
@@ -47,6 +112,24 @@ describe('contenido de las temporadas', () => {
     const ids = new Set(obtenerProductos().map((p) => p.id));
     for (const c of Object.values(contenidoTemporadas)) {
       for (const k of c.especial.tarjetas) if (k.producto) expect(ids).toContain(k.producto);
+      for (const id of c.coleccion) expect(ids).toContain(id);
+    }
+  });
+});
+
+describe('temas para menores', () => {
+  it('Día del Niño y Regreso a clases no promocionan alcohol', async () => {
+    const { contenidoTemporadas } = await import('../src/datos/temporadas');
+    const { obtenerProductos } = await import('../src/lib/catalogo');
+    const alcohol = new Set(
+      obtenerProductos()
+        .filter((p) => p.seccionIds.some((s) => ['licores', 'cervezas', 'vinos'].includes(s)))
+        .map((p) => p.id),
+    );
+    for (const tema of ['nino', 'clases'] as const) {
+      const c = contenidoTemporadas[tema];
+      const usados = [...c.coleccion, ...c.especial.tarjetas.map((k) => k.producto ?? '')];
+      expect(usados.filter((id) => alcohol.has(id))).toEqual([]);
     }
   });
 });

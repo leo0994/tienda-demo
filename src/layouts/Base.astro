@@ -11,16 +11,21 @@ import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 // Letras de cada tema de temporada: el navegador solo las descarga cuando
 // el tema activo las usa (así funciona @font-face).
-import '@fontsource/creepster/latin-400.css';
-import '@fontsource/mountains-of-christmas/latin-700.css';
-import '@fontsource/dancing-script/latin-700.css';
-import '@fontsource/alfa-slab-one/latin-400.css';
-import '@fontsource/pacifico/latin-400.css';
+import '@fontsource/playfair-display/latin-700.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
+import '@fontsource/zilla-slab/latin-700.css';
+import '@fontsource/fraunces/latin-600.css';
+import '@fontsource/outfit/latin-700.css';
+import '@fontsource/outfit/latin-800.css';
+import '@fontsource/baloo-2/latin-700.css';
 import '@/styles/tokens.css';
 import '@/styles/tienda.css';
 import '@/styles/temas.css';
 import '@/styles/animaciones.css';
-import { cssTemporadas, rangos } from '@/lib/temas';
+import { calendario } from '@/lib/calendario';
+import { cssTemporadas } from '@/lib/temas';
+import { temas } from '@/temas/registro';
 
 interface Props {
   idioma: Idioma;
@@ -31,6 +36,10 @@ interface Props {
 }
 
 const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } = Astro.props;
+// Fechas ya resueltas para varios años: el sitio es estático y puede pasar
+// tiempo entre una publicación y otra
+const anio = new Date().getFullYear();
+const rangos = calendario(anio - 1, anio + 4);
 ---
 
 <!doctype html>
@@ -46,27 +55,44 @@ const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } 
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
     <title>{titulo}</title>
-    <!-- Tema de temporada: el elegido en la franja de la demo o el de la fecha -->
-    <script is:inline define:vars={{ rangos }}>
+    <!-- Tema de temporada: el elegido en la franja de la demo o el de la fecha
+         de Costa Rica. Va antes de pintar para que la página no parpadee. -->
+    <script is:inline define:vars={{ rangos, temas }}>
+      const raiz = document.documentElement;
       let elegido = null;
+      let animaciones = null;
       try {
         elegido = localStorage.getItem('temaDemo');
+        animaciones = localStorage.getItem('animaciones');
       } catch {
         // sin almacenamiento: se usa la fecha
       }
-      let temporada = 'clasico';
-      if (elegido && elegido !== 'auto') {
+      let temporada;
+      if (elegido && temas.includes(elegido)) {
         temporada = elegido;
       } else {
-        const f = new Date();
-        const hoy = (f.getMonth() + 1) * 100 + f.getDate();
-        for (const { tema, desde, hasta } of rangos) {
-          const a = desde[0] * 100 + desde[1];
-          const b = hasta[0] * 100 + hasta[1];
-          if (a <= b ? hoy >= a && hoy <= b : hoy >= a || hoy <= b) temporada = tema;
-        }
+        // Costa Rica es UTC-6 todo el año
+        const hoy = Number(
+          new Date(Date.now() - 6 * 3600000).toISOString().slice(0, 10).replaceAll('-', ''),
+        );
+        temporada = rangos.find((r) => hoy >= r.desde && hoy <= r.hasta)?.tema ?? 'clasico';
       }
-      document.documentElement.dataset.temporada = temporada;
+      raiz.dataset.temporada = temporada;
+      // Sin elección, manda el sistema: "reducir movimiento" o "ahorro de datos"
+      if (!animaciones) {
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        animaciones = quieto || navigator.connection?.saveData ? 'pausadas' : 'activas';
+      }
+      raiz.dataset.animaciones = animaciones;
+      // La imagen del banner es lo primero que se ve: se pide de una vez
+      if (/\/tienda\/?$/.test(location.pathname)) {
+        const l = document.createElement('link');
+        l.rel = 'preload';
+        l.as = 'image';
+        l.href = `/temas/${temporada}.webp`;
+        l.fetchPriority = 'high';
+        document.head.append(l);
+      }
     </script>
     <!-- Aplica el modo claro u oscuro guardado antes de pintar, para que no parpadee -->
     <script is:inline>

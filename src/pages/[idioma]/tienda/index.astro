@@ -8,6 +8,8 @@ import GrillaProductos from '@/components/tienda/GrillaProductos';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import TarjetaSeccion from '@/components/tienda/TarjetaSeccion.astro';
 import BannerTemporada from '@/components/temporada/BannerTemporada.astro';
+import ColeccionTemporada from '@/components/temporada/ColeccionTemporada';
+import FondoVideo from '@/components/temporada/FondoVideo.astro';
 import { contenidoTemporadas } from '@/datos/temporadas';
 import Insignia from '@/components/ui/Insignia.astro';
 import { bloques, diapositivas } from '@/datos/contenido';
@@ -27,6 +29,13 @@ const ofertas = obtenerProductos()
   .slice(0, 10);
 const slides = diapositivas.filter((d) => d.activa);
 const enlace = (e: string) => (e.startsWith('#') ? e : `/${idioma}/tienda/${e}`);
+// Productos de todas las colecciones, sin repetir (ver ColeccionTemporada)
+const deCasa = destacados(10).map((p) => p.id);
+const colecciones = Object.fromEntries(
+  Object.entries(contenidoTemporadas).map(([tema, c]) => [tema, c.coleccion]),
+);
+const enColeccion = new Set([...deCasa, ...Object.values(colecciones).flat()]);
+const deColecciones = obtenerProductos().filter((p) => enColeccion.has(p.id));
 const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
 ---
 
@@ -36,7 +45,8 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       {id === 'banner' && (
         <>
           <BannerTemporada idioma={idioma} />
-          <section class="banner" aria-roledescription="carousel" data-sin-temporada>
+          <section class="banner banner-cine" aria-roledescription="carousel" data-sin-temporada>
+            <FondoVideo tema="clasico" idioma={idioma} />
             <div class="banner__carril">
               {slides.map((d, i) => (
                 <div
@@ -91,10 +101,21 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
         <div class="contenedor">
           <section class="bloque" id="destacados" aria-labelledby="t-destacados">
             <div class="bloque__cabecera">
-              <h2 id="t-destacados">{t('tienda.destacados')}</h2>
+              <h2 id="t-destacados">
+                <span data-sin-temporada>{t('tienda.destacados')}</span>
+                {Object.keys(contenidoTemporadas).map((tema) => (
+                  <span data-solo-temporada={tema}>{t('temporada.coleccion')}</span>
+                ))}
+              </h2>
               <a href={`/${idioma}/tienda/catalogo/`}>{t('tienda.verTodo')}</a>
             </div>
-            <GrillaProductos client:visible productos={destacados(10)} idioma={idioma} />
+            <ColeccionTemporada
+              client:load
+              productos={deColecciones}
+              destacados={deCasa}
+              colecciones={colecciones}
+              idioma={idioma}
+            />
           </section>
         </div>
       )}
@@ -136,15 +157,17 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
 </LayoutTienda>
 
 <style>
+  /* Clásico: siempre con los colores de noche de la marca, como la escena */
   .banner {
-    position: relative;
-    background:
-      radial-gradient(circle at 85% 30%, rgb(194 163 90 / 25%), transparent 55%),
-      linear-gradient(160deg, var(--hero-fondo-1) 0%, var(--hero-fondo-2) 75%);
+    --fondo: #0d0907;
+    --texto: #f7f5f0;
+    --texto-secundario: #cfc7bb;
+    --marca-texto: #c2a35a;
   }
   /* Carrusel sin JavaScript: desplazamiento horizontal con "snap" */
   .banner__carril {
     position: relative;
+    z-index: 2;
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -156,27 +179,39 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
   }
   .banner__diapositiva {
     flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    min-height: clamp(440px, 40vw, 600px);
     scroll-snap-align: start;
     padding-block: var(--espacio-7) var(--espacio-8);
   }
   .banner h1,
   .banner__titulo {
-    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+    font-size: clamp(2.5rem, 5.4vw, 4.25rem);
     max-width: 14ch;
     margin-block: var(--espacio-3);
   }
   .banner p {
-    max-width: 36rem;
+    max-width: 26rem;
     color: var(--texto-secundario);
     font-size: 1.125rem;
     margin: 0 0 var(--espacio-5);
   }
+  @media (max-width: 767px) {
+    .banner__diapositiva {
+      align-items: flex-start;
+      min-height: 0;
+      padding-block: 268px var(--espacio-8);
+    }
+  }
   .banner__puntos {
     position: absolute;
+    z-index: 2;
     left: 0;
     right: 0;
-    bottom: var(--espacio-4);
+    bottom: calc(var(--espacio-4) + 16px);
     display: flex;
+    justify-content: flex-start;
     gap: var(--espacio-2);
   }
   .banner__puntos a {

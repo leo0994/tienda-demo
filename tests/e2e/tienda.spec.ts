@@ -101,3 +101,52 @@ test('ninguna página de la tienda llama a Firebase sin entrar a la demo', async
   }
   expect(llamadas).toEqual([]);
 });
+
+test('el banner carga solo el video del tema activo y se puede pausar', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  await page.addInitScript(() => localStorage.setItem('temaDemo', 'navidad'));
+  const videos = new Set<string>();
+  page.on('request', (r) => {
+    if (/\/temas\/.*\.(webm|mp4)/.test(r.url())) videos.add(new URL(r.url()).pathname);
+  });
+  await page.goto('/es/tienda/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Brindá esta Navidad');
+  const video = page.locator('.fondo-video video');
+  await expect(video).toHaveCount(1);
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  expect([...videos].every((v) => v.startsWith('/temas/navidad'))).toBe(true);
+  expect(await video.evaluate((v: HTMLVideoElement) => [v.muted, v.loop, v.controls])).toEqual([
+    true,
+    true,
+    false,
+  ]);
+
+  await page.getByRole('button', { name: 'Pausar animaciones' }).click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  // La elección se recuerda: al volver ni siquiera se descarga
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Reproducir animaciones' })).toBeVisible();
+  await expect(video).toHaveCount(0);
+});
+
+test('con "reducir movimiento" queda la imagen y el video es opcional', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await comoMayorDeEdad(page);
+  await page.goto('/es/tienda/');
+  await expect(page.locator('.fondo-video video')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reproducir animaciones' }).click();
+  await expect(page.locator('.fondo-video video')).toHaveCount(1);
+});
+
+test('cambiar de tema cambia título, colección y video sin recargar', async ({ page }) => {
+  await comoMayorDeEdad(page);
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('temaDemo')) localStorage.setItem('temaDemo', 'verano');
+  });
+  await page.goto('/es/tienda/');
+  await page.locator('[data-selector-temporada]').selectOption('lluvia');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Llueve. Hay cafecito.');
+  await expect(page.locator('[data-fondo-video="lluvia"] video')).toHaveCount(1);
+  await expect(page.locator('.fondo-video video')).toHaveCount(1);
+  await expect(page.locator('#destacados')).toContainText('Café Montaña Molido');
+});

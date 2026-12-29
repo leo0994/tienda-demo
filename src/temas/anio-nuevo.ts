@@ -1,0 +1,108 @@
+import type { DefinicionTema } from './tipos';
+
+/** Le gana a Navidad del 30 de diciembre al 2 de enero. */
+export const anioNuevo = {
+  id: 'anio-nuevo',
+  prioridad: 40,
+  calendario: { tipo: 'fijo', desde: [12, 30], hasta: [1, 2] },
+  paleta: {
+    claro: {
+      fondo: '#faf6ee',
+      superficie: '#fffefb',
+      acento: '#364983',
+      sobreAcento: '#ffffff',
+      texto: '#182137',
+      secundario: '#4e5973',
+      borde: '#e7dfce',
+      promo: '#29396c',
+      sobrePromo: '#ffffff',
+      acento2: '#a97e2c',
+      cielo1: '#f8edd8',
+      cielo2: '#f9f5ec',
+      brillo: '#9abaff',
+    },
+    oscuro: {
+      fondo: '#080d1a',
+      superficie: '#131b31',
+      acento: '#e8be62',
+      sobreAcento: '#150e02',
+      texto: '#f0f3fc',
+      secundario: '#b4bdd5',
+      borde: '#2c3650',
+      promo: '#3d528d',
+      sobrePromo: '#ffffff',
+      acento2: '#93acee',
+      cielo1: '#182448',
+      cielo2: '#0a1127',
+      brillo: '#ebbd57',
+    },
+  },
+  letra: { familia: "'Playfair Display', serif", peso: 700, escala: 1.04 },
+  forma: { radio: 10, boton: 8 },
+  icono:
+    '<path d="M8 3h5l-.6 7a2 2 0 0 1-3.8 0zM10.5 12v7M7.5 21h6M17 4v3M15.5 5.5h3M19 11v2M18 12h2"/>',
+  cinta: 'linear-gradient(90deg, #0c1230, #e8c066, #fff1c8, #e8c066, #0c1230)',
+  contenido: {
+    barra: {
+      es: 'AÑO NUEVO · Todo para el brindis, con envío 24/7',
+      en: 'NEW YEAR · Everything for the toast, delivered 24/7',
+    },
+    etiqueta: { es: 'Año Nuevo', en: 'New Year' },
+    fechas: { es: '30 dic – 02 ene', en: 'Dec 30 – Jan 02' },
+    titulo: { es: 'Que empiece el año', en: 'Let the year begin' },
+    subtitulo: {
+      es: 'Espumantes, licores y bocas para recibirlo a lo grande.',
+      en: 'Sparkling wine, spirits and snacks to welcome it in style.',
+    },
+    boton: { es: 'Ver todo para el brindis', en: 'Shop for the toast' },
+    enlace: 'seccion/vinos/',
+    tituloOfertas: { es: 'Especiales de fin de año', en: 'Year-end specials' },
+    cuenta: {
+      mes: 1,
+      dia: 1,
+      texto: { es: 'El Año Nuevo empieza en', en: 'The New Year starts in' },
+      conHoras: true,
+    },
+    especial: {
+      titulo: { es: 'Para la medianoche', en: 'For midnight' },
+      tarjetas: [
+        {
+          etiqueta: { es: 'El brindis', en: 'The toast' },
+          nombre: { es: 'Espumante brut', en: 'Brut sparkling' },
+          detalle: { es: 'Seco, para las doce', en: 'Dry, for midnight' },
+          producto: 'espumante-burbuja',
+        },
+        {
+          etiqueta: { es: 'El dulce', en: 'The sweet one' },
+          nombre: { es: 'Moscato', en: 'Moscato' },
+          detalle: { es: 'Dulce y aromático', en: 'Sweet and aromatic' },
+          producto: 'espumante-burbuja-moscato',
+        },
+        {
+          etiqueta: { es: 'Para picar', en: 'To nibble' },
+          nombre: { es: 'Mezcla botanera', en: 'Party mix' },
+          detalle: { es: 'Maní, pretzels y galletitas', en: 'Peanuts, pretzels and crackers' },
+          producto: 'mezcla-botanas',
+        },
+        {
+          etiqueta: { es: 'No puede faltar', en: 'A must' },
+          nombre: { es: 'Hielo', en: 'Ice' },
+          detalle: { es: 'Para toda la noche', en: 'For the whole night' },
+          producto: 'hielo-glaciar',
+        },
+      ],
+    },
+    coleccion: [
+      'espumante-burbuja',
+      'espumante-burbuja-moscato',
+      'ron-tucan-anejo',
+      'whisky-roble-negro',
+      'ginebra-bruma',
+      'agua-tonica-chispa',
+      'mezcla-botanas',
+      'hielo-glaciar',
+      'vasos-desechables',
+      'vodka-nieve-alta',
+    ],
+  },
+} as const satisfies DefinicionTema;

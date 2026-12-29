@@ -8,13 +8,13 @@
 import Boton from '@/components/ui/Boton.astro';
 import Icono from '@/components/ui/Icono.astro';
 import Logo from '@/components/ui/Logo.astro';
-import FranjaTemporada from '@/components/temporada/FranjaTemporada.astro';
+import IconoTema from '@/components/temporada/IconoTema.astro';
 import { contenidoTemporadas } from '@/datos/temporadas';
 import BotonCarrito from '@/components/tienda/BotonCarrito';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { rutaEnIdioma, textoEn, usarTraducciones } from '@/i18n/utils';
 import type { AppDemo } from '@/lib/apps';
-import { temas } from '@/lib/temas';
+import { temas } from '@/temas/registro';
 import { obtenerSecciones } from '@/lib/catalogo';
 
 interface Props {
@@ -73,7 +73,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 </div>
 
 <header class={`encabezado${enTienda ? ' encabezado--tienda' : ''}`}>
-  {enTienda && <FranjaTemporada />}
+  {enTienda && <div class="cinta-tema" aria-hidden="true" />}
   <div class="barra-superior">
     <div class="contenedor barra-superior__fila">
       {enTienda ? (
@@ -81,6 +81,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
           <span data-sin-temporada>{t('barra.horario')}</span>
           {Object.entries(contenidoTemporadas).map(([tema, c]) => (
             <span data-solo-temporada={tema} class="barra-promo">
+              <IconoTema tema={tema} tamano={18} />
               <strong data-texto-temporada={`${tema}.barra`}>{textoEn(c.barra, idioma)}</strong>
               <a href={`/${idioma}/tienda/#ofertas`}>{t('temporada.verPromos')}</a>
             </span>
@@ -236,7 +237,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 )}
 
 <script>
-  import { temaPorFecha } from '@/lib/temas';
+  import { temaPorFecha } from '@/lib/calendario';
   import { cambiarConTransicion } from '@/lib/transicionTema';
 
   // Secciones editadas por el visitante en la demo (solo si entró a la demo)
@@ -269,10 +270,10 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
       // sin almacenamiento
     }
     // Cambia al instante, sin recargar: todo el tema depende de
-    // data-temporada (CSS) y las escenas escuchan ese atributo.
+    // data-temporada (CSS) y el video del banner escucha ese atributo.
     selector.addEventListener('change', () => {
       localStorage.setItem('temaDemo', selector.value);
-      const temporada = selector.value === 'auto' ? temaPorFecha(new Date()) : selector.value;
+      const temporada = selector.value === 'auto' ? temaPorFecha() : selector.value;
       cambiarConTransicion(selector, () => {
         document.documentElement.dataset.temporada = temporada;
       });

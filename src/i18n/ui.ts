@@ -257,6 +257,7 @@ export const ui = {
     'temasAdmin.base': 'Por defecto',
     'temasAdmin.activo': 'Activo',
     'temasAdmin.programado': 'Programado',
+    'temasAdmin.manual': 'Solo a mano',
     'temasAdmin.editar': 'Editar tema · {tema}',
     'temasAdmin.ayuda':
       'Cada tema tiene colores para modo claro y oscuro. La web usa el modo del celular del cliente y él puede cambiarlo.',
@@ -277,7 +278,6 @@ export const ui = {
     'temasAdmin.tipos':
       'Tipos: % de descuento, monto fijo, 2x1, combo y envío gratis. Cada una con fechas y productos o sección.',
     'temasAdmin.crearPromo': '+ Crear promo',
-    'temasAdmin.fechaAprox': 'fecha aproximada',
     'temasAdmin.empieza': 'empieza en {n} días',
     'temasAdmin.textos': 'Textos del tema',
     'temasAdmin.demoTextos':
@@ -352,7 +352,6 @@ export const ui = {
     'temporada.dias': 'días',
     'temporada.horas': 'horas',
     'temporada.minutos': 'min',
-    'temporada.patrias.mes': 'de setiembre',
     'tienda.banner': 'Diapositivas del banner',
     'admin.bloqueado':
       'En la demo, la configuración de la tienda está bloqueada: podés ver todo, pero no guardar.',
@@ -531,6 +530,17 @@ export const ui = {
     'temporada.navidad': 'Navidad',
     'temporada.halloween': 'Halloween',
     'temporada.patrias': 'Fiestas patrias',
+    'temporada.anio-nuevo': 'Año Nuevo',
+    'temporada.semana-santa': 'Semana Santa',
+    'temporada.verano': 'Verano',
+    'temporada.futbol': 'Fútbol',
+    'temporada.black-friday': 'Black Friday',
+    'temporada.clases': 'Regreso a clases',
+    'temporada.nino': 'Día del Niño',
+    'temporada.lluvia': 'Temporada lluviosa',
+    'banner.pausar': 'Pausar animaciones',
+    'banner.reproducir': 'Reproducir animaciones',
+    'temporada.coleccion': 'Elegidos para la temporada',
     'franja.reiniciar': 'Reiniciar demo',
     'franja.reiniciando': 'Reiniciando…',
     'franja.reiniciarConfirmar': '¿Borrar tus pedidos y empezar de cero?',
@@ -1037,6 +1047,7 @@ export const ui = {
     'temasAdmin.base': 'Default',
     'temasAdmin.activo': 'Active',
     'temasAdmin.programado': 'Scheduled',
+    'temasAdmin.manual': 'Manual only',
     'temasAdmin.editar': 'Edit theme · {tema}',
     'temasAdmin.ayuda':
       'Each theme has colors for light and dark mode. The site follows the customer’s phone, and they can switch it.',
@@ -1057,7 +1068,6 @@ export const ui = {
     'temasAdmin.tipos':
       'Types: % off, fixed amount, 2-for-1, combo and free delivery. Each with dates and products or a section.',
     'temasAdmin.crearPromo': '+ Create promo',
-    'temasAdmin.fechaAprox': 'approximate date',
     'temasAdmin.empieza': 'starts in {n} days',
     'temasAdmin.textos': 'Theme texts',
     'temasAdmin.demoTextos':
@@ -1132,7 +1142,6 @@ export const ui = {
     'temporada.dias': 'days',
     'temporada.horas': 'hours',
     'temporada.minutos': 'min',
-    'temporada.patrias.mes': 'of September',
     'tienda.banner': 'Banner slides',
     'admin.bloqueado':
       'In the demo, store settings are locked: you can see everything, but not save.',
@@ -1312,6 +1321,17 @@ export const ui = {
     'temporada.navidad': 'Christmas',
     'temporada.halloween': 'Halloween',
     'temporada.patrias': 'Independence Day',
+    'temporada.anio-nuevo': 'New Year',
+    'temporada.semana-santa': 'Easter Week',
+    'temporada.verano': 'Summer',
+    'temporada.futbol': 'Football',
+    'temporada.black-friday': 'Black Friday',
+    'temporada.clases': 'Back to school',
+    'temporada.nino': 'Children’s Day',
+    'temporada.lluvia': 'Rainy season',
+    'banner.pausar': 'Pause animations',
+    'banner.reproducir': 'Play animations',
+    'temporada.coleccion': 'Picked for the season',
     'franja.reiniciar': 'Reset demo',
     'franja.reiniciando': 'Resetting…',
     'franja.reiniciarConfirmar': 'Delete your orders and start over?',

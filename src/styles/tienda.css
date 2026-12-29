@@ -2713,7 +2713,7 @@ a.chip-filtro {
   font-family: var(--mb-fuente);
   font-size: 2rem;
   line-height: 1.05;
-  color: var(--mb-acento);
+  color: var(--mb-texto);
 }
 .mini-banner__sub {
   margin: 0;

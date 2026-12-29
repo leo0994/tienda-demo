@@ -1,28 +1,22 @@
 ---
 /**
- * Banner y sección especial de cada tema (wireframes Tema, InicioHalloween
- * y TemaNavidadMovil). Se dibujan los seis y el CSS de temas.css muestra
- * solo el del tema activo, así el selector de la demo cambia al instante
- * sin recargar. Mientras hay un tema, reemplaza al carrusel del inicio.
+ * Banner y sección especial de cada tema. Todo sale del registro
+ * (src/temas): aquí no hay ninguna regla para un tema en particular. Se
+ * escriben todos y el CSS de cssTemporadas() muestra solo el activo, así
+ * el selector cambia al instante, sin recargar.
  *
- * Cada banner lleva su propio h1: solo uno se ve a la vez (los demás están
- * ocultos con display: none y no cuentan para los lectores de pantalla).
- *
- * Las ilustraciones son SVG con clases (t-acento, t-promo, t-oro…) para
- * que tomen los colores del tema en modo claro y oscuro.
+ * Los textos, el botón y la cuenta regresiva son HTML normal encima del
+ * video (FondoVideo). Cada banner lleva su propio h1: solo uno se ve a la
+ * vez y los ocultos no cuentan para los lectores de pantalla.
  */
-import DecoTarjeta from './DecoTarjeta.astro';
-import EscenaAmor from './escenas/EscenaAmor.astro';
-import EscenaHalloween from './escenas/EscenaHalloween.astro';
-import EscenaMadre from './escenas/EscenaMadre.astro';
-import EscenaNavidad from './escenas/EscenaNavidad.astro';
-import EscenaPadre from './escenas/EscenaPadre.astro';
-import EscenaPatrias from './escenas/EscenaPatrias.astro';
-import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
+import FondoVideo from './FondoVideo.astro';
+import IconoTema from './IconoTema.astro';
+import { contenidoTemporadas } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
 import { obtenerConfig, obtenerProductos } from '@/lib/catalogo';
 import { formatoColones, precioFinal } from '@/lib/modelo';
+import { definiciones } from '@/temas/registro';
 
 interface Props {
   idioma: Idioma;
@@ -44,87 +38,56 @@ function precioDe(id?: string) {
   };
 }
 
-const orden: Temporada[] = ['navidad', 'halloween', 'patrias', 'amor', 'madre', 'padre'];
-const temas = orden.map((id) => {
+const temas = definiciones.map(({ id }) => {
   const c = contenidoTemporadas[id];
   return {
     id,
     c,
-    enlace: `/${idioma}/tienda/${c.enlace}`,
+    enlace: c.enlace.startsWith('#') ? c.enlace : `/${idioma}/tienda/${c.enlace}`,
     tarjetas: c.especial.tarjetas.map((k) => ({ ...k, ...precioDe(k.producto) })),
   };
 });
-
-// Partículas con posiciones fijas (mismo HTML en cada build)
 ---
 
 <span hidden data-banner-temporadas data-modo-demo={obtenerConfig().modoDemo ? 'si' : 'no'}></span>
 
 {temas.map(({ id, c, enlace, tarjetas }) => (
-  <div class={`temporada temporada--${id}`} data-solo-temporada={id}>
-    <section class="contenedor" aria-labelledby={`banner-${id}`}>
-      <div class="banner-tema">
-        {/* ── Decoración de fondo ── */}
-        {id === 'navidad' && <EscenaNavidad />}
-
-        {id === 'halloween' && <EscenaHalloween />}
-
-        {id === 'patrias' && <EscenaPatrias />}
-
-        {id === 'amor' && <EscenaAmor />}
-
-        {id === 'madre' && <EscenaMadre />}
-
-        {id === 'padre' && <EscenaPadre />}
-
-        {/* ── Texto ── */}
-        <div class="banner-tema__texto">
-          <p class="banner-tema__etiqueta">
-            {tx(c.etiqueta)} · {tx(c.fechas)}
+  <div class="temporada" data-solo-temporada={id}>
+    <section class="banner-cine" aria-labelledby={`banner-${id}`}>
+      <FondoVideo tema={id} idioma={idioma} />
+      <div class="contenedor banner-cine__fila">
+        <div class="banner-cine__texto">
+          <p class="banner-cine__etiqueta">
+            <IconoTema tema={id} />
+            {tx(c.etiqueta)}
+            {tx(c.fechas) !== tx(c.etiqueta) && <span>{tx(c.fechas)}</span>}
           </p>
-          {id === 'patrias' ? (
-            <h1 id={`banner-${id}`} class="banner-tema__titulo banner-tema__titulo--patrias">
-              <span class="patrias__dia">15</span>
-              <span class="patrias__resto">
-                {t('temporada.patrias.mes')}
-                <br />
-                <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
-              </span>
-            </h1>
-          ) : (
-            <h1 id={`banner-${id}`} class="banner-tema__titulo">
-              <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
-            </h1>
-          )}
-          <p class="banner-tema__sub" data-texto-temporada={`${id}.subtitulo`}>
+          <h1 id={`banner-${id}`} class="banner-cine__titulo" data-texto-temporada={`${id}.titulo`}>
+            {tx(c.titulo)}
+          </h1>
+          <p class="banner-cine__sub" data-texto-temporada={`${id}.subtitulo`}>
             {tx(c.subtitulo)}
           </p>
-          <div class="banner-tema__acciones">
-            <a
-              class="boton-principal-grande banner-tema__boton"
-              href={enlace}
-              data-texto-temporada={`${id}.boton`}
-            >
-              {tx(c.boton)}
-            </a>
-            {c.cuenta?.conHoras && (
-              <div class="reloj" data-cuenta={`${c.cuenta.mes}-${c.cuenta.dia}`} data-con-horas>
-                <span class="reloj__texto">{tx(c.cuenta.texto)}</span>
-                <span class="reloj__caja">
-                  <b data-dias>--</b>
-                  <small>{t('temporada.dias')}</small>
-                </span>
-                <span class="reloj__caja">
-                  <b data-horas>--</b>
-                  <small>{t('temporada.horas')}</small>
-                </span>
-                <span class="reloj__caja">
-                  <b data-minutos>--</b>
-                  <small>{t('temporada.minutos')}</small>
-                </span>
-              </div>
-            )}
-          </div>
+          <a class="boton-principal-grande" href={enlace} data-texto-temporada={`${id}.boton`}>
+            {tx(c.boton)}
+          </a>
+          {c.cuenta?.conHoras && (
+            <div class="reloj" data-cuenta={`${c.cuenta.mes}-${c.cuenta.dia}`} data-con-horas>
+              <span class="reloj__texto">{tx(c.cuenta.texto)}</span>
+              <span class="reloj__caja">
+                <b data-dias>--</b>
+                <small>{t('temporada.dias')}</small>
+              </span>
+              <span class="reloj__caja">
+                <b data-horas>--</b>
+                <small>{t('temporada.horas')}</small>
+              </span>
+              <span class="reloj__caja">
+                <b data-minutos>--</b>
+                <small>{t('temporada.minutos')}</small>
+              </span>
+            </div>
+          )}
           {c.cuenta && !c.cuenta.conHoras && (
             <p class="cuenta-dias" data-cuenta={`${c.cuenta.mes}-${c.cuenta.dia}`}>
               <b data-dias>--</b>
@@ -144,26 +107,24 @@ const temas = orden.map((id) => {
         {tarjetas.map((k, i) => {
           const Tag = k.url ? 'a' : 'div';
           return (
-            <li style={`--i:${i}`}>
+            <li
+              style={`--i:${i};--recorte:${Math.round(56 + (i * 44) / Math.max(1, tarjetas.length - 1))}%`}
+            >
               <Tag class="tarjeta-tema" href={k.url}>
-                <DecoTarjeta tema={id} i={i} />
-                {id === 'halloween' && (
-                  <span class="tarjeta-tema__rip" aria-hidden="true">
-                    R.I.P.
-                  </span>
-                )}
-                {k.etiqueta && <span class="tarjeta-tema__etiqueta">{tx(k.etiqueta)}</span>}
-                <strong class="tarjeta-tema__nombre">{tx(k.nombre)}</strong>
-                <span class="tarjeta-tema__detalle">{tx(k.detalle)}</span>
-                {k.nombreProducto && <span class="tarjeta-tema__producto">{k.nombreProducto}</span>}
-                {k.precio && (
-                  <span class="tarjeta-tema__precio">
-                    {t('temporada.desde')} {k.precio}
-                  </span>
-                )}
-                {id === 'padre' && k.url && (
-                  <span class="tarjeta-tema__elegir">{t('temporada.elegir')}</span>
-                )}
+                <span class="tarjeta-tema__foto" aria-hidden="true" />
+                <span class="tarjeta-tema__cuerpo">
+                  {k.etiqueta && <span class="tarjeta-tema__etiqueta">{tx(k.etiqueta)}</span>}
+                  <strong class="tarjeta-tema__nombre">{tx(k.nombre)}</strong>
+                  <span class="tarjeta-tema__detalle">{tx(k.detalle)}</span>
+                  {k.nombreProducto && (
+                    <span class="tarjeta-tema__producto">{k.nombreProducto}</span>
+                  )}
+                  {k.precio && (
+                    <span class="tarjeta-tema__precio">
+                      {t('temporada.desde')} {k.precio}
+                    </span>
+                  )}
+                </span>
               </Tag>
             </li>
           );
@@ -174,6 +135,8 @@ const temas = orden.map((id) => {
 ))}
 
 <script>
+  import { hoyEnCostaRica } from '@/lib/calendario';
+
   // Textos editados en Panel → Temas. En la demo, los de la burbuja del
   // visitante (si entró a la demo); en una tienda real, los públicos, y
   // solo si hay un tema activo (fuera de temporada no se carga Firebase).
@@ -190,32 +153,10 @@ const temas = orden.map((id) => {
       .then(() => import('@/lib/temporadasEnVivo'));
   }
 
-  // Tarjetas que se inclinan hacia el mouse, con un reflejo que lo sigue
-  if (
-    matchMedia('(pointer: fine)').matches &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    for (const tarjeta of document.querySelectorAll<HTMLElement>('a.tarjeta-tema')) {
-      tarjeta.addEventListener('pointermove', (e) => {
-        const r = tarjeta.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        tarjeta.style.setProperty('--rx', `${((x - 0.5) * 12).toFixed(2)}deg`);
-        tarjeta.style.setProperty('--ry', `${((0.5 - y) * 10).toFixed(2)}deg`);
-        tarjeta.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-        tarjeta.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-      });
-      tarjeta.addEventListener('pointerleave', () => {
-        tarjeta.style.removeProperty('--rx');
-        tarjeta.style.removeProperty('--ry');
-      });
-    }
-  }
-
   // Cuenta regresiva: días (y horas y minutos en Halloween). Corre en el
   // navegador porque la página es estática y la fecha cambia cada día.
   function actualizar() {
-    const ahora = new Date();
+    const ahora = hoyEnCostaRica();
     document.querySelectorAll<HTMLElement>('[data-cuenta]').forEach((el) => {
       const [mes, dia] = el.dataset.cuenta!.split('-').map(Number);
       let meta = new Date(ahora.getFullYear(), mes - 1, dia);

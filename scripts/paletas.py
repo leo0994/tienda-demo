@@ -49,6 +49,38 @@ temas = {
   'oscuro': dict(fondo=O(.165,.025,212), superficie=O(.235,.036,210), acento=O(.80,.145,78), sobreAcento=O(.2,.04,212), texto=O(.965,.014,90), secundario=O(.81,.035,200), borde=O(.34,.042,207), promo=O(.54,.16,36), sobrePromo='#ffffff', acento2=O(.68,.1,195), cielo1=O(.30,.055,216), cielo2=O(.20,.04,228), brillo=O(.78,.15,55)),
   'claro': dict(fondo=O(.975,.014,95), superficie=O(.996,.006,95), acento=O(.43,.078,205), sobreAcento='#ffffff', texto=O(.25,.04,215), secundario=O(.46,.04,210), borde=O(.9,.025,100), promo=O(.52,.16,36), sobrePromo='#ffffff', acento2=O(.62,.13,65), cielo1=O(.94,.035,205), cielo2=O(.95,.05,72), brillo=O(.8,.15,60)),
  },
+ 'anio-nuevo': {
+  'oscuro': dict(fondo=O(.16,0.03,268), superficie=O(.225,0.045,268), acento=O(.82,.12,85), sobreAcento=O(.17,.03,85), texto=O(.965,.012,268), secundario=O(.80,.035,268), borde=O(.335,0.048,268), promo=O(.45,.1,268), sobrePromo='#ffffff', acento2=O(.75,.1,268), cielo1=O(.27,0.07,268), cielo2=O(.185,0.045,268), brillo=O(.82,.13,85)),
+  'claro': dict(fondo=O(.975,0.012,85), superficie=O(.996,0.0040,85), acento=O(.42,.1,268), sobreAcento='#ffffff', texto=O(.25,.045,268), secundario=O(.465,.045,268), borde=O(.905,0.024,85), promo=O(.36,.09,268), sobrePromo='#ffffff', acento2=O(.62,.11,80), cielo1=O(.95,0.03,85), cielo2=O(.97,0.012,85), brillo=O(.8,.13,268)),
+ },
+ 'semana-santa': {
+  'oscuro': dict(fondo=O(.16,0.02,55), superficie=O(.225,0.030,55), acento=O(.76,.12,62), sobreAcento=O(.17,.03,62), texto=O(.965,.012,55), secundario=O(.80,.035,55), borde=O(.335,0.032,55), promo=O(.44,.07,130), sobrePromo='#ffffff', acento2=O(.68,.1,130), cielo1=O(.27,0.045,55), cielo2=O(.185,0.03,55), brillo=O(.82,.13,62)),
+  'claro': dict(fondo=O(.975,0.018,75), superficie=O(.996,0.0060,75), acento=O(.46,.11,50), sobreAcento='#ffffff', texto=O(.25,.045,50), secundario=O(.465,.045,50), borde=O(.905,0.036,75), promo=O(.4,.07,130), sobrePromo='#ffffff', acento2=O(.5,.09,130), cielo1=O(.95,0.035,75), cielo2=O(.97,0.018,75), brillo=O(.8,.13,50)),
+ },
+ 'verano': {
+  'oscuro': dict(fondo=O(.16,0.03,220), superficie=O(.225,0.045,220), acento=O(.80,.12,195), sobreAcento=O(.17,.03,195), texto=O(.965,.012,220), secundario=O(.80,.035,220), borde=O(.335,0.048,220), promo=O(.5,.15,35), sobrePromo='#ffffff', acento2=O(.76,.16,55), cielo1=O(.27,0.06,220), cielo2=O(.185,0.045,220), brillo=O(.82,.13,195)),
+  'claro': dict(fondo=O(.975,0.014,200), superficie=O(.996,0.0047,200), acento=O(.47,.085,215), sobreAcento='#ffffff', texto=O(.25,.045,220), secundario=O(.465,.045,220), borde=O(.905,0.028,200), promo=O(.5,.16,35), sobrePromo='#ffffff', acento2=O(.6,.16,45), cielo1=O(.95,0.035,200), cielo2=O(.97,0.014,200), brillo=O(.8,.13,220)),
+ },
+ 'futbol': {
+  'oscuro': dict(fondo=O(.16,0.03,155), superficie=O(.225,0.045,155), acento=O(.80,.17,142), sobreAcento=O(.17,.03,142), texto=O(.965,.012,155), secundario=O(.80,.035,155), borde=O(.335,0.048,155), promo=O(.42,.1,150), sobrePromo='#ffffff', acento2=O(.85,.13,95), cielo1=O(.27,0.06,155), cielo2=O(.185,0.045,155), brillo=O(.82,.13,142)),
+  'claro': dict(fondo=O(.975,0.014,140), superficie=O(.996,0.0047,140), acento=O(.44,.12,148), sobreAcento='#ffffff', texto=O(.25,.045,155), secundario=O(.465,.045,155), borde=O(.905,0.028,140), promo=O(.36,.09,150), sobrePromo='#ffffff', acento2=O(.55,.13,250), cielo1=O(.95,0.035,140), cielo2=O(.97,0.014,140), brillo=O(.8,.13,155)),
+ },
+ 'black-friday': {
+  'oscuro': dict(fondo=O(.16,0.004,80), superficie=O(.225,0.006,80), acento=O(.80,.12,82), sobreAcento=O(.17,.03,82), texto=O(.965,.012,80), secundario=O(.80,.035,80), borde=O(.335,0.006,80), promo=O(.80,.12,82), sobrePromo=O(.17,.01,80), acento2=O(.7,.02,80), cielo1=O(.27,0.014,80), cielo2=O(.185,0.006,80), brillo=O(.82,.13,82)),
+  'claro': dict(fondo=O(.975,0.006,85), superficie=O(.996,0.0020,85), acento=O(.27,.012,80), sobreAcento='#ffffff', texto=O(.25,.045,80), secundario=O(.465,.045,80), borde=O(.905,0.012,85), promo=O(.2,.008,80), sobrePromo='#ffffff', acento2=O(.6,.1,80), cielo1=O(.95,0.02,85), cielo2=O(.97,0.006,85), brillo=O(.8,.13,80)),
+ },
+ 'clases': {
+  'oscuro': dict(fondo=O(.16,0.025,240), superficie=O(.225,0.038,240), acento=O(.80,.14,82), sobreAcento=O(.17,.03,82), texto=O(.965,.012,240), secundario=O(.80,.035,240), borde=O(.335,0.040,240), promo=O(.46,.1,245), sobrePromo='#ffffff', acento2=O(.7,.11,235), cielo1=O(.27,0.05,240), cielo2=O(.185,0.035,240), brillo=O(.82,.13,82)),
+  'claro': dict(fondo=O(.975,0.012,90), superficie=O(.996,0.0040,90), acento=O(.45,.1,242), sobreAcento='#ffffff', texto=O(.25,.045,245), secundario=O(.465,.045,245), borde=O(.905,0.024,90), promo=O(.4,.09,245), sobrePromo='#ffffff', acento2=O(.55,.14,35), cielo1=O(.95,0.03,90), cielo2=O(.97,0.012,90), brillo=O(.8,.13,245)),
+ },
+ 'nino': {
+  'oscuro': dict(fondo=O(.16,0.03,285), superficie=O(.225,0.045,285), acento=O(.78,.12,195), sobreAcento=O(.17,.03,195), texto=O(.965,.012,285), secundario=O(.80,.035,285), borde=O(.335,0.048,285), promo=O(.5,.18,15), sobrePromo='#ffffff', acento2=O(.76,.14,15), cielo1=O(.27,0.06,285), cielo2=O(.185,0.045,285), brillo=O(.82,.13,195)),
+  'claro': dict(fondo=O(.975,0.013,285), superficie=O(.996,0.0043,285), acento=O(.47,.09,205), sobreAcento='#ffffff', texto=O(.25,.045,285), secundario=O(.465,.045,285), borde=O(.905,0.026,285), promo=O(.5,.18,15), sobrePromo='#ffffff', acento2=O(.58,.18,15), cielo1=O(.95,0.035,285), cielo2=O(.97,0.013,285), brillo=O(.8,.13,285)),
+ },
+ 'lluvia': {
+  'oscuro': dict(fondo=O(.16,0.018,215), superficie=O(.225,0.027,215), acento=O(.77,.09,65), sobreAcento=O(.17,.03,65), texto=O(.965,.012,215), secundario=O(.80,.035,215), borde=O(.335,0.029,215), promo=O(.42,.06,215), sobrePromo='#ffffff', acento2=O(.72,.07,205), cielo1=O(.27,0.035,215), cielo2=O(.185,0.025,215), brillo=O(.82,.13,65)),
+  'claro': dict(fondo=O(.975,0.01,80), superficie=O(.996,0.0033,80), acento=O(.44,.07,215), sobreAcento='#ffffff', texto=O(.25,.045,215), secundario=O(.465,.045,215), borde=O(.905,0.020,80), promo=O(.36,.05,215), sobrePromo='#ffffff', acento2=O(.5,.1,50), cielo1=O(.95,0.025,80), cielo2=O(.97,0.01,80), brillo=O(.8,.13,215)),
+ },
 }
 pares=[('texto','fondo',7),('texto','superficie',7),('secundario','fondo',4.5),('secundario','superficie',4.5),('sobreAcento','acento',4.5),('sobrePromo','promo',4.5),('acento','superficie',3),('acento','fondo',3),('texto','cielo1',7),('secundario','cielo1',4.5)]
 ok=True
