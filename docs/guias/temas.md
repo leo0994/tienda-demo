@@ -42,6 +42,8 @@ python3 producir.py navidad --render --foto            # modela y saca /tmp/cine
 python3 producir.py navidad --video ../../public/temas # anima y exporta
 ```
 
+Al terminar, subí `VERSION_VIDEOS` en `src/lib/temas.ts` (y el `?v=` de `temas.css`): el navegador guarda los videos 7 días y así baja los nuevos.
+
 - `taller.py`: materiales, formas, luz y cámara.
 - `modelos.py`: objetos que se repiten (regalos, velas, copas, flores).
 - `escenas.py`: qué hay en cada escena.

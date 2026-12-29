@@ -19,6 +19,8 @@ for t in o.temas:
         import taller
         from escenas import ESCENAS
         taller.grupos.clear()
+        taller.capas.clear()
+        taller.secuencias.clear()
         taller.opciones['vidrio_hueco'] = True
         taller.limpiar(3)
         ESCENAS[t]()

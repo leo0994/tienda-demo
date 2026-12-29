@@ -24,7 +24,7 @@ import '@/styles/tienda.css';
 import '@/styles/temas.css';
 import '@/styles/animaciones.css';
 import { calendario } from '@/lib/calendario';
-import { cssTemporadas } from '@/lib/temas';
+import { cssTemporadas, VERSION_VIDEOS } from '@/lib/temas';
 import { temas } from '@/temas/registro';
 
 interface Props {
@@ -57,7 +57,7 @@ const rangos = calendario(anio - 1, anio + 4);
     <title>{titulo}</title>
     <!-- Tema de temporada: el elegido en la franja de la demo o el de la fecha
          de Costa Rica. Va antes de pintar para que la página no parpadee. -->
-    <script is:inline define:vars={{ rangos, temas }}>
+    <script is:inline define:vars={{ rangos, temas, version: VERSION_VIDEOS }}>
       const raiz = document.documentElement;
       let elegido = null;
       let animaciones = null;
@@ -89,7 +89,7 @@ const rangos = calendario(anio - 1, anio + 4);
         const l = document.createElement('link');
         l.rel = 'preload';
         l.as = 'image';
-        l.href = `/temas/${temporada}.webp`;
+        l.href = `/temas/${temporada}.webp?v=${version}`;
         l.fetchPriority = 'high';
         document.head.append(l);
       }

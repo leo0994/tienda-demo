@@ -219,6 +219,42 @@ def hoja_curva(fn, nu, nv, m, grosor=0, **k):
     return o
 
 
+# ── Lo que se mueve ─────────────────────────────────────────────────────
+capas = {}
+secuencias = {}
+
+
+class capa:
+    """Los objetos creados adentro se renderizan sueltos, con transparencia:
+    el compositor los mece o los desplaza sin volver a renderizar."""
+
+    def __init__(self, nombre):
+        self.n = nombre
+
+    def __enter__(self):
+        self.antes = set(bpy.data.objects.keys())
+
+    def __exit__(self, *_):
+        capas[self.n] = [o for o in bpy.data.objects if o.name not in self.antes and o.type == 'MESH']
+
+
+def secuencia(nombre, objetos, cuadros, mover, muestras=28):
+    """Objeto que gira de verdad: se renderiza un cuadro por posición."""
+    secuencias[nombre] = (objetos, cuadros, mover, muestras)
+
+
+def girar(objetos, centro, eje, angulo):
+    """Matriz que gira un grupo de objetos alrededor de un punto."""
+    from mathutils import Matrix, Vector
+    c = Vector(centro)
+    m = Matrix.Translation(c) @ Matrix.Rotation(angulo, 4, Vector(eje)) @ Matrix.Translation(-c)
+    for o in objetos:
+        if 'base' not in o:
+            o['base'] = [v for f in o.matrix_world for v in f]
+        b = o['base']
+        o.matrix_world = m @ Matrix([b[i * 4:i * 4 + 4] for i in range(4)])
+
+
 # ── Luz, cámara y render ────────────────────────────────────────────────
 grupos = {}
 
@@ -310,30 +346,101 @@ def renderizar(nombre, carpeta='/tmp/cine', muestras=96, escala=1.0):
                 p = next(x for x in c.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
                 orig[c.name] = p.inputs['Emission Strength'].default_value
     salida = {}
-    for g in grupos:
-        for h, cosas in grupos.items():
-            for c in cosas:
-                if isinstance(c, tuple):
-                    c[1].inputs[1].default_value = c[2] if h == g else 0
-                elif isinstance(c, bpy.types.Material):
-                    p = next(x for x in c.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
-                    p.inputs['Emission Strength'].default_value = orig[c.name] if h == g else 0
-                else:
-                    c.hide_render = h != g
-        ruta = f'{carpeta}/{nombre}-{g}.exr'
-        s.render.filepath = ruta
-        bpy.ops.render.render(write_still=True)
+
+    def leer(ruta):
         with OpenEXR.File(ruta) as f:
+            im = z = None
             for parte in f.parts:
                 for k, ch in parte.channels.items():
-                    if 'Combined' in k or k in ('RGBA',):
+                    if 'Combined' in k or k == 'RGBA':
                         im = np.asarray(ch.pixels, np.float32)
-                        salida[g] = im
-                    elif 'Depth' in k and 'z' not in salida:
+                    elif 'Depth' in k:
                         z = np.asarray(ch.pixels, np.float32)
-                        salida['z'] = z if z.ndim == 2 else z[..., 0]
-                if g not in salida:
-                    print(g, {k: np.asarray(c.pixels).shape for k, c in parte.channels.items()})
+                        z = z if z.ndim == 2 else z[..., 0]
         os.remove(ruta)
-    np.savez_compressed(f'{carpeta}/{nombre}.npz', **{k: v.astype(np.float16) for k, v in salida.items()})
+        return im, z
+
+    def encender(solo=None):
+        for h, cosas in grupos.items():
+            for c in cosas:
+                si = solo is None or h == solo
+                if isinstance(c, tuple):
+                    c[1].inputs[1].default_value = c[2] if si else 0
+                elif isinstance(c, bpy.types.Material):
+                    p = next(x for x in c.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
+                    p.inputs['Emission Strength'].default_value = orig[c.name] if si else 0
+                else:
+                    c.hide_render = not si
+
+    def disparar(etiqueta):
+        s.render.filepath = f'{carpeta}/{nombre}-{etiqueta}.exr'
+        bpy.ops.render.render(write_still=True)
+        return leer(s.render.filepath)
+
+    bpy.context.view_layer.update()
+    mallas = [o for o in bpy.data.objects if o.type == 'MESH']
+    visible = {o.name: not o.hide_render for o in mallas}
+    aparte = {o.name for os_ in capas.values() for o in os_} | {o.name for q in secuencias.values() for o in q[0]}
+    for o in mallas:
+        o.hide_render = not visible[o.name] or o.name in aparte
+    for g in grupos:
+        encender(g)
+        salida[g], z = disparar(g)
+        salida.setdefault('z', z)
+    encender()
+
+    # Lo que se mueve se renderiza con margen: si no, al desplazarlo se
+    # vería cortado por el borde de la imagen
+    MARGEN = 160
+    r0, s0 = (s.render.resolution_x, s.render.resolution_y), s.camera.data.sensor_width
+    ppu = s.render.resolution_percentage / 100
+    if capas or secuencias:
+        s.camera.data.sensor_width = s0 * (r0[0] + 2 * MARGEN) / r0[0]
+        s.camera.data.sensor_fit = 'HORIZONTAL'
+        # El diafragma se define con la distancia focal, que no cambia
+        s.render.resolution_x, s.render.resolution_y = r0[0] + 2 * MARGEN, r0[1] + 2 * MARGEN
+    corre = np.array([MARGEN, MARGEN]) * ppu
+
+    def encuadrar(objetos, posiciones=(None,), mover=None):
+        """Renderiza solo la zona donde aparecen los objetos: mucho más rápido."""
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Vector
+        p = []
+        for f in posiciones:
+            if mover:
+                mover(f)
+            bpy.context.view_layer.update()
+            p += [world_to_camera_view(s, s.camera, o.matrix_world @ Vector(v)) for o in objetos for v in o.bound_box]
+        s.render.use_border, s.render.use_crop_to_border = True, False
+        s.render.border_min_x, s.render.border_max_x = max(0, min(q.x for q in p) - 0.03), min(1, max(q.x for q in p) + 0.03)
+        s.render.border_min_y, s.render.border_max_y = max(0, min(q.y for q in p) - 0.05), min(1, max(q.y for q in p) + 0.05)
+
+    def recorte(im):
+        ys, xs = np.where(im[..., 3] > 0.004)
+        y0, y1, x0, x1 = max(0, ys.min() - 3), ys.max() + 4, max(0, xs.min() - 3), xs.max() + 4
+        return im[y0:y1, x0:x1], np.array([x0, y0]) - corre
+
+    for n, os_ in capas.items():
+        for o in mallas:
+            o.hide_render = not (visible[o.name] and o in os_)
+        s.render.film_transparent = s.cycles.film_transparent_glass = True  # el fondo se ve a través del vidrio
+        s.cycles.film_transparent_roughness = 0.1
+        encuadrar(os_)
+        salida['capa:' + n], salida['pos:' + n] = recorte(disparar('c')[0])
+    for n, (os_, cuadros, mover, m) in secuencias.items():
+        for o in mallas:
+            o.hide_render = not (visible[o.name] and o in os_)
+        s.cycles.samples = m
+        encuadrar(os_, [j / 12 for j in range(12)], mover)
+        tiras = []
+        for k in range(cuadros):
+            mover(k / cuadros)
+            tiras.append(disparar('s')[0])
+        a = np.max([t[..., 3] for t in tiras], 0)
+        ys, xs = np.where(a > 0.004)
+        y0, y1, x0, x1 = max(0, ys.min() - 3), ys.max() + 4, max(0, xs.min() - 3), xs.max() + 4
+        salida['sec:' + n] = np.stack([t[y0:y1, x0:x1] for t in tiras])
+        salida['pos:' + n] = np.array([x0, y0]) - corre
+    s.render.use_border = False
+    np.savez_compressed(f'{carpeta}/{nombre}.npz', **{k: v if k.startswith('pos') else np.minimum(np.nan_to_num(v, posinf=60000), 60000).astype(np.float16) for k, v in salida.items()})
     print('listo', nombre, list(salida))

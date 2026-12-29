@@ -5,7 +5,8 @@ from compositor import *
 class Vapor:
     """Vapor o humo que sube desde (u, v): ruido que se corre un mosaico por vuelta."""
 
-    def __init__(self, u, v, alto=0.45, ancho=0.03, c='#ffffff', a=0.35, semilla=1, vueltas=1):
+    def __init__(self, u, v, alto=0.45, ancho=0.03, c='#ffffff', a=0.35, semilla=1, vueltas=1, prof=6.0):
+        self.prof = prof
         n = ruido(H, W, semilla, base=5).T  # empalma en vertical
         self.n = np.concatenate([n, n], 0)
         y = np.clip((v - V) / alto, 0, 1)
@@ -14,20 +15,22 @@ class Vapor:
         self.m = (V < v) * np.clip(y / 0.08, 0, 1) * (1 - y) ** 1.3
         self.c, self.a, self.k = lin(c), a, vueltas
 
-    def __call__(self, img, f):
+    def __call__(self, img, f, M=None):
         d = ((f * self.k) % 1) * H
         e, q = int(d), d - int(d)
         n = (1 - q) * self.n[e:e + H] + q * self.n[e + 1:e + 1 + H]
         cx = self.u + self.y * 0.05 * np.sin(TAU * (f - self.y * 0.9)) + (n - 0.5) * 0.05 * self.y
         g = np.exp(-((U - cx) / self.an) ** 2) * self.m * np.clip(n * 1.9 - 0.45, 0, 1)
-        a = np.clip(g * self.a, 0, 1)[..., None]
+        a = np.clip(g * self.a, 0, 1).astype(np.float32)
+        a = (a if M is None else cv2.warpAffine(a, M[:2], (W, H)))[..., None]
         img[:] = img * (1 - a) + self.c * a
 
 
 class Fuego:
     """Llamas: ruido que sube deformado, con rampa de color de cuerpo negro."""
 
-    def __init__(self, u0, u1, v, alto=0.4, semilla=4, fuerza=1.0, vueltas=4, base=9):
+    def __init__(self, u0, u1, v, alto=0.4, semilla=4, fuerza=1.0, vueltas=4, base=9, prof=6.0):
+        self.prof = prof
         n = ruido(H, W, semilla, base=base, octavas=4).T
         n = (n - n.mean()) / n.std()
         self.n = np.concatenate([n, n], 0)
@@ -35,7 +38,7 @@ class Fuego:
         lado = np.clip((U - u0) / 0.05, 0, 1) * np.clip((u1 - U) / 0.05, 0, 1)
         self.lado, self.fu, self.k = lado, fuerza, vueltas
 
-    def __call__(self, img, f):
+    def __call__(self, img, f, M=None):
         s = 0
         for k, p in ((self.k, 0.62), (self.k + 3, 0.38)):
             d = ((f * k) % 1) * H
@@ -43,7 +46,8 @@ class Fuego:
             s = s + p * ((1 - q) * self.n[e:e + H] + q * self.n[e + 1:e + 1 + H])
         x = np.clip(0.95 + 0.62 * s - 2.1 * self.y, 0, 2) * self.lado * np.clip((self.y + 0.03) / 0.05, 0, 1)
         r = np.stack([x * 2.6, x ** 2 * 1.05, x ** 4 * 0.22], -1) * self.fu
-        img += cv2.GaussianBlur(r, (0, 0), 1.6)
+        r = cv2.GaussianBlur(r, (0, 0), 1.6).astype(np.float32)
+        img += r if M is None else cv2.warpAffine(r, M[:2], (W, H))
 
 
 class Bandera:
@@ -219,18 +223,83 @@ def monte(img, y, c, desenf=1.5):
     img[:] = img * (1 - m) + (lin(c) if isinstance(c, str) else c) * m
 
 
+def pulso(f, centro, ancho):
+    """Sube y baja suave una vez por vuelta, con máximo en `centro`."""
+    d = abs((f - centro + 0.5) % 1 - 0.5) / ancho
+    return 0.5 + 0.5 * math.cos(math.pi * d) if d < 1 else 0.0
+
+
+class Destellos:
+    """Estrellas de luz de cuatro puntas que aparecen y se apagan."""
+
+    def __init__(self, puntos, c='#fff2d0', largo=60, fuerza=2.4, dur=0.05):
+        self.p, self.c, self.f, self.d = puntos, lin(c), fuerza, dur
+        n = largo * 2 + 1
+        y, x = np.mgrid[0:n, 0:n].astype(np.float32) - largo
+        d = np.abs(x) + np.abs(y)
+        cruz = (np.exp(-np.abs(x) / 1.3) + np.exp(-np.abs(y) / 1.3)) * np.clip(1 - d / largo, 0, 1) ** 2.2
+        self.s = (cruz + 1.6 * np.exp(-(x * x + y * y) / 20)).astype(np.float32)
+
+    def __call__(self, img, f):
+        for x, y, t in self.p:
+            a = pulso(f, t, self.d)
+            if a > 0.01:
+                sumar(img, self.s, x * W, y * H, self.c, a * self.f)
+
+
+class Burbujas:
+    """Hileras de burbujas dentro de un vaso, en coordenadas de la escena."""
+
+    def __init__(self, vasos, n=16, c='#fff4dc', fuerza=0.9, semilla=3, cam=None):
+        r = np.random.default_rng(semilla)
+        self.c, self.f, self.p = lin(c), fuerza, []
+        for x, y, z0, z1, rad in vasos:
+            for _ in range(n):
+                self.p.append((proyectar(x + r.uniform(-rad, rad), y - rad * 0.5, z0, **(cam or {})), (z1 - z0), r.random(), int(r.integers(2, 5)), r.random(), r.uniform(0.8, 1.7)))
+        self.s = punto(1.0)
+
+    def __call__(self, img, f, mover):
+        for (px, py, pr), alto, o, v, fa, tam in self.p:
+            q = (o + v * f) % 1
+            m = mover(pr)
+            x, y = px + 2.5 * onda(q, 3, fa), py - alto * q * FOCAL / pr
+            x, y, _ = m @ [x, y, 1]
+            sumar(img, self.s, x, y, self.c, self.f * tam * min(1, q / 0.1, (1 - q) / 0.06))
+
+
+class Estrella:
+    """Estrella fugaz: una sola pasada por vuelta."""
+
+    def __init__(self, x0, y0, x1, y1, t, dur=0.09, c='#e8f0ff', fuerza=5):
+        self.a = (x0 * W, y0 * H, x1 * W, y1 * H, t, dur, lin(c), fuerza)
+
+    def __call__(self, img, f):
+        x0, y0, x1, y1, t, dur, c, fu = self.a
+        q = ((f - t) % 1) / dur
+        if q < 1.35:
+            for j in range(46):
+                k = q - j * 0.0075
+                if 0 <= k <= 1:
+                    sumar(img, punto(1.5), x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, c, fu * (1 - j / 46) ** 2 * math.sin(math.pi * k) * 0.5)
+
+
 # ── Temas ───────────────────────────────────────────────────────────────
 def clasico():
     f = np.zeros((H, W, 3), np.float32) + lin('#1a120c')
-    return Escena('clasico', {}, f, delante=[Vapor(0.512, 0.855, 0.42, 0.014, '#fff2e0', 0.42), Particulas(46, ['#ffd9a0', '#fff0d8'], (0.7, 1.5), True, (1, 1), (0.15, 0.6), (0.3, 1), semilla=5, enfoque=(7, 15))], expo=1.12, brillo=0.2, paralaje=9)
+    cam = dict(cam=(0, -6, 1.3), mira=(0, 0, 0.78))
+    lam = [Pieza(f'lampara{i}', (x, 0.9, 2.4), lambda f, i=i: (0, 0, 2.6 * onda(f, 2, i * 0.18) + 0.7 * onda(f, 5, i * 0.3), 1), cam=cam) for i, x in enumerate((0.55, 1.75))]
+    return Escena('clasico', {}, f, piezas=lam, camara=0.15, delante=[Vapor(0.512, 0.855, 0.46, 0.016, '#fff2e0', 0.6), Particulas(46, ['#ffd9a0', '#fff0d8'], (0.7, 1.5), True, (1, 1), (0.15, 0.6), (0.3, 1), semilla=5, enfoque=(7, 15))], expo=1.12, brillo=0.2)
 
 
 def navidad():
     fondo = degradado([(0, '#4a2c16', 1.1), (0.5, '#21140d'), (1, '#0b0808')], 0.42, 0.62, True, 0.6, 0.9)
-    return Escena('navidad', {'vela': lambda f: vela(f, 0.2, 0.16), 'lucesA': lambda f: 0.72 + 0.42 * onda(f, 2), 'lucesB': lambda f: 0.72 - 0.42 * onda(f, 2)}, fondo,
+    cam = dict(cam=(0, -6, 1.35), mira=(0, 0, 0.80))
+    bolas = [Pieza(f'bola{i}', (x, -0.5, 2.2), lambda f, i=i: (0, 0, (3.0 - i * 0.6) * onda(f, 2 + i, i * 0.35) + 0.8 * onda(f, 5, i * 0.2), 1), cam=cam) for i, x in enumerate((0.62, 0.9))]
+    llamas = [llama(x, y, h, i * 0.37, **cam) for i, (x, y, h) in enumerate(((0.18, 0.12, 0.36), (0.36, 0.45, 0.52), (0.02, 0.5, 0.24)))]
+    return Escena('navidad', {'vela': lambda f: vela(f, 0.2, 0.16), **{f'luces{i}': (lambda f, i=i: 0.62 + 0.55 * onda(f, 4, i / 3)) for i in range(3)}}, fondo, mecer=llamas, piezas=bolas, camara=0.2,
                   detras=[Fuego(0.36, 0.53, 0.76, 0.3, fuerza=0.5, base=7), Bokeh(20, ['#ff8a2a', '#ffb04a', '#ff6a1c'], (0.36, 0.5, 0.53, 0.74), (16, 44), (0.15, 0.5), 4, 14, 0.7),
                           Bokeh(38, ['#ffcf8a', '#ffb35c', '#ffe2b0', '#ff9a50'], (0.3, 0.02, 1, 0.6), (8, 26), (0.12, 0.6), 3)],
-                  delante=[Particulas(70, ['#fff0d0', '#ffe0a8'], (0.7, 1.8), False, (1, 1), (0.3, 1.2), (0.25, 1), semilla=8, enfoque=(8, 18))], expo=1.12)
+                  delante=[Particulas(120, ['#fff0d0', '#ffffff'], (0.8, 2.1), False, (1, 3), (0.3, 1.2), (0.25, 1), semilla=8, enfoque=(8, 18))], expo=1.12)
 
 
 def halloween():
@@ -270,9 +339,11 @@ def halloween():
         c = lin('#ff9a30') * 2.6
         for i, q in enumerate(vent):
             poli(img, [q], c * max(0.15, vela(f, i * 0.31, 0.5)), 1.2)
-    return Escena('halloween', {'vela': lambda f: np.float32([0.31, 0.5, 0.34]) * vela(f, 0.4, 0.22)}, b,
-                  detras=[ventanas, Niebla('#39406a', 0.42, 0.66, 0.12, 5), Murcielagos(11, 3)],
-                  delante=[Niebla('#5a5f8c', 0.26, 0.98, 0.16, 9), Particulas(24, ['#ffa040', '#ff7a20'], (0.8, 1.6), True, (1, 2), (0.4, 1.4), (0.4, 1), semilla=4)], expo=1.2, sat=1.0, paralaje=8)
+    cam = dict(cam=(0, -6, 1.15), mira=(0, 0, 0.76))
+    llamas = [llama(x, y, h, i * 0.29, **cam) for i, (x, y, h) in enumerate(((0.08, 0.25, 0.4), (-0.12, 0.5, 0.26), (2.18, 0.45, 0.62)))]
+    return Escena('halloween', {'vela': lambda f: np.float32([0.31, 0.5, 0.34]) * vela(f, 0.4, 0.34)}, b, mecer=llamas, camara=0.24,
+                  detras=[ventanas, Niebla('#39406a', 0.42, 0.66, 0.12, 5), Murcielagos(20, 3)],
+                  delante=[Confeti(16, ['#a8480e', '#c47a1c', '#6a2c0e'], (14, 26), (0.3, 1), (1, 2), 12, forma='petalo', desenfoque=(1.5, 5), luz_=0.5), Niebla('#5a5f8c', 0.26, 0.98, 0.16, 9), Particulas(24, ['#ffa040', '#ff7a20'], (0.8, 1.6), True, (1, 2), (0.4, 1.4), (0.4, 1), semilla=4)], expo=1.2, sat=1.0)
 
 
 def patrias():
@@ -280,18 +351,29 @@ def patrias():
     monte(b, cresta(0.62, 0.035, 12), '#101c40', 5)
     franjas = [(1 / 6, '#0b3a94'), (1 / 6, '#f2f1ec'), (1 / 3, '#c8142a'), (1 / 6, '#f2f1ec'), (1 / 6, '#0b3a94')]
     asta = [[(0.417, 0.0), (0.417, 0.9), (0.4225, 0.9), (0.4225, 0.0)]]
-    return Escena('patrias', {'vela': lambda f: 0.5 * vela(f, 0.1, 0.13)}, b,
-                  detras=[Artificios(6, ['#ffd98a', '#ff5a5a', '#8ab4ff', '#ffffff'], (0.45, 0.05, 0.98, 0.35), 5, (60, 110), 0.35, 70),
+    rueda = Pieza('rueda', (1.62, 0.55, 0.62), indice=lambda f: f * 4, mezcla=True, cam=dict(cam=(0, -6, 1.25), mira=(0, 0, 0.78)))
+    return Escena('patrias', {'vela': lambda f: 0.5 * vela(f, 0.1, 0.24)}, b, piezas=[rueda], rigida=5.3, camara=0.2,
+                  detras=[Artificios(6, ['#ffd98a', '#ff5a5a', '#8ab4ff', '#ffffff'], (0.45, 0.05, 0.98, 0.35), 5, (70, 130), 0.7, 90),
                           Bokeh(26, ['#ffcf8a', '#ffb060', '#fff0d0'], (0.35, 0.56, 1, 0.68), (5, 13), (0.15, 0.6), 6, 3),
                           lambda i, f: poli(i, asta, lin('#b0a080') * 0.5, 1.5), Bandera(int(W * 0.421), int(H * 0.05), 560, 300, franjas, 1.6)],
-                  delante=[Particulas(40, ['#ffd9a0', '#ffc070'], (0.7, 1.5), True, (1, 1), (0.2, 0.8), (0.35, 1), semilla=7, enfoque=(8, 16))], expo=1.18, sat=0.92, paralaje=8)
+                  delante=[Particulas(40, ['#ffd9a0', '#ffc070'], (0.7, 1.5), True, (1, 1), (0.2, 0.8), (0.35, 1), semilla=7, enfoque=(8, 16))], expo=1.18, sat=0.92)
 
 
 def amor():
     b = degradado([(0, '#4a1224', 0.9), (0.55, '#260812'), (1, '#0e0408')], 0.7, 0.35, True, 0.7, 1)
-    return Escena('amor', {'vela': lambda f: vela(f, 0.3, 0.14)}, b,
+    def brindis(lado, dx, giro, alto):
+        def m(f):
+            q = pulso(f, 0.5, 0.26)
+            rebote = 0.35 * giro * math.exp(-((f - 0.5) % 1) * 26) * math.sin(((f - 0.5) % 1) * 170) if 0.5 <= f < 0.72 else 0
+            return lado * dx * q, alto * q, -lado * (giro * q ** 1.6 - rebote), 1
+        return m
+    cam = dict(cam=(0, -6, 1.35), mira=(0, 0, 0.78))
+    copas = [Pieza('copa1', (0.95, 0.1, 0), brindis(-1, 0, 4.1, 0.1), cam=cam, reflejo=0.3), Pieza('copa0', (0.6, 0.15, 0), brindis(1, 0, 4.1, 0.1), cam=cam, reflejo=0.3)]
+    bx, by, _ = proyectar(0.775, 0.12, 1.22, **cam)
+    llamas = [llama(x, y, h, i * 0.31, **cam) for i, (x, y, h) in enumerate(((0.2, 0.4, 0.5), (0.0, 0.1, 0.3), (1.12, 0.75, 0.7)))]
+    return Escena('amor', {'vela': lambda f: vela(f, 0.3, 0.2)}, b, mecer=llamas, piezas=copas,
                   detras=[Bokeh(52, ['#ff8a6a', '#ffb48a', '#ff5a78', '#ffd0a0', '#e83a5a'], (0.28, 0.02, 1, 0.72), (8, 36), (0.08, 0.45), 9)],
-                  delante=[Confeti(20, ['#b00a22', '#8e0618', '#d8486a'], (15, 27), (0.3, 1), (1, 1), 5, forma='petalo', desenfoque=(1.5, 5), luz_=0.75),
+                  delante=[Destellos([(bx / W, by / H, 0.51)], '#ffe2c0', 70, 3, 0.045), Confeti(30, ['#b00a22', '#8e0618', '#d8486a'], (15, 27), (0.3, 1), (1, 1), 5, forma='petalo', desenfoque=(1.5, 5), luz_=0.75),
                            Particulas(40, ['#ffd0a8', '#ff9a8a'], (0.7, 1.4), True, (1, 1), (0.2, 0.8), (0.3, 1), semilla=3)], expo=1.22)
 
 
@@ -303,8 +385,17 @@ def madre():
 
     def sol(img, f):
         img += (rayos * (0.085 + 0.03 * onda(f)))[..., None] * lin('#ffe2b0')
-    return Escena('madre', {}, b, detras=[hojas, lambda i, f: poli(i, marco, lin('#fffaf0') * 0.8, 5)],
-                  delante=[sol, Vapor(0.604, 0.825, 0.5, 0.018, '#ffffff', 0.5, vueltas=1), Confeti(7, ['#e58aa4', '#f2b8c6'], (14, 22), (0.35, 1), (1, 1), 8, forma='petalo', desenfoque=(1, 4)),
+    cam = dict(cam=(0, -6, 1.45), mira=(0, 0, 0.78))
+    rx, _, _ = proyectar(1.62, 0.2, 0.5, **cam)
+    ry0, ry1 = proyectar(1.62, 0.2, 1.4, **cam)[1], proyectar(1.62, 0.2, 0.5, **cam)[1]
+    ramo = Mecer(rx - 240, rx + 240, ry0, ry1, 13, (1, 3), 0.2, 2, 1.4)
+
+    def vuelo(f):
+        a = TAU * f
+        return 0.5 * math.sin(a) + 0.1 * math.sin(3 * a), 0.1 * math.sin(2 * a + 0.6) + 0.05 * math.sin(5 * a), 16 * math.cos(a) - 6, 1 + 0.16 * math.cos(a)
+    mariposa = Pieza('mariposa', (0.9, 0.0, 1.15), vuelo, lambda f: f * 20, tapada=False, cam=cam)
+    return Escena('madre', {}, b, mecer=[ramo], piezas=[mariposa], detras=[hojas, lambda i, f: poli(i, marco, lin('#fffaf0') * 0.8, 5)],
+                  delante=[sol, Vapor(0.604, 0.825, 0.5, 0.018, '#ffffff', 0.5, vueltas=1), Confeti(16, ['#e58aa4', '#f2b8c6'], (14, 22), (0.35, 1), (1, 1), 8, forma='petalo', desenfoque=(1, 4)),
                            Particulas(60, ['#fff6e0'], (0.7, 1.6), True, (1, 1), (0.2, 0.7), (0.2, 1), semilla=6, enfoque=(8, 18))], expo=0.86, sat=1.12, brillo=0.1)
 
 
@@ -316,9 +407,9 @@ def padre():
         p['x'] = (0.24 + 0.79 * i / 29) * W
         p['y'] = (0.06 + 0.12 * (1 - (2 * ((i / 29 * 2) % 1) - 1) ** 2)) * H
     # Las llamas salen por delante del carbón y por detrás de la carne se intuyen
-    return Escena('padre', {'fuego': lambda f: np.float32([0.62, 0.86, 0.6]) * vela(f, 0.2, 0.2)}, b, detras=[Bokeh(30, ['#6a8a4a', '#8aa05a', '#c8b060'], (0.25, 0.2, 1, 0.5), (14, 40), (0.04, 0.16), 3), luces],
-                  delante=[Fuego(0.56, 1.02, 0.785, 0.2, 6, 0.13, 4, 13), Vapor(0.66, 0.6, 0.62, 0.05, '#d8d4cc', 0.3, 3), Vapor(0.84, 0.62, 0.62, 0.06, '#d8d4cc', 0.28, 8),
-                           Particulas(80, ['#ff9a30', '#ff6a14', '#ffc060'], (0.7, 1.7), True, (1, 3), (0.8, 3), (0.42, 1), semilla=9, vaiven=46, vy=(-0.05, 0.85))], expo=1.2, sat=1.0, paralaje=5)
+    return Escena('padre', {'fuego': lambda f: np.float32([0.62, 0.86, 0.6]) * vela(f, 0.2, 0.32)}, b, camara=0.2, detras=[Bokeh(30, ['#6a8a4a', '#8aa05a', '#c8b060'], (0.25, 0.2, 1, 0.5), (14, 40), (0.04, 0.16), 3), luces],
+                  delante=[Fuego(0.56, 1.02, 0.785, 0.27, 6, 0.3, 4, 13), Vapor(0.66, 0.6, 0.62, 0.05, '#d8d4cc', 0.3, 3), Vapor(0.84, 0.62, 0.62, 0.06, '#d8d4cc', 0.28, 8),
+                           Particulas(130, ['#ff9a30', '#ff6a14', '#ffc060'], (0.7, 1.7), True, (1, 3), (0.8, 3), (0.42, 1), semilla=9, vaiven=46, vy=(-0.05, 0.85))], expo=1.2, sat=1.0)
 
 
 def anio_nuevo():
@@ -333,9 +424,17 @@ def anio_nuevo():
         x += w
     poli(b, ed, lin('#070a18'), 4)
     art = Artificios(13, ['#ffcf70', '#ffe6b0', '#ffb040', '#ff7a90', '#9ac0ff'], (0.32, 0.06, 1.0, 0.46), 11, (100, 200), 1.0, 130)
-    return Escena('anio-nuevo', {'fuegos': lambda f: 0.25 + 1.5 * min(1.6, art.brillo(f))}, b,
+    def brindis(lado, dx, giro, alto):
+        def m(f):
+            q = pulso(f, 0.5, 0.26)
+            rebote = 0.35 * giro * math.exp(-((f - 0.5) % 1) * 26) * math.sin(((f - 0.5) % 1) * 170) if 0.5 <= f < 0.72 else 0
+            return lado * dx * q, alto * q, -lado * (giro * q ** 1.6 - rebote), 1
+        return m
+    copas = [Pieza('copa1', (1.46, -0.1, 0), brindis(-1, 0.04, 3.1, 0.12), reflejo=0.35), Pieza('copa0', (1.05, -0.05, 0), brindis(1, 0.04, 3.1, 0.12), reflejo=0.35)]
+    bx, by, _ = proyectar(1.255, -0.08, 1.32)
+    return Escena('anio-nuevo', {'fuegos': lambda f: 0.25 + 1.5 * min(1.6, art.brillo(f))}, b, piezas=copas, camara=0.14,
                   detras=[Bokeh(70, ['#ffcf8a', '#ffb060', '#fff0d0', '#9ab4ff'], (0.2, 0.52, 1, 0.7), (4, 12), (0.2, 0.8), 6, 2), art],
-                  delante=[Confeti(64, ['#e8b04a', '#f6dc9a', '#c98a2a'], (5, 11), (0.25, 1), (1, 2), 6, True, desenfoque=(1.5, 6)),
+                  delante=[Destellos([(bx / W, by / H, 0.51)], '#fff0c8', 90, 4, 0.05), Confeti(90, ['#e8b04a', '#f6dc9a', '#c98a2a'], (5, 11), (0.25, 1), (1, 2), 6, True, desenfoque=(1.5, 6)),
                            Particulas(60, ['#ffe0a0', '#ffc870'], (0.7, 1.6), False, (1, 1), (0.4, 1.6), (0.2, 1), semilla=8, enfoque=(8, 20))], expo=1.2, brillo=0.2)
 
 
@@ -346,7 +445,27 @@ def semana_santa():
     for y, a, c, s, bl in ((0.47, 0.04, '#b0806a', 3, 4), (0.53, 0.045, '#7c6250', 8, 5), (0.59, 0.035, '#4c4a34', 14, 6), (0.65, 0.02, '#2c3420', 21, 8)):
         monte(b, cresta(y, a, s), c, bl)
     nub = Niebla('#ffe0b8', 0.3, 0.2, 0.12, 15, 2, 2.2)
-    return Escena('semana-santa', {'vela': lambda f: vela(f, 0.5, 0.12)}, b, detras=[nub, Niebla('#ffcf98', 0.34, 0.56, 0.06, 25)],
+    cam = dict(cam=(0, -6, 1.35), mira=(0, 0, 0.8))
+    llamas = [llama(x, y, h, i * 0.31, **cam) for i, (x, y, h) in enumerate(((0.28, 0.5, 0.42), (0.08, 0.62, 0.28)))]
+
+    class Palomas:
+        """Bandada lejana, a contraluz, que cruza el cielo planeando."""
+        def __init__(s):
+            r = np.random.default_rng(6)
+            s.p = [(r.uniform(-0.12, 0.12), r.uniform(-0.07, 0.07), r.uniform(9, 16), r.random(), int(r.integers(14, 19))) for _ in range(11)]
+
+        def __call__(s, img, f):
+            for dx, dy, t, fa, k in s.p:
+                q = (f + 0.35 + dx) % 1
+                x, y = (0.44 + 0.62 * q) * W, (0.25 + dy - 0.1 * math.sin(math.pi * q) + 0.012 * onda(f, 3, fa)) * H
+                al = onda(f, k, fa) * (0.35 + 0.65 * (0.5 + 0.5 * onda(f, 3, fa)))
+                ala = [(0.08, -0.1), (0.5, -0.28 - 0.5 * al), (1.0, -0.12 - 0.85 * al), (0.55, -0.02 - 0.42 * al), (0.1, 0.12)]
+                n = int(t * 3) | 1
+                m = np.zeros((n, n), np.float32)
+                cv2.fillPoly(m, [np.int32((np.array([(-a, b) for a, b in reversed(ala)] + ala) * t + n / 2) * 16)], 1.0, cv2.LINE_AA, 4)
+                m = cv2.GaussianBlur(m, (0, 0), 0.8) * min(1, q / 0.08, (1 - q) / 0.08) * 0.8
+                pegar(img, lin('#4a3230') * m[..., None], m, x, y)
+    return Escena('semana-santa', {'vela': lambda f: vela(f, 0.5, 0.2)}, b, mecer=llamas, camara=0.24, detras=[Palomas(), nub, Niebla('#ffcf98', 0.34, 0.56, 0.06, 25)],
                   delante=[Particulas(50, ['#ffe6b8', '#ffd090'], (0.7, 1.6), True, (1, 1), (0.3, 1), (0.25, 1), semilla=6, enfoque=(9, 20))], expo=0.92, sat=1.1, brillo=0.12)
 
 
@@ -371,7 +490,7 @@ def verano():
 
     def palma(img, f):
         for k, (a0, l) in enumerate(((2.5, .42), (2.95, .5), (3.4, .46), (3.9, .36), (2.05, .3))):
-            a = a0 + 0.045 * onda(f, 2, k * 0.17)
+            a = a0 + 0.1 * onda(f, 2, k * 0.17) + 0.025 * onda(f, 5, k * 0.3)
             pts = []
             for s in np.linspace(0, 1, 15):
                 x, y = 1.02 + math.cos(a) * l * s * 0.62, -0.03 - math.sin(a) * l * s * 0.55 + 0.42 * s * s * l
@@ -380,7 +499,11 @@ def verano():
                     L = 0.17 * math.sin(math.pi * (0.12 + 0.85 * s))
                     pts.append([(x, y), (x + math.cos(q) * L * 0.42 - 0.004, y - math.sin(q) * L * 0.6 + L * 0.55), (x + 0.009, y + 0.012)])
             poli(img, pts, lin('#1f5a2a'), 5)
-    return Escena('verano', {}, b, detras=[mar, palma], delante=[Particulas(26, ['#ffffff'], (0.8, 1.6), True, (1, 1), (0.3, 0.9), (0.3, 1), semilla=2, enfoque=(9, 20))], expo=0.86, sat=1.14, brillo=0.09)
+    cam = dict(cam=(0, -6, 1.2), mira=(0, 0, 0.8))
+    burb = Burbujas([(0.72, 0.0, 0.06, 0.6, 0.12), (1.2, -0.12, 0.06, 0.6, 0.12), (1.66, 0.14, 0.06, 0.6, 0.12)], 26, '#ffffff', 0.42, cam=cam)
+    mx, my, _ = proyectar(1.2, -0.12, 0.62, **cam)
+    menta = Mecer(mx - 70, mx + 70, my - 90, my, 6, (2, 5), 0.1)
+    return Escena('verano', {}, b, extra=burb, mecer=[menta], camara=0.26, rigida=5.2, detras=[mar, palma], delante=[Destellos([(0.7, 0.36, 0.15), (0.86, 0.34, 0.45), (0.965, 0.36, 0.78), (0.78, 0.8, 0.6)], '#ffffff', 40, 1.3, 0.05), Particulas(26, ['#ffffff'], (0.8, 1.6), True, (1, 1), (0.3, 0.9), (0.3, 1), semilla=2, enfoque=(9, 20))], expo=0.86, sat=1.14, brillo=0.09)
 
 
 def futbol():
@@ -418,8 +541,39 @@ def futbol():
                 d = ((f - t) % 1) * DURACION
                 if d < 0.25:
                     sumar(img, punto(7), x * W, y * H, lin('#ffffff'), 3.5 * (1 - d / 0.25))
-    return Escena('futbol', {}, b, detras=[luces, Flashes(), Niebla('#9ab8d0', 0.16, 0.6, 0.14, 7)],
-                  delante=[Particulas(60, ['#e0f0ff', '#ffffff'], (0.7, 1.5), False, (1, 2), (0.2, 0.8), (0.2, 1), semilla=6, enfoque=(8, 18)), Niebla('#a8c4d8', 0.07, 0.72, 0.2, 12)], expo=1.12, brillo=0.2, paralaje=7)
+    cam = dict(cam=(0, -6, 0.62), mira=(0, 0, 0.72))
+
+    def salto(f):
+        q = (6 * f) % 1  # seis botes, cada uno una parábola
+        return 4 * q * (1 - q)
+
+    def bote(f):
+        z = salto(f)
+        ap = max(0, 1 - z / 0.12)
+        return 0, 0.55 * z - 0.02 * ap, 0, 1
+
+    def sombra(img, f, M):
+        z = salto(f)
+        x, y, _ = M @ [*proyectar(1.3, -0.12, 0.05, **cam)[:2], 1]
+        rx, ry = 150 * (1 + 0.55 * z), 24 * (1 + 0.5 * z)
+        s = np.exp(-(((XX - x) / rx) ** 2 + ((YY - y) / ry) ** 2)) * 0.82 * (1 - 0.62 * z)
+        img *= (1 - s)[..., None]
+
+    class Cesped:
+        """Briznas y gotas que saltan en cada bote."""
+        def __init__(s):
+            r = np.random.default_rng(12)
+            s.p = [(r.uniform(-1, 1), r.uniform(0.4, 1.3), r.uniform(1, 2.2), r.random()) for _ in range(70)]
+            s.x, s.y, _ = proyectar(1.3, -0.3, 0.04, **cam)
+
+        def __call__(s, img, f):
+            t = ((6 * f) % 1) * DURACION / 6
+            if t < 0.95:
+                for vx, vy, rad, c in s.p:
+                    sumar(img, punto(rad), s.x + 60 * vx + 230 * vx * t, s.y - 330 * vy * t + 430 * t * t, lin('#6ab83a' if c < 0.6 else '#dcecff'), 0.8 * (1 - t / 0.95) * min(1, t / 0.08))
+    bola = Pieza('bola', (1.3, 0, 0.43), bote, lambda f: f * 3, sombra=sombra, cam=cam, tapada=False)
+    return Escena('futbol', {}, b, piezas=[bola], camara=0.22, detras=[luces, Flashes(), Niebla('#9ab8d0', 0.16, 0.6, 0.14, 7)],
+                  delante=[Cesped(), Particulas(60, ['#e0f0ff', '#ffffff'], (0.7, 1.5), False, (1, 2), (0.2, 0.8), (0.2, 1), semilla=6, enfoque=(8, 18)), Niebla('#a8c4d8', 0.07, 0.72, 0.2, 12)], expo=1.12, brillo=0.2)
 
 
 def black_friday():
@@ -430,8 +584,9 @@ def black_friday():
             an = a + 0.16 * onda(f, 1, k * 0.5)
             dx = (U - x0) * W - V * H * math.tan(an)
             img += (np.exp(-(dx / (26 + V * 90)) ** 2) * (1 - V * 0.75) * 0.17)[..., None] * lin('#ffd28a')
-    return Escena('black-friday', {'barrido': lambda f: 0.5 + 0.7 * onda(f, 1)}, b, detras=[haz, Bokeh(44, ['#ffc860', '#e8a030', '#ffe6a8'], (0.3, 0.02, 1, 0.66), (6, 28), (0.08, 0.5), 5)],
-                  delante=[Confeti(46, ['#e8b04a', '#f6dc9a', '#b87a20'], (4, 9), (0.25, 1), (1, 1), 6, True, desenfoque=(1.5, 5)),
+    pct = Pieza('porciento', (0.98, 0.3, 1.12), lambda f: (0, 0.045 * onda(f, 2), 0, 1), lambda f: f * 2)
+    return Escena('black-friday', {'barrido': lambda f: 0.5 + 0.7 * onda(f, 1)}, b, piezas=[pct], detras=[haz, Bokeh(44, ['#ffc860', '#e8a030', '#ffe6a8'], (0.3, 0.02, 1, 0.66), (6, 28), (0.08, 0.5), 5)],
+                  delante=[Destellos([(0.62, 0.72, 0.1), (0.905, 0.52, 0.3), (0.76, 0.62, 0.55), (0.98, 0.6, 0.72), (0.55, 0.75, 0.88)], '#ffe2a0', 55, 2.2, 0.05), Confeti(70, ['#e8b04a', '#f6dc9a', '#b87a20'], (4, 9), (0.25, 1), (1, 1), 6, True, desenfoque=(1.5, 5)),
                            Particulas(110, ['#ffd890', '#ffb840', '#fff0c8'], (0.6, 1.6), True, (1, 1), (0.4, 1.8), (0.2, 1), semilla=8, enfoque=(8, 20))], expo=1.3, brillo=0.2)
 
 
@@ -445,15 +600,24 @@ def clases():
 
     def sol(img, f):
         img += (ray * (0.12 + 0.035 * onda(f)))[..., None] * lin('#ffe2b0')
-    return Escena('clases', {}, b, detras=[Bokeh(18, ['#fff0d0', '#ffe0b0', '#d8e8d0'], (0.0, 0, 0.42, 0.5), (24, 60), (0.08, 0.3), 5)],
+    # Dos pasadas por vuelta: nace chico al fondo, viene hacia la cámara y sale
+    def vuelo(f):
+        q = (2 * f) % 1
+        return -0.42 + 2.15 * q ** 1.35, -0.16 + 0.3 * math.sin(math.pi * q * 1.1) + 0.03 * math.sin(TAU * 3 * q), 9 * math.cos(math.pi * q * 1.1), 0.28 + 1.05 * q ** 1.2
+    avion = Pieza('avion', (0.9, 0.2, 1.2), vuelo, lambda f: 2 * f, mezcla=True, tapada=False, alfa=lambda f: min(1, ((2 * f) % 1) / 0.12))
+    return Escena('clases', {}, b, piezas=[avion], camara=0.24, detras=[Bokeh(18, ['#fff0d0', '#ffe0b0', '#d8e8d0'], (0.0, 0, 0.42, 0.5), (24, 60), (0.08, 0.3), 5)],
                   delante=[sol, Particulas(90, ['#fff4dc'], (0.7, 1.7), True, (1, 1), (0.3, 1), (0.1, 1), semilla=7, enfoque=(8, 20))], expo=0.92, sat=1.06, brillo=0.09)
 
 
 def nino():
     b = degradado([(0, '#f6ead8', 1.0), (0.5, '#c8d8ea', 0.9), (1, '#b0a8c8', 0.8)], 0.7, 0.2, True, 0.9, 1)
-    return Escena('nino', {}, b, detras=[Bokeh(46, ['#ffe0b0', '#ffc8c8', '#c0e0f0', '#ffffff', '#e8d0f0'], (0.2, 0, 1, 0.66), (12, 44), (0.08, 0.32), 7)],
+    cam = dict(cam=(0, -6, 1.3), mira=(0, 0, 0.84))
+    gs = ((1.2, 1.0, 1.4), (1.72, 1.3, 1.55), (2.2, 0.9, 1.25), (0.72, 1.4, 1.35), (1.5, 0.8, 0.95), (2.0, 1.6, 0.95))
+    globos = sorted([(p[1], Pieza(f'globo{i}', p, lambda f, i=i: (0.09 * onda(f, 1, i * 0.23), 0.085 * onda(f, 2, i * 0.31) + 0.03 * onda(f, 3, i * 0.17), 5.5 * onda(f, 1, i * 0.23 + 0.2), 1), cam=cam)) for i, p in enumerate(gs)], key=lambda t: -t[0])
+    pals = [Pieza('paleta1', (0.2, 0.3, 0.0), lambda f: (0, 0, 5 * onda(f, 2, 0.3), 1), cam=cam), Pieza('paleta0', (0.42, 0.1, 0.0), lambda f: (0, 0, 6 * onda(f, 2), 1), cam=cam)]
+    return Escena('nino', {}, b, piezas=[g for _, g in globos] + pals, camara=0.2, detras=[Bokeh(46, ['#ffe0b0', '#ffc8c8', '#c0e0f0', '#ffffff', '#e8d0f0'], (0.2, 0, 1, 0.66), (12, 44), (0.08, 0.32), 7)],
                   delante=[Confeti(58, ['#d9485a', '#f0b43c', '#2f9a9a', '#5a78c8', '#f2ece0', '#e8c060'], (6, 12), (0.2, 1), (1, 2), 4, desenfoque=(1.5, 5)),
-                           Particulas(30, ['#ffffff'], (0.8, 1.6), True, (1, 1), (0.3, 0.8), (0.2, 1), semilla=5, enfoque=(9, 20))], expo=0.84, sat=1.14, brillo=0.08, paralaje=10)
+                           Particulas(30, ['#ffffff'], (0.8, 1.6), True, (1, 1), (0.3, 0.8), (0.2, 1), semilla=5, enfoque=(9, 20))], expo=0.84, sat=1.14, brillo=0.08)
 
 
 def lluvia():
@@ -507,8 +671,23 @@ def lluvia():
         img[:] = img * (1 - emp) + lin('#a8bcc4') * 0.62 * emp
         img[:] = img * (1 - mg[..., None]) + ref * mg[..., None]
         img *= (V < 0.75)[..., None] * 1.0
-    return Escena('lluvia', {'vela': lambda f: vela(f, 0.3, 0.13)}, b, detras=[vidrio],
-                  delante=[Vapor(0.768, 0.8, 0.56, 0.018, '#fff4e8', 0.62, vueltas=1), Particulas(18, ['#ffd9a8'], (0.7, 1.4), True, (1, 1), (0.2, 0.6), (0.4, 1), semilla=3)], expo=1.12, sat=1.08, paralaje=5)
+    cam = dict(cam=(0, -6, 1.3), mira=(0, 0, 0.8))
+    llamas = [llama(0.58, 0.3, 0.3, 0.1, **cam), llama(0.36, 0.55, 0.2, 0.5, **cam)]
+
+    class Lluvia:
+        """Hilos de lluvia detrás del vidrio, en tres distancias."""
+        def __init__(s):
+            q = np.random.default_rng(3)
+            s.p = [(q.uniform(-0.05, 1.05), q.random(), int(q.integers(9, 18)), q.uniform(18, 60), q.uniform(0.05, 0.17)) for _ in range(230)]
+
+        def __call__(s, img, f):
+            m = np.zeros((H, W), np.float32)
+            for x, o, v, l, a in s.p:
+                y = ((o + v * f) % 1 * 1.2 - 0.1) * H
+                cv2.line(m, (int((x * W - y * 0.09) * 16), int(y * 16)), (int((x * W - (y + l) * 0.09) * 16), int((y + l) * 16)), a, 1, cv2.LINE_AA, 4)
+            img += cv2.GaussianBlur(m, (0, 0), 0.9)[..., None] * lin('#d8e8f0') * 1.3
+    return Escena('lluvia', {'vela': lambda f: vela(f, 0.3, 0.2)}, b, mecer=llamas, detras=[Lluvia(), vidrio],
+                  delante=[Vapor(0.768, 0.8, 0.56, 0.018, '#fff4e8', 0.62, vueltas=1), Particulas(18, ['#ffd9a8'], (0.7, 1.4), True, (1, 1), (0.2, 0.6), (0.4, 1), semilla=3)], expo=1.12, sat=1.08)
 
 
 COMPOSICIONES = {'clasico': clasico, 'navidad': navidad, 'halloween': halloween, 'patrias': patrias, 'amor': amor, 'madre': madre, 'padre': padre,

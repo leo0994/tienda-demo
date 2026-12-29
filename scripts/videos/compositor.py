@@ -157,7 +157,9 @@ class Niebla:
 
 
 def resplandor(img, fuerza=0.16, umbral=0.8):
-    c = np.clip(img - umbral, 0, 12)
+    c = np.maximum(img - umbral, 0)
+    # Se limita la intensidad sin tocar el tono: el halo de una vela es naranja
+    c = c * np.minimum(1, 8 / np.maximum(c.max(-1, keepdims=True), 1e-3))
     c = cv2.resize(c, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
     g = sum(cv2.GaussianBlur(c, (0, 0), s) * p for s, p in ((3, 0.5), (10, 0.3), (32, 0.2)))
     return img + fuerza * cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 4
@@ -170,6 +172,8 @@ def pelicula(x, expo=1.0, contraste=1.0, sat=1.05):
     """Curva de película (aprox. ACES) y salida sRGB de 8 bits."""
     global _dither
     x = np.maximum(x * expo, 0)
+    # Lo muy brillante tira a blanco, como en una cámara (si no, las llamas salen verdosas)
+    x = x + np.maximum(x - 1.2, 0).mean(-1, keepdims=True) * 0.22
     gris = x @ np.float32([0.2126, 0.7152, 0.0722])
     x = np.maximum(gris[..., None] + (x - gris[..., None]) * sat, 0)
     y = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)
@@ -182,35 +186,217 @@ def pelicula(x, expo=1.0, contraste=1.0, sat=1.05):
 VINETA = (1 - 0.32 * np.clip(((U - 0.62) / 0.75) ** 2 + ((V - 0.5) / 0.85) ** 2, 0, 1.4))[..., None]
 
 
+FOCAL = 50 / 36 * W  # distancia focal en píxeles
+
+
+def proyectar(x, y, z, cam=(0, -6, 1.3), mira=(0, 0, 0.8)):
+    """Dónde cae en la imagen un punto de la escena 3D, y a qué distancia."""
+    c, m = np.array(cam, float), np.array(mira, float)
+    fr = (m - c) / np.linalg.norm(m - c)
+    de = np.cross(fr, [0, 0, 1.0])
+    de /= np.linalg.norm(de)
+    ar = np.cross(de, fr)
+    d = np.array([x, y, z]) - c
+    p = d @ fr
+    return W / 2 + FOCAL * (d @ de) / p, H / 2 - FOCAL * (d @ ar) / p, p
+
+
+class Mecer:
+    """Dobla una zona de la imagen como si la moviera el aire: fija abajo
+    (v1) y suelta arriba (v0). Sirve para llamas, flores y hojas."""
+
+    def __init__(self, x0, x1, y0, y1, amplitud, vueltas=(2, 5), fase=0.0, estira=0.0, potencia=1.6):
+        self.c = (max(0, int(x0)), min(W, int(x1)), max(0, int(y0)), min(H, int(y1)))
+        self.a, self.k, self.f, self.e = amplitud, vueltas, fase, estira
+        x0, x1, y0, y1 = self.c
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        self.xx, self.yy = xx - x0, yy - y0
+        q = np.clip((y1 - yy) / (y1 - y0), 0, 1)
+        u = (xx - x0) / (x1 - x0)
+        borde = np.clip(np.minimum(u, 1 - u) / 0.18, 0, 1) * np.clip((yy - y0) / (0.1 * (y1 - y0) + 1), 0, 1)
+        self.h, self.w = q ** potencia, borde * borde * (3 - 2 * borde)
+        self.q = q
+
+    def __call__(self, img, f):
+        x0, x1, y0, y1 = self.c
+        s = 0
+        for i, k in enumerate(self.k):
+            s = s + np.sin(TAU * (k * f + self.f * (i + 1) - self.q * 0.35)) / (1 + 0.8 * i)
+        dx = (self.a * s * self.h * self.w).astype(np.float32)
+        dy = (self.e * onda(f, self.k[-1], self.f) * self.h * self.w).astype(np.float32)
+        z = img[y0:y1, x0:x1].copy()
+        r = cv2.remap(z, self.xx - dx, self.yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        img[y0:y1, x0:x1] = r
+
+
+def llama(x, y, z, fase=0.0, tam=1.0, **cam):
+    """Una llama que baila en la punta de una vela (z: alto de la cera)."""
+    px, py, p = proyectar(x, y, z, **cam)
+    e = FOCAL / p * tam
+    return Mecer(px - 0.075 * e, px + 0.075 * e, py - 0.22 * e, py + 0.0 * e, 0.024 * e, (3, 7, 13), fase, 0.012 * e, 1.1)
+
+
+class Pieza:
+    """Una capa o secuencia del render que se mueve sola.
+
+    mov(f) devuelve dx, dy (en unidades de la escena), giro en grados y
+    tamaño. ancla es el punto 3D alrededor del que gira; prof, su distancia:
+    lo que esté más cerca en la escena la tapa.
+    """
+
+    def __init__(self, nombre, ancla, mov=lambda f: (0, 0, 0, 1), indice=None, sombra=None, antes=None, tapada=True, cam=None, mezcla=False, luz_=None, reflejo=0.0, alfa=None):
+        self.reflejo, self.alfa = reflejo, alfa
+        self.n, self.mov, self.ind, self.sombra, self.antes, self.tapada, self.mezcla, self.luz = nombre, mov, indice, sombra, antes, tapada, mezcla, luz_
+        self.p = proyectar(*ancla, **(cam or {}))
+
+    def dibujar(self, e, img, f, mover, zf):
+        img_ = e.piezas[self.n]
+        if img_.ndim == 4:
+            k = self.ind(f) * len(img_)
+            a, q = int(k) % len(img_), k - int(k)
+            s = img_[a] if not self.mezcla or q < 0.02 else img_[a] * (1 - q) + img_[(a + 1) % len(img_)] * q
+        else:
+            s = img_
+        s = np.ascontiguousarray(s, np.float32)
+        if self.antes:
+            s = s.copy()
+            self.antes(s, f, e.pos[self.n])
+        dx, dy, g, t = self.mov(f)
+        px, py, pr = self.p
+        u = FOCAL / pr
+        M = cv2.getRotationMatrix2D((float(px), float(py)), g, t)
+        M[0, 2] += dx * u
+        M[1, 2] -= dy * u
+        x0, y0 = e.pos[self.n]
+        T = np.vstack([M, [0, 0, 1]]) @ np.array([[1, 0, x0], [0, 1, y0], [0, 0, 1.0]])
+        T = mover(pr) @ T
+        if self.reflejo:  # la mesa pulida lo devuelve de cabeza, borroso
+            M2 = cv2.getRotationMatrix2D((float(px), float(py)), g, t)
+            M2[0, 2] += dx * u
+            M2[1, 2] -= dy * u
+            R = mover(pr) @ np.array([[1, 0, 0], [0, -1, 2 * py], [0, 0, 1.0]]) @ np.vstack([M2, [0, 0, 1]]) @ np.array([[1, 0, x0], [0, 1, y0], [0, 0, 1.0]])
+            q = cv2.GaussianBlur(cv2.warpAffine(s, R[:2], (W, H), flags=cv2.INTER_LINEAR), (0, 0), 4)
+            q *= self.reflejo * np.clip(1 - (V - py / H) / 0.22, 0, 1)[..., None]
+            img[:] = q[..., :3] + img * (1 - np.clip(q[..., 3:], 0, 1))
+        r = cv2.warpAffine(s, T[:2], (W, H), flags=cv2.INTER_LINEAR)
+        if self.luz:
+            r[..., :3] *= self.luz(f)
+        if self.alfa:
+            r = r * self.alfa(f)
+        m = r[..., 3:]
+        if self.tapada and zf is not None:
+            v = np.clip((zf - pr) / 0.12 + 0.5, 0, 1).astype(np.float32)
+            v = cv2.GaussianBlur(cv2.medianBlur(v, 5), (0, 0), 1.3)[..., None]
+            r, m = r * v, m * v
+        if self.sombra:
+            self.sombra(img, f, mover(pr))
+        img[:] = r[..., :3] + img * (1 - np.clip(m, 0, 1))
+
+
+# Detrás del texto (izquierda) no se mueve nada; de ahí a la derecha entra
+# el movimiento de a poco, sin que se note una división
+_paso = lambda a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((U - a) / (b - a), 0, 1))
+VIVO = _paso(0.33, 0.42)  # dónde aparece lo que se mueve
+RIEL = _paso(0.41, 0.62)  # dónde empieza a notarse la cámara
+
+
 class Escena:
+    """camara: cuánto se desliza de lado, en unidades de la escena. Con la
+    profundidad del render, lo cercano se corre más que lo lejano: es el
+    mismo efecto de una cámara sobre un riel."""
+
     def __init__(self, nombre, luces, fondo, detras=(), delante=(), expo=1.0, sat=1.05, contraste=1.0, brillo=0.16,
-                 paralaje=6, extra=None, carpeta='/tmp/cine'):
+                 camara=0.17, extra=None, mecer=(), piezas=(), lejos=13.0, foco=6.0, rigida=None, carpeta='/tmp/cine'):
         z = np.load(f'{carpeta}/{nombre}.npz') if os.path.exists(f'{carpeta}/{nombre}.npz') else None
-        self.n = nombre
-        self.pases = {k: z[k].astype(np.float32) for k in z.files if k != 'z'} if z is not None else {}
-        self.z = z['z'].astype(np.float32) if z is not None else None
+        self.n, self.quieta = nombre, None
+        self.pases, self.piezas, self.pos, self.z = {}, {}, {}, None
+        for k in z.files if z is not None else ():
+            if k == 'z':
+                self.z = z[k].astype(np.float32)
+            elif k.startswith('pos:'):
+                self.pos[k[4:]] = z[k]
+            elif ':' in k:
+                self.piezas[k.split(':')[1]] = z[k] if k.startswith('sec') else z[k].astype(np.float32)
+            else:
+                self.pases[k] = z[k].astype(np.float32)
         self.luces, self.fondo, self.detras, self.delante = luces, fondo, detras, delante
-        self.expo, self.sat, self.con, self.brillo, self.par, self.extra = expo, sat, contraste, brillo, paralaje, extra
+        self.expo, self.sat, self.con, self.brillo, self.extra = expo, sat, contraste, brillo, extra
+        self.cam, self.mecer, self.orden, self.lejos, self.foco = camara, mecer, piezas, lejos, foco
+        if self.z is not None:
+            a = self.pases['base'][..., 3]
+            inv = np.where(a > 0.5, 1 / np.clip(np.nan_to_num(self.z, posinf=1e4), 1, 1e4), 0).astype(np.float32)
+            # El borde desenfocado de un objeto se mueve con el objeto
+            for _ in range(4):
+                g = cv2.dilate(inv, np.ones((9, 9), np.uint8))
+                inv = np.where((a > 0.004) & (inv == 0), g, inv)
+            inv = np.maximum(inv, 0)
+            inv = np.where(inv > 0, inv, 1 / lejos).astype(np.float32)
+            self.cerca = cv2.GaussianBlur(inv, (0, 0), 0.8)
+            # Para deslizar la cámara, cada objeto arrastra un poco de lo que
+            # lo rodea: el fondo se estira en vez de duplicar los bordes
+            e = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (57, 57))
+            self.inv = cv2.GaussianBlur(cv2.dilate(inv, e), (0, 0), 11)
+            if rigida:  # vidrio: su profundidad no es confiable, se mueve en bloque
+                self.inv = np.full((H, W), 1 / rigida, np.float32)
 
     def cuadro(self, f):
+        if self.quieta is None:
+            self.quieta = self.luz(0, True)
+        img = self.luz(f)
+        img = self.quieta + (img - self.quieta) * VIVO[..., None]
+        return pelicula(img, self.expo, self.con, self.sat)
+
+    def luz(self, f, sola=False):
+        """Un cuadro en luz lineal. sola: sin nada que vuele o caiga."""
+        vuela = lambda d: sola and type(d).__name__ in ('Particulas', 'Confeti', 'Murcielagos', 'Palomas', 'Lluvia', 'Estrella', 'Destellos')
+        # Riel: va y viene en una elipse suave, con un acercamiento leve
+        tx, ty = self.cam * onda(f), self.cam * 0.2 * onda(f, 1, 0.25)
+        zoom = 1.05 + 0.022 * onda(f, 1, 0.2)
+        cx, cy = W * 0.66, H * 0.58
+
+        def mover(prof):
+            q = FOCAL * (1 / prof - 1 / self.foco)
+            return np.array([[zoom, 0, (1 - zoom) * cx + tx * q], [0, zoom, (1 - zoom) * cy + ty * q], [0, 0, 1.0]])
         bg = self.fondo(f) if callable(self.fondo) else self.fondo.copy()
         for d in self.detras:
-            d(bg, f)
+            if not vuela(d):
+                d(bg, f)
+        # Coordenadas de origen: a la izquierda la cámara está quieta
+        z0 = 1.05 + 0.022 * onda(0, 1, 0.2)
+        zz = z0 + (zoom - z0) * RIEL
+        sx, sy = (XX - (1 - zz) * cx) / zz, (YY - (1 - zz) * cy) / zz
+        px, py = tx * RIEL / zz, ty * RIEL / zz
+        q0 = FOCAL * (1 / self.lejos - 1 / self.foco)
+        bg = cv2.remap(bg, (sx - px * q0).astype(np.float32), (sy - py * q0).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         img = bg
         if self.pases:
             fg = sum(p[..., :3] * self.luces.get(k, lambda _: 1.0)(f) for k, p in self.pases.items())
             a = np.clip(self.pases['base'][..., 3:], 0, 1)
-            # Cámara que respira: el primer plano se corre más que el fondo
-            z = 1.022 + 0.008 * onda(f, 1, 0.25)
-            M = np.float32([[z, 0, (1 - z) * W * 0.68 + self.par * onda(f)], [0, z, (1 - z) * H * 0.6 + self.par * 0.25 * onda(f, 1, 0.25)]])
-            fa = cv2.warpAffine(np.dstack([fg, a]), M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+            fa = np.dstack([fg, a]).astype(np.float32)
+            for m in self.mecer:
+                m(fa, f)
+            q = FOCAL * (self.inv - 1 / self.foco)
+            mx, my = sx.astype(np.float32), sy.astype(np.float32)
+            for _ in range(4):  # punto fijo: qué píxel del render cae aquí
+                qq = cv2.remap(q, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                mx, my = (sx - px * qq).astype(np.float32), (sy - py * qq).astype(np.float32)
+            fa = cv2.remap(fa, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
             fg, a = np.maximum(fa[..., :3], 0), np.clip(fa[..., 3:], 0, 1)
             img = fg + bg * (1 - a)
+            if self.orden:
+                zf = 1 / np.maximum(cv2.remap(self.cerca, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), 1e-4)
+                for p in self.orden:
+                    p.dibujar(self, img, f, mover, zf)
             if self.extra:
-                self.extra(img, f, a, M)
+                self.extra(img, f, mover)
         for d in self.delante:
-            d(img, f)
-        return pelicula(resplandor(img, self.brillo) * VINETA, self.expo, self.con, self.sat)
+            if vuela(d):
+                continue
+            if hasattr(d, 'prof'):  # vapor y fuego salen de un objeto: lo siguen
+                d(img, f, mover(d.prof))
+            else:
+                d(img, f)
+        return resplandor(img, self.brillo) * VINETA
 
     def foto(self, f=0.3, ruta=None):
         im = self.cuadro(f)

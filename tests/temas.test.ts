@@ -68,7 +68,7 @@ describe('temas de temporada', () => {
   it('cada tema tiene sus videos y su imagen de respaldo', () => {
     for (const tema of temas) {
       for (const ruta of Object.values(archivosBanner(tema))) {
-        expect(existsSync(`public${ruta}`), ruta).toBe(true);
+        expect(existsSync(`public${ruta.split('?')[0]}`), ruta).toBe(true);
       }
     }
   });
