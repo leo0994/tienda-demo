@@ -1,18 +1,27 @@
 /**
- * Nieve con profundidad: varias capas (lejos, medio, cerca) que caen a
- * distinta velocidad y tamaño, con viento que cambia de a poco y copos
- * que se apartan del mouse. Los copos cercanos son cristales de 6 brazos.
+ * Nieve con profundidad, en bucle perfecto.
  *
- * Para que sea liviano, cada tipo de copo se dibuja una sola vez en un
- * canvas pequeño (sprite) y luego solo se copia.
+ * Varias capas (lejos, medio, cerca) caen a distinta velocidad y tamaño;
+ * los copos cercanos son cristales de 6 brazos y se apartan del mouse.
+ *
+ * Bucle perfecto: la posición de cada copo es una FUNCIÓN DEL TIEMPO, no
+ * algo que se va sumando cuadro a cuadro. Cada copo cae un número entero
+ * de veces la altura en un período (por ejemplo 12 s) y su vaivén, su
+ * giro y el viento también completan vueltas enteras en ese período. Así,
+ * en t = 12 s la nieve está exactamente igual que en t = 0, como un video
+ * que se repite sin que se note el corte.
+ *
+ * Cada tipo de copo se dibuja una sola vez en un canvas pequeño (sprite)
+ * y luego solo se copia: así es liviano.
  */
-import { azar, type Efecto, type Lienzo } from './motor';
+import { azar, type Efecto } from './motor';
 
 export interface CapaNieve {
-  /** Copos por cada 10 000 px² de banner. */
+  /** Copos por cada 10 000 px² de escena. */
   densidad: number;
   tamano: [number, number];
-  velocidad: [number, number];
+  /** Cuántas veces cae la altura completa en un período (enteros). */
+  vueltas: [number, number];
   opacidad: number;
   /** Cristal de 6 brazos en vez de punto difuso. */
   cristal?: boolean;
@@ -22,15 +31,20 @@ export interface CapaNieve {
 
 interface Copo {
   x: number;
-  y: number;
+  y0: number;
   r: number;
-  vy: number;
+  vueltas: number;
   fase: number;
+  vaivenes: number;
   amp: number;
-  giro: number;
-  vgiro: number;
+  giros: number;
   capa: number;
+  /** Desplazamiento por el mouse; vuelve a 0 solo. */
+  ox: number;
+  oy: number;
 }
+
+const TAU = Math.PI * 2;
 
 function sprite(cristal: boolean, color: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -64,25 +78,13 @@ function sprite(cristal: boolean, color: string): HTMLCanvasElement {
   return c;
 }
 
-export function crearNieve(capas: CapaNieve[]): Efecto {
+/** Entero al azar entre a y b, incluidos. */
+const entero = (a: number, b: number) => Math.floor(azar(a, b + 1));
+
+export function crearNieve(capas: CapaNieve[], periodo = 12): Efecto {
   let copos: Copo[] = [];
   let sprites: { punto: HTMLCanvasElement; cristal: HTMLCanvasElement } | null = null;
   let colorActual = '';
-
-  function nuevo(l: Lienzo, capa: number, arriba: boolean): Copo {
-    const c = capas[capa]!;
-    return {
-      x: azar(-20, l.ancho + 20),
-      y: arriba ? azar(-40, -10) : azar(0, l.alto),
-      r: azar(...c.tamano),
-      vy: azar(...c.velocidad),
-      fase: azar(0, Math.PI * 2),
-      amp: azar(8, 26),
-      giro: azar(0, Math.PI),
-      vgiro: azar(-0.8, 0.8),
-      capa,
-    };
-  }
 
   return {
     preparar(l) {
@@ -93,46 +95,65 @@ export function crearNieve(capas: CapaNieve[]): Efecto {
       }
       copos = [];
       const area = (l.ancho * l.alto) / 10_000;
-      capas.forEach((c, i) => {
-        for (let n = 0; n < Math.round(c.densidad * area); n++) copos.push(nuevo(l, i, false));
+      capas.forEach((c, capa) => {
+        for (let n = 0; n < Math.round(c.densidad * area); n++) {
+          copos.push({
+            x: azar(0, l.ancho),
+            y0: azar(0, 1),
+            r: azar(...c.tamano),
+            vueltas: entero(...c.vueltas),
+            fase: azar(0, TAU),
+            vaivenes: entero(1, 3),
+            amp: azar(6, 18) * (0.5 + c.viento),
+            giros: entero(-2, 2),
+            capa,
+            ox: 0,
+            oy: 0,
+          });
+        }
       });
     },
     dibujar(l, dt, t) {
       if (!sprites) return;
-      // Viento suave que cambia solo: dos ondas lentas sumadas
-      const viento = Math.sin(t * 0.23) * 18 + Math.sin(t * 0.071 + 1) * 12;
       const { ctx } = l;
-      for (const f of copos) {
-        const c = capas[f.capa]!;
-        f.y += f.vy * dt;
-        f.fase += dt * 0.9;
-        f.giro += f.vgiro * dt;
-        f.x += (viento * c.viento + Math.cos(f.fase) * f.amp * 0.6) * dt;
-        // El mouse aparta los copos cercanos
-        if (l.puntero && c.viento > 0.8) {
-          const dx = f.x - l.puntero.x;
-          const dy = f.y - l.puntero.y;
+      // Fracción del período: va de 0 a 1 y vuelve a empezar
+      const f = (t % periodo) / periodo;
+      // Viento: una onda que da una vuelta entera por período
+      const viento = Math.sin(TAU * f) * 22;
+      const alto = l.alto + 40;
+      const suelta = Math.pow(0.04, dt);
+      for (const c of copos) {
+        const capa = capas[c.capa]!;
+        // Cae "vueltas" alturas completas por período: por eso cierra el bucle
+        const y = ((c.y0 + c.vueltas * f) % 1) * alto - 20 + c.oy;
+        const x =
+          c.x + viento * capa.viento + Math.sin(TAU * c.vaivenes * f + c.fase) * c.amp + c.ox;
+
+        // El mouse aparta los copos cercanos; luego vuelven solos
+        if (l.puntero && capa.viento > 0.8) {
+          const dx = x - l.puntero.x;
+          const dy = y - l.puntero.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < 9000) {
             const fuerza = (1 - d2 / 9000) * 160 * dt;
             const d = Math.sqrt(d2) || 1;
-            f.x += (dx / d) * fuerza;
-            f.y += (dy / d) * fuerza * 0.5;
+            c.ox += (dx / d) * fuerza;
+            c.oy += (dy / d) * fuerza * 0.5;
           }
         }
-        if (f.y > l.alto + 20 || f.x < -40 || f.x > l.ancho + 40)
-          Object.assign(f, nuevo(l, f.capa, true));
+        c.ox *= suelta;
+        c.oy *= suelta;
 
-        const tam = f.r * 2;
-        ctx.globalAlpha = c.opacidad;
-        if (c.cristal) {
+        const tam = c.r * 2;
+        ctx.globalAlpha = capa.opacidad;
+        if (capa.cristal) {
           ctx.save();
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.giro);
-          ctx.drawImage(sprites.cristal, -f.r, -f.r, tam, tam);
+          ctx.translate(x, y);
+          ctx.rotate(c.fase + TAU * c.giros * f);
+          ctx.drawImage(sprites.cristal, -c.r, -c.r, tam, tam);
           ctx.restore();
         } else {
-          ctx.drawImage(sprites.punto, f.x - f.r, f.y - f.r, tam, tam);
+          ctx.drawImage(sprites.punto, x - c.r, y - c.r, tam, tam);
         }
       }
       ctx.globalAlpha = 1;

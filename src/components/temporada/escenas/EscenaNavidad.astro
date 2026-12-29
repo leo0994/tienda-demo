@@ -57,7 +57,7 @@ const pinos = [
 ];
 ---
 
-<div class="escena" aria-hidden="true">
+<div class="escena escena--ventana" aria-hidden="true">
   <div class="capa cielo">
     {estrellas.map((s) => (
       <span
@@ -143,7 +143,7 @@ const pinos = [
     ))}
   </div>
 
-  <svg class="capa arbol-navidad" viewBox="0 0 320 360">
+  <svg class="capa arbol-navidad" viewBox="0 0 320 360" preserveAspectRatio="xMidYMax meet">
     <defs>
       <filter id="brillo-luz" x="-100%" y="-100%" width="300%" height="300%">
         <feGaussianBlur stdDeviation="3"></feGaussianBlur>
@@ -252,6 +252,9 @@ const pinos = [
   import { crearNieve } from '@/lib/escenas/nieve';
   import { montarEfecto, vivificarBanner } from '@/lib/escenas/motor';
 
+  /** Todo en la escena dura 12 s o una fracción exacta: bucle perfecto. */
+  const PERIODO = 12;
+
   for (const lienzo of document.querySelectorAll<HTMLCanvasElement>('[data-nieve]')) {
     const frente = lienzo.dataset.nieve === 'frente';
     const efecto = crearNieve(
@@ -260,17 +263,19 @@ const pinos = [
             {
               densidad: 0.07,
               tamano: [7, 12],
-              velocidad: [38, 60],
+              vueltas: [2, 2],
               opacidad: 0.85,
               cristal: true,
               viento: 1.2,
             },
           ]
         : [
-            { densidad: 0.9, tamano: [1, 2], velocidad: [10, 18], opacidad: 0.45, viento: 0.4 },
-            { densidad: 0.45, tamano: [2, 3.6], velocidad: [20, 34], opacidad: 0.7, viento: 0.7 },
+            { densidad: 0.9, tamano: [1, 2], vueltas: [1, 1], opacidad: 0.45, viento: 0.4 },
+            { densidad: 0.45, tamano: [2, 3.6], vueltas: [1, 2], opacidad: 0.7, viento: 0.7 },
           ],
+      PERIODO,
     );
+    // Período de 12 s: toda la escena se repite igual cada 12 s
     montarEfecto(lienzo, efecto);
     const banner = lienzo.closest<HTMLElement>('.banner-tema');
     if (banner) vivificarBanner(banner);
@@ -323,9 +328,9 @@ const pinos = [
   }
   .luna {
     position: absolute;
-    left: 56%;
-    top: 9%;
-    width: clamp(60px, 9cqw, 110px);
+    left: 12%;
+    top: 10%;
+    width: clamp(60px, 18cqw, 110px);
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #fffbe9, #f3e6bf 60%, #e3d2a1);
@@ -420,10 +425,10 @@ const pinos = [
   /* 5. Árbol */
   .arbol-navidad {
     z-index: 2;
-    right: 4%;
+    right: 8%;
     bottom: 0;
-    height: 96%;
-    max-width: 46%;
+    height: 94%;
+    max-width: 78%;
     overflow: visible;
     translate: calc(var(--px) * -14px) calc(var(--py) * -6px);
   }
@@ -509,17 +514,8 @@ const pinos = [
 
   @media (max-width: 767px) {
     .arbol-navidad {
-      height: 56%;
-      max-width: 62%;
-      right: 0;
-    }
-    .luna {
-      left: auto;
-      right: 8%;
-      top: 6%;
-    }
-    .pinos {
-      display: none;
+      height: 96%;
+      right: 10%;
     }
   }
 
@@ -531,12 +527,12 @@ const pinos = [
 
     /* El trineo cruza cada 18 s: entra por la derecha y sale por la izquierda */
     .trineo-vuelo {
-      animation: nav-cruzar 18s linear infinite;
-      animation-delay: 2.5s;
+      animation: nav-cruzar 12s linear infinite;
+      animation-delay: 1.5s;
     }
     .trineo-arco {
-      animation: nav-arco 18s ease-in-out infinite;
-      animation-delay: 2.5s;
+      animation: nav-arco 12s ease-in-out infinite;
+      animation-delay: 1.5s;
     }
     .reno {
       animation: nav-galope 0.5s ease-in-out infinite alternate;
@@ -551,7 +547,7 @@ const pinos = [
       animation: nav-patas 0.5s ease-in-out infinite alternate-reverse;
     }
     .estela i {
-      animation: nav-estela 0.9s ease-out infinite;
+      animation: nav-estela 1s ease-out infinite;
     }
     .estela i:nth-child(2) {
       animation-delay: 0.12s;
@@ -587,19 +583,19 @@ const pinos = [
       animation-delay: calc(0.9s + var(--i) * 0.05s), calc(2s + var(--i) * 0.14s);
     }
     .esfera {
-      animation: nav-mecer 3.6s ease-in-out infinite;
+      animation: nav-mecer 4s ease-in-out infinite;
     }
     .estrella__rayos {
-      animation: nav-girar 14s linear infinite;
+      animation: nav-girar 12s linear infinite;
     }
     .estrella__halo {
-      animation: nav-halo 2.8s ease-in-out infinite;
+      animation: nav-halo 3s ease-in-out infinite;
     }
     .estrella__cuerpo {
-      animation: nav-estrella 2.8s ease-in-out infinite;
+      animation: nav-estrella 3s ease-in-out infinite;
     }
     .destellos path {
-      animation: nav-destello 3.2s ease-in-out infinite;
+      animation: nav-destello 4s ease-in-out infinite;
     }
     .destellos path:nth-child(2) {
       animation-delay: -1.1s;
