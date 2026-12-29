@@ -24,6 +24,45 @@ export interface TarjetaEspecial {
   etiqueta?: TextoBilingue;
 }
 
+/** Lo que la administración puede cambiar de cada tema (Panel → Temas). */
+export const CAMPOS_EDITABLES = ['barra', 'titulo', 'subtitulo', 'boton'] as const;
+export type CampoEditable = (typeof CAMPOS_EDITABLES)[number];
+export type TextosTemporada = Record<CampoEditable, { es: string; en: string }>;
+
+/** Largo máximo de cada texto, para que el banner no se rompa. */
+export const LARGO_MAXIMO: Record<CampoEditable, number> = {
+  barra: 70,
+  titulo: 40,
+  subtitulo: 90,
+  boton: 32,
+};
+
+export type ErrorTextos = Partial<Record<`${CampoEditable}.${'es' | 'en'}`, 'vacio' | 'largo'>>;
+
+/** Revisa los textos editados: los dos idiomas llenos y sin pasarse de largo. */
+export function validarTextosTemporada(t: TextosTemporada): ErrorTextos {
+  const errores: ErrorTextos = {};
+  for (const campo of CAMPOS_EDITABLES) {
+    for (const idioma of ['es', 'en'] as const) {
+      const valor = t[campo]?.[idioma]?.trim() ?? '';
+      if (!valor) errores[`${campo}.${idioma}`] = 'vacio';
+      else if (valor.length > LARGO_MAXIMO[campo]) errores[`${campo}.${idioma}`] = 'largo';
+    }
+  }
+  return errores;
+}
+
+/** Los textos originales de un tema, listos para editar. */
+export function textosDe(c: ContenidoTemporada): TextosTemporada {
+  const par = (x: TextoBilingue) => ({ es: x.es, en: x.en ?? x.es });
+  return {
+    barra: par(c.barra),
+    titulo: par(c.titulo),
+    subtitulo: par(c.subtitulo),
+    boton: par(c.boton),
+  };
+}
+
 export interface ContenidoTemporada {
   barra: TextoBilingue;
   etiqueta: TextoBilingue;

@@ -86,24 +86,30 @@ const temas = orden.map((id) => {
               <span class="patrias__resto">
                 {t('temporada.patrias.mes')}
                 <br />
-                {tx(c.titulo)}
+                <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
               </span>
             </h1>
           ) : (
             <h1 id={`banner-${id}`} class="banner-tema__titulo">
-              {tx(c.titulo)}
+              <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
             </h1>
           )}
           {id === 'padre' ? (
             <p class="banner-tema__sub banner-tema__sub--padre">
               <span aria-hidden="true" />
-              {tx(c.subtitulo)}
+              <span data-texto-temporada={`${id}.subtitulo`}>{tx(c.subtitulo)}</span>
             </p>
           ) : (
-            <p class="banner-tema__sub">{tx(c.subtitulo)}</p>
+            <p class="banner-tema__sub" data-texto-temporada={`${id}.subtitulo`}>
+              {tx(c.subtitulo)}
+            </p>
           )}
           <div class="banner-tema__acciones">
-            <a class="boton-principal-grande banner-tema__boton" href={enlace}>
+            <a
+              class="boton-principal-grande banner-tema__boton"
+              href={enlace}
+              data-texto-temporada={`${id}.boton`}
+            >
               {tx(c.boton)}
             </a>
             {c.cuenta?.conHoras && (
@@ -174,6 +180,13 @@ const temas = orden.map((id) => {
 ))}
 
 <script>
+  // Textos editados en Panel → Temas (solo si el visitante entró a la demo)
+  if (localStorage.getItem('demoActiva') === 'si') {
+    void import('@/lib/ajustesEnVivo')
+      .then((m) => m.escucharBurbuja())
+      .then(() => import('@/lib/temporadasEnVivo'));
+  }
+
   // Tarjetas que se inclinan hacia el mouse, con un reflejo que lo sigue
   if (
     matchMedia('(pointer: fine)').matches &&

@@ -81,7 +81,7 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
           <span data-sin-temporada>{t('barra.horario')}</span>
           {Object.entries(contenidoTemporadas).map(([tema, c]) => (
             <span data-solo-temporada={tema} class="barra-promo">
-              <strong>{textoEn(c.barra, idioma)}</strong>
+              <strong data-texto-temporada={`${tema}.barra`}>{textoEn(c.barra, idioma)}</strong>
               <a href={`/${idioma}/tienda/#ofertas`}>{t('temporada.verPromos')}</a>
             </span>
           ))}

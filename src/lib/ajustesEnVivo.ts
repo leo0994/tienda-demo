@@ -8,6 +8,7 @@
  */
 import { signal } from '@preact/signals';
 import { conAjustes, type Ajustes } from '@/lib/ajustes';
+import type { TextosTemporada } from '@/datos/temporadas';
 import type { Producto, Seccion } from '@/lib/modelo';
 
 export const CLAVE_DEMO_ACTIVA = 'demoActiva';
@@ -15,6 +16,8 @@ export const CLAVE_DEMO_ACTIVA = 'demoActiva';
 export const ajustes = signal<Ajustes>(new Map());
 /** Secciones editadas por el visitante en la demo. */
 export const ajustesSecciones = signal<ReadonlyMap<string, Seccion>>(new Map());
+/** Textos de los temas de temporada editados por el visitante en la demo. */
+export const ajustesTemporadas = signal<ReadonlyMap<string, TextosTemporada>>(new Map());
 
 /** El producto como lo ve este visitante. Leerlo en un componente lo suscribe. */
 export function productoVisible(producto: Producto): Producto {
@@ -37,6 +40,7 @@ export async function escucharBurbuja(): Promise<void> {
     if (!usuario) {
       ajustes.value = new Map();
       ajustesSecciones.value = new Map();
+      ajustesTemporadas.value = new Map();
       return;
     }
     dejar.push(
@@ -51,6 +55,15 @@ export async function escucharBurbuja(): Promise<void> {
         collection(db, 'demoSesiones', usuario.uid, 'secciones'),
         (foto) => {
           ajustesSecciones.value = new Map(foto.docs.map((d) => [d.id, d.data() as Seccion]));
+        },
+        () => undefined,
+      ),
+      onSnapshot(
+        collection(db, 'demoSesiones', usuario.uid, 'temporadas'),
+        (foto) => {
+          ajustesTemporadas.value = new Map(
+            foto.docs.map((d) => [d.id, d.data() as TextosTemporada]),
+          );
         },
         () => undefined,
       ),
@@ -116,4 +129,36 @@ export async function restaurarSeccion(id: string): Promise<void> {
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error('sin_sesion');
   await deleteDoc(doc(db, 'demoSesiones', uid, 'secciones', id));
+}
+
+/**
+ * Guarda los textos de un tema. En la demo van a la burbuja del
+ * visitante; en una tienda real, a temporadas/{tema} (solo el admin real).
+ */
+export async function guardarTemporada(
+  tema: string,
+  textos: TextosTemporada,
+  modoDemo: boolean,
+): Promise<void> {
+  const [{ doc, setDoc }, { auth, db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('@/lib/firebase'),
+  ]);
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('sin_sesion');
+  const ruta = modoDemo
+    ? doc(db, 'demoSesiones', uid, 'temporadas', tema)
+    : doc(db, 'temporadas', tema);
+  await setDoc(ruta, textos);
+}
+
+/** Vuelve a los textos originales del tema (borra la edición de la burbuja). */
+export async function restaurarTemporada(tema: string): Promise<void> {
+  const [{ deleteDoc, doc }, { auth, db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('@/lib/firebase'),
+  ]);
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('sin_sesion');
+  await deleteDoc(doc(db, 'demoSesiones', uid, 'temporadas', tema));
 }
