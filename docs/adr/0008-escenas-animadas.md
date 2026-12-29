@@ -1,6 +1,6 @@
 # ADR-0008: Escenas animadas de los temas
 
-- **Estado:** Aceptada
+- **Estado:** reemplazada por la [0009](0009-banners-de-video.md)
 - **Fecha:** 2026-12-28
 
 ## Contexto

@@ -1,0 +1,48 @@
+# Temas de temporada
+
+Cada tema es **un archivo** en `src/temas/`. De ahí salen el selector, el calendario, el panel, los colores, el banner y las colecciones.
+
+## Agregar un tema
+
+1. Copiá un archivo parecido, por ejemplo `src/temas/verano.ts`, y cambiale el `id`.
+2. Agregalo a la lista de `src/temas/registro.ts`.
+3. Poné su nombre en español e inglés en `src/i18n/ui.ts` (`temporada.mi-tema`).
+4. Poné sus cinco archivos en `public/temas/` (ver abajo).
+5. Corré `npm test`: revisa contraste, productos, textos, nombres y que existan los archivos.
+
+## Qué define cada archivo
+
+| Campo        | Qué controla                                                         |
+| ------------ | -------------------------------------------------------------------- |
+| `calendario` | Fechas fijas, móviles (Pascua, Día del Padre, Black Friday) o a mano |
+| `prioridad`  | Quién gana si dos temas coinciden                                    |
+| `paleta`     | Colores claros y oscuros ([cómo elegirlos](paletas.md))              |
+| `letra`      | Tipografía de los títulos                                            |
+| `forma`      | Qué tan redondas son las tarjetas y los botones                      |
+| `icono`      | Ícono de la barra de promos y del banner                             |
+| `cinta`      | Cinta de color sobre el encabezado                                   |
+| `contenido`  | Textos, sección especial, cuenta regresiva y colección de productos  |
+
+## Archivos del banner
+
+| Archivo                            | Uso                                            |
+| ---------------------------------- | ---------------------------------------------- |
+| `public/temas/<id>.webp`           | Imagen de respaldo: el primer cuadro del video |
+| `public/temas/<id>.webm` y `.mp4`  | Computadora y tablet, 1440 × 608               |
+| `public/temas/<id>-movil.webm/mp4` | Celular, 720 px de ancho                       |
+
+Lo importante va en la **mitad derecha**: la izquierda la ocupa el texto. Para usar un video filmado o hecho con IA, exportalo sin sonido, de 8 a 15 s, que empiece y termine igual, y reemplazá los archivos. Antes revisá que la licencia permita uso comercial.
+
+## Volver a producir un video
+
+```bash
+cd scripts/videos
+pip install bpy numpy opencv-python-headless OpenEXR   # y ffmpeg instalado
+python3 producir.py navidad --render --foto            # modela y saca /tmp/cine/navidad.png
+python3 producir.py navidad --video ../../public/temas # anima y exporta
+```
+
+- `taller.py`: materiales, formas, luz y cámara.
+- `modelos.py`: objetos que se repiten (regalos, velas, copas, flores).
+- `escenas.py`: qué hay en cada escena.
+- `composiciones.py`: qué se mueve en cada una.
