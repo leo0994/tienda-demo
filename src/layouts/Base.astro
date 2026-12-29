@@ -1,6 +1,7 @@
 ---
 import Encabezado from '@/components/layout/Encabezado.astro';
 import type { AppDemo } from '@/lib/apps';
+import Paisaje from '@/components/layout/Paisaje.astro';
 import Pie from '@/components/layout/Pie.astro';
 import type { Idioma } from '@/i18n/ui';
 // Fuentes servidas desde el propio sitio (sin pedir nada a Google).
@@ -39,6 +40,7 @@ const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } 
 // tiempo entre una publicación y otra
 const anio = new Date().getFullYear();
 const rangos = calendario(anio - 1, anio + 4);
+const conAmbiente = app === 'cliente' || app === 'portada';
 ---
 
 <!doctype html>
@@ -47,7 +49,7 @@ const rangos = calendario(anio - 1, anio + 4);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={descripcion} />
-    <meta name="theme-color" content="#0d0907" />
+    <meta name="theme-color" content="#b8431a" />
     <!-- Demo en desarrollo: que no la indexen como una tienda real -->
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -59,10 +61,8 @@ const rangos = calendario(anio - 1, anio + 4);
     <script is:inline define:vars={{ rangos, temas, version: VERSION_VIDEOS }}>
       const raiz = document.documentElement;
       let elegido = null;
-      let animaciones = null;
       try {
         elegido = localStorage.getItem('temaDemo');
-        animaciones = localStorage.getItem('animaciones');
       } catch {
         // sin almacenamiento: se usa la fecha
       }
@@ -77,12 +77,6 @@ const rangos = calendario(anio - 1, anio + 4);
         temporada = rangos.find((r) => hoy >= r.desde && hoy <= r.hasta)?.tema ?? 'clasico';
       }
       raiz.dataset.temporada = temporada;
-      // Sin elección, manda el sistema: "reducir movimiento" o "ahorro de datos"
-      if (!animaciones) {
-        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        animaciones = quieto || navigator.connection?.saveData ? 'pausadas' : 'activas';
-      }
-      raiz.dataset.animaciones = animaciones;
       // La imagen del banner es lo primero que se ve: se pide de una vez
       if (/\/tienda\/?$/.test(location.pathname)) {
         const l = document.createElement('link');
@@ -105,11 +99,18 @@ const rangos = calendario(anio - 1, anio + 4);
     <Fragment set:html={`<style>${cssTemporadas()}</style>`} />
   </head>
   <body id="inicio">
+    {/* Lo que flota por toda la tienda; el panel y la moto se quedan sobrios */}
+    {conAmbiente && <canvas class="ambiente" data-ambiente aria-hidden="true" />}
     <Encabezado idioma={idioma} conVerDemo={conVerDemo} app={app} />
     <main>
       <slot />
     </main>
+    {conAmbiente && <Paisaje />}
     <Pie idioma={idioma} conWhatsApp={app === 'cliente'} />
+    <script>
+      const lienzo = document.querySelector<HTMLCanvasElement>('[data-ambiente]');
+      if (lienzo) void import('@/lib/ambiente').then((m) => m.iniciarAmbiente(lienzo));
+    </script>
     <script>
       // PWA: se puede instalar en el celular (public/sw.js)
       if ('serviceWorker' in navigator && import.meta.env.PROD) {

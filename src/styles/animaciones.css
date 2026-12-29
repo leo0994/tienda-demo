@@ -11,6 +11,14 @@
  * menos movimiento en su sistema ve la misma página, quieta.
  */
 
+/* Fuera de pantalla no se dibuja ni se anima: el cuadro ya tiene su tamaño */
+.tarjeta-producto__imagen,
+.tarjeta-seccion__circulo,
+.tarjeta-tema__foto,
+.paisaje {
+  content-visibility: auto;
+}
+
 /* La bolita que vuela al carrito (se crea desde animaciones.ts) */
 .bolita-carrito {
   position: fixed;
@@ -78,17 +86,54 @@
     animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  .tarjeta-producto__imagen svg,
   .tarjeta-producto__imagen img {
     transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .tarjeta-producto:hover .tarjeta-producto__imagen svg,
   .tarjeta-producto:hover .tarjeta-producto__imagen img {
     transform: scale(1.04);
   }
 
+  /* ── Los envases tienen vida propia ── */
+  .envase__cuerpo {
+    transform-origin: 100px 166px;
+  }
+  /* El reflejo baja por el vidrio y descansa: pathLength vale 100 */
+  .envase__brillo {
+    stroke-dasharray: 26 140;
+    animation: brillo 6s ease-in-out var(--desfase, 0s) infinite;
+  }
+  .envase__gas circle {
+    opacity: 0;
+    animation: gas 2.6s ease-out var(--desfase, 0s) infinite;
+  }
+  .envase__gas circle:nth-child(2) {
+    animation-delay: calc(var(--desfase, 0s) - 0.9s);
+  }
+  .envase__gas circle:nth-child(3) {
+    animation-delay: calc(var(--desfase, 0s) - 1.7s);
+  }
+  .envase__vapor path {
+    animation: vapor 3s ease-in-out var(--desfase, 0s) infinite;
+  }
+  .envase__vapor path:nth-child(2) {
+    animation-delay: calc(var(--desfase, 0s) - 1s);
+  }
+  .envase__vapor path:nth-child(3) {
+    animation-delay: calc(var(--desfase, 0s) - 2s);
+  }
+  :is(.tarjeta-producto, .tarjeta-tema):hover .envase__cuerpo {
+    animation: saludar 0.7s ease;
+  }
+  .tarjeta-seccion .envase__cuerpo {
+    animation: balancear 3.6s ease-in-out var(--desfase, 0s) infinite alternate;
+  }
+
   .tarjeta-seccion__circulo {
     transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  /* El contador del carrito salta al agregar (la key cambia en cada número) */
+  .boton-carrito__cantidad--salta {
+    animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
   .tarjeta-seccion:hover .tarjeta-seccion__circulo {
     transform: translateY(-3px);
@@ -120,6 +165,12 @@
   }
   dialog[open]::backdrop {
     animation: fundido 0.25s ease;
+  }
+
+  /* Las barras del resumen crecen desde abajo, una sola vez */
+  .barras__barra {
+    transform-origin: 50% 100%;
+    animation: crecer 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   /* ── Repartidor y panel: lo nuevo entra deslizándose ── */
@@ -180,6 +231,68 @@
   background: currentColor;
 }
 
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes brillo {
+  0% {
+    stroke-dashoffset: 28;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@keyframes gas {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+@keyframes vapor {
+  0%,
+  100% {
+    transform: translateY(6px);
+    opacity: 0.1;
+  }
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.55;
+  }
+}
+@keyframes saludar {
+  25% {
+    transform: rotate(-6deg);
+  }
+  55% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes balancear {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
 @keyframes vt-salir {
   to {
     opacity: 0;

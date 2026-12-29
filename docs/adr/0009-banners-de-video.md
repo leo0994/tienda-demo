@@ -36,6 +36,6 @@ Todo es función del tiempo con vueltas enteras: el último cuadro empalma con e
 ## Consecuencias
 
 - Solo se descarga el video del tema activo; en el celular, una versión de 720 px.
-- Con "reducir movimiento" o "ahorro de datos" se ve la imagen de respaldo y el video es opcional.
+- El video corre siempre. Con "reducir movimiento" o "ahorro de datos" queda la imagen de respaldo y no se descarga.
 - Los archivos suman varios MB al repositorio. Si crecen mucho, moverlos a un almacenamiento aparte.
 - Cambiar una escena pide correr Blender en una computadora; no pasa por el CI.

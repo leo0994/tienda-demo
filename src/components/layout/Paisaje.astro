@@ -1,0 +1,292 @@
+---
+/**
+ * La calle de la pulpería, sobre el pie: nubes, palmeras y la moto que
+ * pasa. Toma los colores del pie, así cambia con cada tema. Decorativo.
+ */
+---
+
+<div class="paisaje" aria-hidden="true">
+  <svg class="paisaje__cielo" viewBox="0 0 1440 170" preserveAspectRatio="xMidYMax slice">
+    <path
+      class="cerro cerro--lejos"
+      d="M0 112C140 58 250 52 380 92S620 40 780 78s260-52 400-14 180 20 260 4v102H0z"
+    ></path>
+    <path
+      class="cerro cerro--cerca"
+      d="M0 138c160-44 300-30 460-8s280-34 470-20 330 26 510-6v66H0z"
+    ></path>
+    <g class="palma" style="--x:210px">
+      <path d="M0 150C6 118 4 96 12 70" class="palma__tronco"></path>
+      <path
+        d="M12 70C-6 58-24 60-34 74M12 70C-2 48-20 42-34 46M12 70C14 48 4 36-6 30M12 70C24 48 40 42 54 50M12 70C30 60 46 64 54 78"
+        class="palma__hojas"
+      ></path>
+    </g>
+    <g class="palma palma--2" style="--x:1168px">
+      <path d="M0 150C-4 122 2 104-4 82" class="palma__tronco"></path>
+      <path
+        d="M-4 82c-18-12-34-8-42 6M-4 82c-12-22-30-26-42-20M-4 82c2-20-6-32-14-38M-4 82c14-20 30-24 42-16M-4 82c18-8 32-2 40 12"
+        class="palma__hojas"
+      ></path>
+    </g>
+    <g class="casa" transform="translate(300 84)">
+      <rect y="18" width="86" height="50" class="casa__pared"></rect>
+      <path d="M-8 20 43-6l51 26z" class="casa__techo"></path>
+      <rect x="14" y="32" width="18" height="18" class="ventana"></rect>
+      <rect x="50" y="32" width="20" height="36" class="casa__puerta"></rect>
+    </g>
+    <g class="pulperia" transform="translate(690 62)">
+      <rect width="150" height="90" class="casa__pared"></rect>
+      <rect x="-6" y="-8" width="162" height="10" class="casa__techo"></rect>
+      <rect x="14" y="46" width="62" height="28" class="ventana"></rect>
+      <rect x="94" y="42" width="34" height="48" class="casa__puerta"></rect>
+      <path d="M22 74V58h6v16M36 74V54h6v20M50 74V58h6v16M62 74V62h7v12" class="botellas"></path>
+      <g class="toldo">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <path
+            d={`M${3 + i * 18} 20h18v14a9 9 0 0 1-18 0z`}
+            class={i % 2 ? 'toldo__b' : 'toldo__a'}
+          />
+        ))}
+      </g>
+    </g>
+    <g class="casa" transform="translate(980 92)">
+      <rect y="10" width="74" height="50" class="casa__pared"></rect>
+      <path d="M-8 12 37-10l45 22z" class="casa__techo"></path>
+      <rect x="12" y="24" width="16" height="16" class="ventana ventana--2"></rect>
+      <rect x="46" y="24" width="16" height="16" class="ventana"></rect>
+    </g>
+  </svg>
+  <span class="nube nube--1"></span>
+  <span class="nube nube--2"></span>
+  <span class="calle"></span>
+  <svg class="moto" viewBox="0 0 74 54" width="74" height="54">
+    <g class="moto__cuerpo">
+      <rect x="4" y="12" width="22" height="19" rx="3" class="moto__caja"></rect>
+      <path d="M12 21h6M15 18v6" class="moto__signo"></path>
+      <path d="M12 38h30l8-15h-7" class="moto__marco"></path>
+      <path d="M48 22l10 20" class="moto__marco"></path>
+      <path d="M30 32c0-9 3-13 9-13l3 10 6-2" class="moto__chofer"></path>
+      <circle cx="38" cy="11" r="7" class="moto__casco"></circle>
+      <path d="M40 9h6v5h-5z" class="moto__visor"></path>
+    </g>
+    <g class="rueda" style="--cx:14px">
+      <circle cx="14" cy="43" r="8"></circle>
+      <path d="M14 36v14M7 43h14"></path>
+    </g>
+    <g class="rueda" style="--cx:58px">
+      <circle cx="58" cy="43" r="8"></circle>
+      <path d="M58 36v14M51 43h14"></path>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .paisaje {
+    position: relative;
+    height: 170px;
+    margin-top: var(--espacio-8);
+    overflow: hidden;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--cielo-1) 90%, transparent));
+  }
+  .paisaje__cielo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .cerro--lejos {
+    fill: color-mix(in srgb, #5aa57c 34%, var(--cielo-1));
+  }
+  .cerro--cerca {
+    fill: color-mix(in srgb, #3b8a63 62%, var(--cielo-1));
+  }
+  .casa__pared {
+    fill: color-mix(in srgb, var(--tema-acento-2) 22%, var(--superficie));
+  }
+  .casa__techo {
+    fill: var(--tema-acento);
+  }
+  .casa__puerta {
+    fill: color-mix(in srgb, var(--promo) 70%, #000);
+  }
+  .ventana {
+    fill: #ffd98a;
+  }
+  .botellas {
+    fill: color-mix(in srgb, var(--promo) 80%, #000);
+  }
+  .toldo__a {
+    fill: var(--tema-acento);
+  }
+  .toldo__b {
+    fill: #fff8ec;
+  }
+  .palma {
+    transform: translateX(var(--x));
+  }
+  .palma__tronco,
+  .palma__hojas {
+    fill: none;
+    stroke: #7a5236;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .palma__hojas {
+    stroke: #2f7d55;
+    stroke-width: 7;
+  }
+  .calle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 20px;
+    background: linear-gradient(90deg, #ffffff66 50%, transparent 50%) 0 9px / 44px 2px repeat-x
+      #2b2a2c;
+  }
+  .nube {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    width: 96px;
+    height: 22px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--superficie) 85%, transparent);
+  }
+  .nube::before {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 24px;
+    width: 40px;
+    height: 32px;
+    border-radius: 32px;
+    background: inherit;
+  }
+  .nube--2 {
+    top: 40px;
+    scale: 0.7;
+  }
+  .moto {
+    position: absolute;
+    bottom: 7px;
+    left: 0;
+    translate: 42vw 0;
+  }
+  .moto__caja {
+    fill: var(--tema-acento-2);
+  }
+  .moto__signo {
+    stroke: #1b1815;
+    stroke-width: 2;
+  }
+  .moto__marco {
+    fill: none;
+    stroke: var(--tema-acento);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moto__chofer {
+    fill: none;
+    stroke: #f7f1e4;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moto__casco {
+    fill: var(--tema-acento-2);
+  }
+  .moto__visor {
+    fill: #1b1815;
+  }
+  .rueda {
+    fill: #1b1815;
+    stroke: #d8d2c8;
+    stroke-width: 2;
+  }
+  @media (max-width: 767px) {
+    .paisaje {
+      height: 140px;
+      margin-top: var(--espacio-7);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .moto {
+      animation: pasar 16s linear infinite;
+    }
+    .moto__cuerpo {
+      animation: rebotar 0.45s ease-in-out infinite alternate;
+    }
+    .rueda {
+      transform-origin: var(--cx) 43px;
+      animation: rodar 0.7s linear infinite;
+    }
+    .nube {
+      animation: pasar 70s linear -30s infinite;
+    }
+    .nube--2 {
+      animation-duration: 95s;
+      animation-delay: -10s;
+    }
+    .palma__hojas {
+      transform-box: fill-box;
+      transform-origin: 50% 80%;
+      animation: mecer 4.5s ease-in-out infinite alternate;
+    }
+    .palma--2 .palma__hojas {
+      animation-delay: -2s;
+    }
+    .toldo path {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: toldo 2.6s ease-in-out infinite alternate;
+    }
+    .toldo path:nth-child(3n) {
+      animation-delay: -1s;
+    }
+    .toldo path:nth-child(3n + 1) {
+      animation-delay: -1.8s;
+    }
+    .ventana--2 {
+      animation: luz 9s steps(1) infinite;
+    }
+  }
+  @keyframes pasar {
+    from {
+      translate: -110px 0;
+    }
+    to {
+      translate: calc(100vw + 20px) 0;
+    }
+  }
+  @keyframes rebotar {
+    to {
+      transform: translateY(1.5px);
+    }
+  }
+  @keyframes rodar {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes mecer {
+    from {
+      transform: rotate(-4deg);
+    }
+    to {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes toldo {
+    to {
+      transform: scaleY(0.84);
+    }
+  }
+  @keyframes luz {
+    50% {
+      fill: #7d6a4c;
+    }
+  }
+</style>

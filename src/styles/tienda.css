@@ -175,8 +175,8 @@
   left: var(--espacio-3);
   padding: 0.1rem 0.5rem;
   border-radius: var(--radio-chico);
-  background: var(--boton-fondo);
-  color: var(--boton-texto);
+  background: var(--promo);
+  color: var(--sobre-promo);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -284,6 +284,29 @@
   font-size: 0.8125rem;
 }
 
+/* ── Franja de ofertas: el color de promo del tema, de lado a lado ── */
+.franja-ofertas {
+  position: relative;
+  margin-block: calc(var(--espacio-7) + 28px) 28px;
+  padding-block: var(--espacio-6);
+  background: var(--promo);
+  color: var(--sobre-promo);
+  overflow-x: clip; /* las olas miden el doble que la página */
+}
+.franja-ofertas .tarjeta-producto__nombre a {
+  color: inherit;
+}
+.franja-ofertas :is(.tarjeta-producto__pres, .precio__antes, .precio__desde) {
+  color: var(--sobre-promo);
+}
+.franja-ofertas .insignia-producto {
+  background: var(--promo);
+  color: var(--sobre-promo);
+}
+.franja-ofertas .boton-mas--elegir {
+  color: inherit;
+}
+
 /* ── Encabezados de bloque de la tienda ───────────────────── */
 .bloque {
   padding-block: var(--espacio-7) 0;
@@ -297,6 +320,19 @@
 }
 .bloque__cabecera h2 {
   font-size: clamp(1.375rem, 2.4vw, 1.625rem);
+}
+.bloque__cabecera h2::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin-top: var(--espacio-2);
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--tema-acento), var(--tema-acento-2));
+}
+.franja-ofertas .bloque__cabecera h2::after {
+  background: currentColor;
+  opacity: 0.7;
 }
 .bloque__cabecera a {
   color: var(--texto-secundario);
@@ -847,7 +883,6 @@ select,
   font-family: var(--fuente-titulos);
   font-size: 1.5rem;
   font-weight: 700;
-  text-transform: uppercase;
   float: left; /* para que el legend quede dentro del borde */
   width: 100%;
 }
@@ -1207,9 +1242,22 @@ select,
 .panel__cifras div {
   min-width: 140px;
   padding: var(--espacio-3) var(--espacio-4);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
+  background: color-mix(in srgb, var(--cifra) 9%, var(--superficie));
+  border: 1px solid color-mix(in srgb, var(--cifra) 28%, var(--superficie));
   border-radius: var(--radio);
+}
+/* Un color por cifra: se ubican de un vistazo */
+.panel__cifras div:nth-child(4n + 1) {
+  --cifra: #0f7f83;
+}
+.panel__cifras div:nth-child(4n + 2) {
+  --cifra: #d9861f;
+}
+.panel__cifras div:nth-child(4n + 3) {
+  --cifra: #b8431a;
+}
+.panel__cifras div:nth-child(4n) {
+  --cifra: #3f8a4c;
 }
 .panel__cifras dt {
   color: var(--texto-secundario);
@@ -1641,9 +1689,12 @@ button.panel__aviso {
   font-weight: 400;
 }
 .chip-filtro--activo {
-  border-color: var(--negro);
-  background: var(--negro);
-  color: var(--marca);
+  border-color: var(--boton-fondo);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
+}
+.chip-filtro--activo span {
+  color: inherit;
 }
 .tabla-pedidos {
   width: 100%;
@@ -1666,7 +1717,6 @@ button.panel__aviso {
   color: var(--texto-secundario);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .tabla-pedidos td small {
   display: block;
@@ -1932,7 +1982,7 @@ button.panel__aviso {
   width: 100%;
   min-height: 2px;
   border-radius: 3px 3px 0 0;
-  background: var(--marca);
+  background: linear-gradient(var(--tema-acento-2), var(--tema-acento));
 }
 .barras__eje {
   display: flex;

@@ -111,7 +111,7 @@ test('ninguna página de la tienda llama a Firebase sin entrar a la demo', async
   expect(llamadas).toEqual([]);
 });
 
-test('el banner carga solo el video del tema activo y se puede pausar', async ({ page }) => {
+test('el banner carga solo el video del tema activo y corre siempre', async ({ page }) => {
   await comoMayorDeEdad(page);
   await page.addInitScript(() => localStorage.setItem('temaDemo', 'navidad'));
   const videos = new Set<string>();
@@ -129,22 +129,14 @@ test('el banner carga solo el video del tema activo y se puede pausar', async ({
     true,
     false,
   ]);
-
-  await page.getByRole('button', { name: 'Pausar animaciones' }).click();
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  // La elección se recuerda: al volver ni siquiera se descarga
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Reproducir animaciones' })).toBeVisible();
-  await expect(video).toHaveCount(0);
 });
 
-test('con "reducir movimiento" queda la imagen y el video es opcional', async ({ page }) => {
+test('con "reducir movimiento" queda la imagen y no se baja el video', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await comoMayorDeEdad(page);
   await page.goto('/es/tienda/');
   await expect(page.locator('.fondo-video video')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Reproducir animaciones' }).click();
-  await expect(page.locator('.fondo-video video')).toHaveCount(1);
+  await expect(page.locator('[data-ambiente]')).toBeHidden();
 });
 
 test('cambiar de tema cambia título, colección y video sin recargar', async ({ page }) => {

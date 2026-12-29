@@ -57,7 +57,7 @@ const temas = definiciones.map(({ id, calendario }) => {
 {temas.map(({ id, c, enlace, tarjetas, porPartidos }) => (
   <div class="temporada" data-solo-temporada={id}>
     <section class="banner-cine" aria-labelledby={`banner-${id}`}>
-      <FondoVideo tema={id} idioma={idioma} />
+      <FondoVideo tema={id} />
       <div class="contenedor banner-cine__fila">
         <div class="banner-cine__texto">
           <p class="banner-cine__etiqueta">

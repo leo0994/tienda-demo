@@ -66,6 +66,14 @@ export interface ContenidoTemporada {
   cuenta?: { mes: number; dia: number; texto: TextoBilingue; conHoras?: boolean };
 }
 
+/** Lo que flota despacio por toda la tienda (src/lib/ambiente.ts). */
+export interface Ambiente {
+  forma: 'copo' | 'hoja' | 'papelillo' | 'corazon' | 'petalo' | 'brasa' | 'burbuja' | 'destello';
+  /** Sube en vez de caer (burbujas, brasas, corazones). */
+  sube?: boolean;
+  colores: readonly string[];
+}
+
 export interface DefinicionTema {
   id: string;
   /** Si dos temas coinciden en una fecha, gana el de mayor prioridad. */
@@ -85,6 +93,7 @@ export interface DefinicionTema {
   forma: { radio: number; boton: number };
   /** Qué parte del alto del video se ve cuando el banner lo recorta (0% arriba, 100% abajo). */
   encuadre?: string;
+  ambiente: Ambiente;
   /** Trazos del ícono, sobre una grilla de 24. */
   icono: string;
   contenido: ContenidoTemporada;

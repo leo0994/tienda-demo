@@ -25,7 +25,9 @@ export default function BotonCarrito({ idioma }: { idioma: Idioma }) {
       </svg>
       <span class="boton-carrito__texto">{t('tienda.carrito')}</span>
       <span class="boton-carrito__cantidad" aria-live="polite">
-        {n}
+        <span key={n} class={n > 0 ? 'boton-carrito__cantidad--salta' : undefined}>
+          {n}
+        </span>
       </span>
     </a>
   );

@@ -37,18 +37,19 @@ Astro (islas en Preact) · Firebase Authentication (solo Google; roles `admin` y
 
 ## Diseño
 
-Minimalista: el producto manda. Tokens por defecto (`src/styles/tokens.css`):
+Con color y movimiento, pero ordenado: el producto manda. Tokens por defecto (`src/styles/tokens.css`):
 
-| Token            | Claro                        | Oscuro           |
-| ---------------- | ---------------------------- | ---------------- |
-| Fondo            | `#FBFAF8`                    | `#13110F`        |
-| Superficie       | `#FFFFFF`                    | `#1B1917`        |
-| Texto            | `#1B1815`                    | `#F4F1EC`        |
-| Texto secundario | `#67615A`                    | `#A9A29A`        |
-| Botón principal  | tinta `#1B1815`              | dorado `#C2A35A` |
-| Color de marca   | `#C2A35A` (texto: `#7A5F22`) | `#C2A35A`        |
+| Token            | Claro                        | Oscuro    |
+| ---------------- | ---------------------------- | --------- |
+| Fondo            | `#FFFAF3`                    | `#1A100B` |
+| Texto            | `#2A1A12`                    | `#FBF3EA` |
+| Botones y acento | terracota `#B8431A`          | `#F08A4B` |
+| Promos           | turquesa `#0F6B6E`           | `#146E71` |
+| Marca            | `#C2A35A` (texto: `#7A5F22`) | `#D3B36A` |
+| Pie              | turquesa profundo `#0D4347`  | igual     |
 
-- **Color:** fondos casi neutros. El dorado de marca es un acento y no cambia con los temas; el tema se nota en el banner, los botones y los detalles.
+- **Color:** el dorado de marca no cambia con los temas. Cada tema pinta fondos, botones, franja de ofertas y pie; cada sección tiene su color (`ImagenProducto`).
+- **Movimiento:** corre siempre, salvo con "reducir movimiento" del sistema. En la tienda hay ambiente (`src/lib/ambiente.ts`), envases con vida y paisaje en el pie; nada se mueve detrás de un texto. El panel y la app del repartidor quedan sobrios: solo animaciones que avisan algo.
 - **Letra:** Barlow en todo, sin mayúsculas sostenidas. Barlow Condensed solo en el nombre de la marca y el banner; cada tema puede cambiar la letra del banner.
 - **Un solo botón sólido por zona.** En las tarjetas de producto, agregar es un botón redondo discreto.
 - **Filas completas:** 5 productos por fila en computadora; en pantallas chicas las filas sueltas se deslizan de lado.

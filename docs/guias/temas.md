@@ -19,6 +19,7 @@ Cada tema es **un archivo** en `src/temas/`. De ahí salen el selector, el calen
 | `paleta`     | Colores claros y oscuros ([cómo elegirlos](paletas.md))              |
 | `letra`      | Tipografía del título del banner                                     |
 | `forma`      | Qué tan redondas son las tarjetas y los botones                      |
+| `ambiente`   | Qué flota por toda la tienda y de qué colores                        |
 | `icono`      | Ícono de la barra de promos y del banner                             |
 | `contenido`  | Textos, sección especial, cuenta regresiva y colección de productos  |
 

@@ -33,20 +33,28 @@
   --radio-grande: 14px;
   --ancho-contenido: 1280px;
 
-  /* Modo claro (por defecto). El botón principal es tinta, no dorado:
-     sobre blanco se lee mejor y deja el dorado para la marca. */
-  --fondo: #fbfaf8;
+  /* Modo claro (por defecto): terracota para actuar, turquesa para las
+     promos y dorado para la marca, sobre un crema cálido */
+  --fondo: #fffaf3;
   --superficie: #ffffff;
-  --superficie-hundida: #f3f1ec;
-  --texto: #1b1815;
-  --texto-secundario: #67615a;
-  --borde: #e8e4dc;
+  --superficie-hundida: #faf0e2;
+  --texto: #2a1a12;
+  --texto-secundario: #6b594d;
+  --borde: #f0e2cf;
   --marca-texto: #7a5f22; /* dorado con contraste AA sobre claro */
-  /* Botones principales: los cambia cada tema de temporada (temas.css) */
-  --boton-fondo: #1b1815;
-  --boton-fondo-hover: #3a352f;
+  /* Botones y acentos: los cambia cada tema de temporada (src/temas) */
+  --boton-fondo: #b8431a;
+  --boton-fondo-hover: #983512;
   --boton-texto: #ffffff;
-  --sombra: 0 1px 2px rgb(27 24 21 / 5%), 0 8px 24px rgb(27 24 21 / 6%);
+  --tema-acento: #b8431a;
+  --tema-acento-2: #e0a32e;
+  --promo: #0f6b6e;
+  --sobre-promo: #ffffff;
+  --cielo-1: #ffe6c7;
+  --cielo-2: #fff3e0;
+  /* Cuánto color toma el fondo de cada producto (ImagenProducto) */
+  --tinte: 24%;
+  --sombra: 0 1px 2px rgb(74 40 20 / 7%), 0 8px 24px rgb(74 40 20 / 8%);
   color-scheme: light;
 }
 
@@ -54,35 +62,61 @@
    reutilizar un bloque: uno para la elección manual y otro para el
    modo del dispositivo cuando no hay elección. */
 :root[data-tema='oscuro'] {
-  --fondo: #13110f;
-  --superficie: #1b1917;
-  --superficie-hundida: #221f1c;
-  --texto: #f4f1ec;
-  --texto-secundario: #a9a29a;
-  --borde: #302c28;
-  --marca-texto: #c2a35a;
-  --boton-fondo: var(--marca);
-  --boton-fondo-hover: #d0b26b;
-  --boton-texto: var(--sobre-marca);
+  --fondo: #1a100b;
+  --superficie: #261810;
+  --superficie-hundida: #301f15;
+  --texto: #fbf3ea;
+  --texto-secundario: #cdb8a7;
+  --borde: #473225;
+  --marca-texto: #d3b36a;
+  --boton-fondo: #f08a4b;
+  --boton-fondo-hover: #f6a06a;
+  --boton-texto: #241208;
+  --tema-acento: #f08a4b;
+  --tema-acento-2: #e8b64a;
+  --promo: #146e71;
+  --sobre-promo: #ffffff;
+  --cielo-1: #3d2415;
+  --cielo-2: #24160d;
+  --tinte: 20%;
   --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
-    --fondo: #13110f;
-    --superficie: #1b1917;
-    --superficie-hundida: #221f1c;
-    --texto: #f4f1ec;
-    --texto-secundario: #a9a29a;
-    --borde: #302c28;
-    --marca-texto: #c2a35a;
-    --boton-fondo: var(--marca);
-    --boton-fondo-hover: #d0b26b;
-    --boton-texto: var(--sobre-marca);
+    --fondo: #1a100b;
+    --superficie: #261810;
+    --superficie-hundida: #301f15;
+    --texto: #fbf3ea;
+    --texto-secundario: #cdb8a7;
+    --borde: #473225;
+    --marca-texto: #d3b36a;
+    --boton-fondo: #f08a4b;
+    --boton-fondo-hover: #f6a06a;
+    --boton-texto: #241208;
+    --tema-acento: #f08a4b;
+    --tema-acento-2: #e8b64a;
+    --promo: #146e71;
+    --sobre-promo: #ffffff;
+    --cielo-1: #3d2415;
+    --cielo-2: #24160d;
+    --tinte: 20%;
     --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
     color-scheme: dark;
   }
+}
+
+/* Pie del clásico: turquesa profundo en los dos modos */
+.pie {
+  --fondo-pie: #0d4347;
+  --texto: #f7f1e4;
+  --texto-secundario: #bcd6d2;
+  --borde: #24606380;
+  --marca-texto: #e6c173;
+  --superficie: #14585c;
+  --tema-acento: #f0945a;
+  --tema-acento-2: #e8b64a;
 }
 
 *,

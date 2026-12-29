@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Más color: base terracota, turquesa y dorado, fondos con el tono de cada tema, un color por sección, franja de ofertas y pie a todo color. En el panel, un color por cifra.
+- Movimiento en toda la tienda: algo del tema flota detrás del contenido (nieve, corazones, papelillos, burbujas…) sin pasar por los textos; los envases brillan, burbujean o sueltan vapor; la moto recorre los pasos y pasa por la calle del pie.
+- Las animaciones corren siempre: se quitó el botón de pausa. Quien pidió "reducir movimiento" en su sistema ve todo quieto.
 - Portada nueva: la tienda en vivo con productos y precios reales, los 12 temas en miniatura para probarlos ahí mismo y cada app con un pedazo de su pantalla.
 - Rediseño minimalista de toda la app: encabezado de dos filas (antes cinco franjas), paleta neutra con el dorado como acento, títulos sin mayúsculas, tarjetas sin caja y un botón redondo para agregar.
 - Mejor uso del espacio: 5 productos por fila sin huecos, 7 secciones a lo ancho, pasos en una sola franja y filas que se deslizan en el celular.
@@ -22,7 +25,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Agregado
 
 - Los objetos de los banners ahora se mueven: copas que brindan, bola que rebota, rueda de carreta y % que giran, lámparas y bolas del árbol que se mecen, mariposa, ramo al viento, llamas que bailan y palomas. La cámara se desliza con profundidad y la zona del texto queda quieta.
-- Banners de video en bucle para los 12 temas, producidos con Blender (`scripts/videos`), con imagen de respaldo, versión para celular y botón para pausar las animaciones. Solo se descarga el del tema activo (ADR-0009).
+- Banners de video en bucle para los 12 temas, producidos con Blender (`scripts/videos`), con imagen de respaldo y versión para celular. Solo se descarga el del tema activo (ADR-0009).
 - Cinco temas nuevos: Año Nuevo, Semana Santa, Verano, Fútbol y Black Friday.
 - Registro de temas en `src/temas`: un archivo por tema con fechas, colores, letra, formas, ícono, textos y colección de productos.
 - El tema se elige con la fecha de Costa Rica y calcula solo las fechas que cambian (Semana Santa, Día del Padre, Black Friday).
