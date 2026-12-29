@@ -1,13 +1,13 @@
 ---
 /**
- * Escena del Día de la Madre. Capas:
- *  1. Pétalos que caen planeando (canvas); al tocar la escena se suelta
- *     un puñado.
- *  2. Dos ramos distintos a los lados (rosas, margaritas, tulipanes y
- *     lavanda, con papel y moño): los tallos crecen, las hojas se abren y
- *     cada flor florece; después se mecen con la brisa.
- *  3. Dos mariposas que revolotean alrededor del arco.
- *  4. Destellos suaves que aparecen y se apagan.
+ * Escena del Día de la Madre: un jardín alrededor del arco. Capas:
+ *  1. Rayos de luz suaves que respiran detrás del arco.
+ *  2. Dos ramos distintos, sembrados en un prado que va de lado a lado.
+ *     Los tallos van en un SVG y cada flor en el suyo: así cada una
+ *     cabecea a su ritmo moviendo una capa pequeña, sin repintar el ramo.
+ *  3. Una corona de flores que sigue el arco y se abre en ola.
+ *  4. Un colibrí que visita los dos ramos y tres mariposas.
+ *  5. Pétalos que caen (canvas) y destellos.
  */
 import Rosa from './Rosa.astro';
 
@@ -51,6 +51,9 @@ const ramos: Record<string, Flor[]> = {
   ],
 };
 const base = { x: 112, y: 330 };
+// Cada flor recibe un cuadro apenas más grande que ella (capa liviana)
+const radio = (f: Flor) =>
+  f.tipo === 'rosa' ? f.r * 1.4 : f.tipo === 'lavanda' ? 34 : f.tipo === 'hojas' ? 30 : f.r * 1.35;
 const armar = (lista: Flor[]) =>
   lista.map((f, i) => {
     const c1x = base.x + (f.x - base.x) * 0.1;
@@ -72,6 +75,32 @@ const armar = (lista: Flor[]) =>
       },
     };
   });
+// Corona del arco: el arco es media circunferencia del ancho del texto, así
+// que cada flor se ubica con seno y coseno sobre las medidas --tw de motor.ts
+const corona = Array.from({ length: 19 }, (_, i) => {
+  const a = Math.PI * (1.04 - (i / 18) * 1.08);
+  return {
+    i,
+    x: (0.5 + 0.522 * Math.cos(a)).toFixed(4),
+    y: (0.5 - 0.522 * Math.sin(a)).toFixed(4),
+    t: [34, 24, 28][i % 3],
+    tono: ['acento', 'blanca', 'honda', 'clara'][i % 4],
+  };
+});
+const prado = (paso: number, alto: number, semilla: number) =>
+  Array.from({ length: Math.round(1200 / paso) }, (_, i) => {
+    const x = i * paso + ((i * semilla) % 7);
+    const h = alto * (0.55 + ((i * semilla * 3) % 10) / 22);
+    const dx = ((i * semilla) % 11) - 5;
+    return `M${x} 80 Q${x + 1} ${80 - h * 0.6} ${x + dx} ${80 - h} Q${x + 5} ${80 - h * 0.5} ${x + 6} 80Z`;
+  }).join(' ');
+const florecitas = Array.from({ length: 30 }, (_, i) => ({
+  i,
+  x: (i * 3.4 + ((i * 7) % 3)).toFixed(1),
+  y: 6 + ((i * 11) % 26),
+  t: 11 + ((i * 5) % 9),
+  tono: ['acento', 'blanca', 'clara', 'honda'][i % 4],
+}));
 const destellos = [
   { x: 20, y: 30, d: 0 },
   { x: 78, y: 18, d: -1.4 },
@@ -82,7 +111,12 @@ const destellos = [
 ---
 
 <div class="escena escena--completa" aria-hidden="true">
+  <span class="rayos"></span>
   <canvas class="lienzo" data-petalos></canvas>
+
+  <svg class="prado prado--fondo" viewBox="0 0 1200 80" preserveAspectRatio="none">
+    <path d={prado(9, 72, 5)}></path>
+  </svg>
 
   {Object.entries(ramos).map(([lado, lista]) => (
     <div class={`capa ramo ramo--${lado}`}>
@@ -116,99 +150,94 @@ const destellos = [
           ))}
         </defs>
       </svg>
-      {[0, 1].map((n) => (
-        <svg class={`ramo__capa ramo__capa--${n}`} viewBox="0 0 220 360">
-          {armar(lista)
-            .filter((f) => (f.i < 5 ? 0 : 1) === n)
-            .map((f) => (
-              <g class={`flor-tallo tono--${f.tono}`} style={`--d:${f.d}s;--i:${f.i}`}>
-                <path class="tallo" d={f.tallo} pathLength="1" />
-                {f.tipo !== 'hojas' && f.tipo !== 'lavanda' && (
-                  <g transform={`translate(${f.hoja.x} ${f.hoja.y}) rotate(${f.hoja.giro})`}>
-                    <g class="hoja">
-                      <path
-                        d="M0 0 C10 -13 28 -12 38 0 C28 9 10 9 0 0Z"
-                        fill={`url(#hoja-${lado})`}
-                      />
-                      <path class="nervio" d="M2 0 H34" />
-                    </g>
-                  </g>
-                )}
-                <g class="flor" style={`transform-origin:${f.x}px ${f.y}px`}>
-                  {f.tipo === 'rosa' && (
-                    <>
-                      {[20, 140, 260].map((a) => (
-                        <path
-                          transform={`translate(${f.x} ${f.y}) rotate(${a})`}
-                          d={`M0 0 Q${f.r * 0.5} ${-f.r * 0.9} 0 ${-f.r * 1.35} Q${-f.r * 0.5} ${-f.r * 0.9} 0 0Z`}
-                          fill={`url(#hoja-${lado})`}
-                        />
-                      ))}
-                      <Rosa id={`rosa-${lado}-${f.i}`} x={f.x} y={f.y} r={f.r} />
-                    </>
-                  )}
-                  {f.petalos.map((a) => (
-                    <ellipse
-                      cx={f.x}
-                      cy={f.y - f.r * (f.tipo === 'margarita' ? 0.6 : 0.5)}
-                      rx={f.r * (f.tipo === 'margarita' ? 0.17 : 0.4)}
-                      ry={f.r * (f.tipo === 'margarita' ? 0.46 : 0.46)}
-                      fill={`url(#${f.tono === 'blanca' ? `blanca-${lado}` : `petalo-${lado}-${f.tono}`})`}
-                      transform={`rotate(${a} ${f.x} ${f.y})`}
-                    />
-                  ))}
-                  {f.petalos.length > 0 && (
-                    <circle cx={f.x} cy={f.y} r={f.r * 0.26} fill={`url(#centro-${lado})`} />
-                  )}
-                  {f.tipo === 'tulipan' && (
-                    <g
-                      transform={`translate(${f.x} ${f.y}) rotate(${f.angulo * 0.6}) scale(${f.r / 24})`}
-                    >
-                      <path
-                        d="M-7 14 C-24 4 -20 -18 -15 -28 C-6 -18 0 -4 0 16Z"
-                        fill={`url(#petalo-${lado}-${f.tono})`}
-                      />
-                      <path
-                        d="M7 14 C24 4 20 -18 15 -28 C6 -18 0 -4 0 16Z"
-                        fill={`url(#petalo-${lado}-${f.tono})`}
-                      />
-                      <path
-                        d="M0 17 C-14 8 -11 -18 0 -32 C11 -18 14 8 0 17Z"
-                        fill={`url(#petalo-${lado}-${f.tono})`}
-                      />
-                    </g>
-                  )}
-                  {f.tipo === 'lavanda' && (
-                    <g
-                      transform={`translate(${f.x} ${f.y}) rotate(${f.angulo * 0.7})`}
-                      class="lavanda"
-                    >
-                      {Array.from({ length: 13 }, (_, k) => (
-                        <ellipse
-                          cx={k === 0 ? 0 : k % 2 ? -4.5 : 4.5}
-                          cy={-22 + k * 4.4}
-                          rx={3.2 + k * 0.12}
-                          ry="4.6"
-                          transform={`rotate(${k === 0 ? 0 : k % 2 ? -28 : 28} ${k % 2 ? -4.5 : 4.5} ${-22 + k * 4.4})`}
-                        />
-                      ))}
-                    </g>
-                  )}
-                  {f.tipo === 'hojas' &&
-                    Array.from({ length: 9 }, (_, k) => (
-                      <g
-                        transform={`translate(${f.x} ${f.y}) rotate(${f.angulo * 0.6}) translate(0 ${k * 11 - 12}) rotate(${k === 0 ? 0 : k % 2 ? -62 : 62})`}
-                      >
-                        <path
-                          d="M0 0 C-8 -7 -7 -19 0 -24 C7 -19 8 -7 0 0Z"
-                          fill={`url(#hoja-${lado})`}
-                        />
-                      </g>
-                    ))}
+      <svg class="ramo__tallos" viewBox="0 0 220 360">
+        {armar(lista).map((f) => (
+          <g style={`--d:${f.d}s`}>
+            <path class="tallo" d={f.tallo} pathLength="1" />
+            {f.tipo !== 'hojas' && f.tipo !== 'lavanda' && (
+              <g transform={`translate(${f.hoja.x} ${f.hoja.y}) rotate(${f.hoja.giro})`}>
+                <g class="hoja">
+                  <path d="M0 0 C10 -13 28 -12 38 0 C28 9 10 9 0 0Z" fill={`url(#hoja-${lado})`} />
+                  <path class="nervio" d="M2 0 H34" />
                 </g>
               </g>
+            )}
+          </g>
+        ))}
+      </svg>
+      {armar(lista).map((f) => (
+        <div
+          class={`cabeza cabeza--${f.tipo}`}
+          style={`left:${(f.x / 2.2).toFixed(2)}%;top:${(f.y / 3.6).toFixed(2)}%;--d:${f.d}s;--i:${f.i};--t:${((radio(f) * 2) / 2.2).toFixed(2)}%`}
+        >
+          <svg
+            class={`flor tono--${f.tono}`}
+            viewBox={`${-radio(f)} ${-radio(f)} ${radio(f) * 2} ${radio(f) * 2}`}
+          >
+            {f.tipo === 'rosa' && (
+              <>
+                {[20, 140, 260].map((a) => (
+                  <path
+                    transform={`translate(0 0) rotate(${a})`}
+                    d={`M0 0 Q${f.r * 0.5} ${-f.r * 0.9} 0 ${-f.r * 1.35} Q${-f.r * 0.5} ${-f.r * 0.9} 0 0Z`}
+                    fill={`url(#hoja-${lado})`}
+                  />
+                ))}
+                <Rosa id={`rosa-${lado}-${f.i}`} x={0} y={0} r={f.r} />
+              </>
+            )}
+            {f.petalos.map((a) => (
+              <ellipse
+                cx={0}
+                cy={-f.r * (f.tipo === 'margarita' ? 0.6 : 0.5)}
+                rx={f.r * (f.tipo === 'margarita' ? 0.17 : 0.4)}
+                ry={f.r * (f.tipo === 'margarita' ? 0.46 : 0.46)}
+                fill={`url(#${f.tono === 'blanca' ? `blanca-${lado}` : `petalo-${lado}-${f.tono}`})`}
+                transform={`rotate(${a})`}
+              />
             ))}
-        </svg>
+            {f.petalos.length > 0 && (
+              <circle cx={0} cy={0} r={f.r * 0.26} fill={`url(#centro-${lado})`} />
+            )}
+            {f.tipo === 'tulipan' && (
+              <g transform={`translate(0 0) rotate(${f.angulo * 0.6}) scale(${f.r / 24})`}>
+                <path
+                  d="M-7 14 C-24 4 -20 -18 -15 -28 C-6 -18 0 -4 0 16Z"
+                  fill={`url(#petalo-${lado}-${f.tono})`}
+                />
+                <path
+                  d="M7 14 C24 4 20 -18 15 -28 C6 -18 0 -4 0 16Z"
+                  fill={`url(#petalo-${lado}-${f.tono})`}
+                />
+                <path
+                  d="M0 17 C-14 8 -11 -18 0 -32 C11 -18 14 8 0 17Z"
+                  fill={`url(#petalo-${lado}-${f.tono})`}
+                />
+              </g>
+            )}
+            {f.tipo === 'lavanda' && (
+              <g transform={`translate(0 0) rotate(${f.angulo * 0.7})`} class="lavanda">
+                {Array.from({ length: 13 }, (_, k) => (
+                  <ellipse
+                    cx={k === 0 ? 0 : k % 2 ? -4.5 : 4.5}
+                    cy={-22 + k * 4.4}
+                    rx={3.2 + k * 0.12}
+                    ry="4.6"
+                    transform={`rotate(${k === 0 ? 0 : k % 2 ? -28 : 28} ${k % 2 ? -4.5 : 4.5} ${-22 + k * 4.4})`}
+                  />
+                ))}
+              </g>
+            )}
+            {f.tipo === 'hojas' &&
+              Array.from({ length: 9 }, (_, k) => (
+                <g
+                  transform={`translate(0 0) rotate(${f.angulo * 0.6}) translate(0 ${k * 11 - 12}) rotate(${k === 0 ? 0 : k % 2 ? -62 : 62})`}
+                >
+                  <path d="M0 0 C-8 -7 -7 -19 0 -24 C7 -19 8 -7 0 0Z" fill={`url(#hoja-${lado})`} />
+                </g>
+              ))}
+          </svg>
+        </div>
       ))}
       <svg class="ramo__papel" viewBox="0 0 220 360">
         <!-- Papel del ramo y moño -->
@@ -226,22 +255,125 @@ const destellos = [
     </div>
   ))}
 
-  {[1, 2].map((n) => (
+  <!-- Corona del arco -->
+  <div class="corona">
+    {corona.map((c) => (
+      <span
+        class={`corona__flor tono--${c.tono}`}
+        style={`left:calc(var(--tw, 520px) * ${c.x});top:calc(var(--tw, 520px) * ${c.y});width:${c.t}px;--i:${c.i}`}
+      >
+        <svg viewBox="-20 -20 40 40">
+          <path
+            class="corona__hoja"
+            d="M0 0 C6 -12 18 -14 20 -20 C22 -8 14 2 0 0Z M0 0 C-8 8 -18 8 -21 15 C-20 2 -10 -4 0 0Z"
+          />
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse cx="0" cy="-8" rx="5.6" ry="7.6" transform={`rotate(${a})`} />
+          ))}
+          <circle r="3.4" class="corona__centro" />
+        </svg>
+      </span>
+    ))}
+  </div>
+
+  {[1, 2, 3].map((n) => (
     <div class={`mariposa mariposa--${n}`}>
-      <svg viewBox="0 0 60 50">
-        <g class="ala-m ala-m--izq">
-          <path d="M30 24 C20 2 2 4 4 18 C6 28 18 28 30 26Z" />
-          <path d="M30 27 C18 30 8 40 14 46 C20 50 28 40 30 30Z" />
-        </g>
-        <g class="ala-m ala-m--der">
-          <path d="M30 24 C40 2 58 4 56 18 C54 28 42 28 30 26Z" />
-          <path d="M30 27 C42 30 52 40 46 46 C40 50 32 40 30 30Z" />
-        </g>
-        <ellipse class="cuerpo-m" cx="30" cy="27" rx="2" ry="10" />
-        <path class="antenas" d="M29 18 Q26 10 22 8 M31 18 Q34 10 38 8" />
-      </svg>
+      <div class="mariposa__bamboleo">
+        {['izq', 'der'].map((lado) => (
+          <svg class={`ala-m ala-m--${lado}`} viewBox="0 0 30 50">
+            <path
+              class="ala-m__borde"
+              d="M30 24 C22 0 0 0 1 16 C2 27 14 29 30 26Z M30 27 C16 29 5 38 11 46 C18 52 28 41 30 30Z"
+            />
+            <path
+              class="ala-m__color"
+              d="M28 23 C20 4 4 4 5 15 C6 24 16 26 28 25Z M28 29 C18 31 10 38 14 43 C20 47 27 39 28 31Z"
+            />
+            <path
+              class="ala-m__luz"
+              d="M22 18 C17 9 9 8 9 14 C10 20 16 22 22 22Z M22 34 q-6 2 -6 6 q4 2 7 -3z"
+            />
+            <circle cx="4.500" cy="12" r="1.200" fill="#fff" />
+            <circle cx="6" cy="20" r="1" fill="#fff" />
+          </svg>
+        ))}
+        <svg class="cuerpo-m" viewBox="0 0 12 40">
+          <ellipse cx="6" cy="22" rx="2.200" ry="12" />
+          <path d="M5 11 Q3 4 1 3 M7 11 Q9 4 11 3" fill="none" stroke-width="1" />
+        </svg>
+      </div>
     </div>
   ))}
+
+  <!-- Colibrí: mira a la izquierda; las alas baten 8 veces por segundo -->
+  <div class="colibri">
+    <div class="colibri__flota">
+      <svg viewBox="0 0 120 90">
+        <defs>
+          <linearGradient id="plumas" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3fd39a"></stop>
+            <stop offset="0.6" stop-color="#12806f"></stop>
+            <stop offset="1" stop-color="#0b4f63"></stop>
+          </linearGradient>
+          <linearGradient id="garganta" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff4d8d"></stop>
+            <stop offset="1" stop-color="#b3246b"></stop>
+          </linearGradient>
+        </defs>
+        <g class="ala-colibri ala-colibri--atras">
+          <path
+            d="M62 42 C70 18 90 4 110 2 C104 22 88 40 68 48Z"
+            fill="#2c8f8a"
+            opacity="0.7"
+          ></path>
+        </g>
+        <path d="M80 56 C94 62 104 74 112 86 C98 82 86 74 74 64Z" fill="#0b4f63"></path>
+        <path d="M84 58 C98 58 110 64 119 72 C104 72 92 70 78 64Z" fill="#12806f"></path>
+        <path
+          d="M36 28 C46 22 56 28 60 36 C74 40 86 50 88 60 C76 68 54 66 46 54 C40 48 36 42 36 28Z"
+          fill="url(#plumas)"
+        ></path>
+        <path d="M42 46 C48 60 62 68 78 66 C66 72 48 66 42 46Z" fill="#f4efe2"></path>
+        <circle cx="42" cy="28" r="11" fill="url(#plumas)"></circle>
+        <path d="M33 33 C38 42 46 46 54 44 C50 36 44 33 33 33Z" fill="url(#garganta)"></path>
+        <path d="M33 27 Q16 27 1 33 Q17 31 33 31Z" fill="#2a2030"></path>
+        <circle cx="39" cy="25" r="2.400" fill="#14101a"></circle>
+        <circle cx="38.300" cy="24.200" r="0.800" fill="#fff"></circle>
+        <g class="ala-colibri">
+          <path
+            d="M56 42 C58 16 72 0 92 -8 C92 16 82 36 66 48Z"
+            fill="#7fe3c4"
+            opacity="0.85"
+          ></path>
+          <path
+            d="M60 40 C64 20 76 6 88 -2 M63 42 C70 26 80 16 89 8"
+            stroke="#12806f"
+            stroke-width="1.200"
+            fill="none"
+          ></path>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <svg class="prado prado--frente" viewBox="0 0 1200 80" preserveAspectRatio="none">
+    <path d={prado(7, 46, 3)}></path>
+  </svg>
+  <div class="florecitas">
+    {florecitas.map((f) => (
+      <svg
+        class={`tono--${f.tono}`}
+        viewBox="-10 -10 20 44"
+        style={`left:${f.x}%;bottom:${f.y - 14}px;width:${f.t}px;animation-delay:${(-f.i * 0.37).toFixed(2)}s`}
+      >
+        <path class="florecitas__tallo" d="M0 0 Q2 18 0 34" />
+        {[0, 72, 144, 216, 288].map((a) => (
+          <ellipse cx="0" cy="-5" rx="3.200" ry="4.600" transform={`rotate(${a})`} />
+        ))}
+        <circle r="2.200" class="corona__centro" />
+      </svg>
+    ))}
+  </div>
 
   <div class="capa destellos-madre">
     {destellos.map((s) => (
@@ -260,7 +392,7 @@ const destellos = [
     montarEfecto(
       lienzo,
       crearPetalos({
-        densidad: 0.16,
+        densidad: 0.2,
         colores: {
           oscuro: ['#e89ab4', '#f6c1d2', '#ffffff', '#d97a9b'],
           claro: ['#a83a62', '#e89ab4', '#f3b6c9', '#c45c82'],
@@ -316,8 +448,14 @@ const destellos = [
     height: 100%;
     overflow: visible;
   }
-  .ramo__capa {
+  .ramo {
     transform-origin: 51% 92%;
+  }
+  .cabeza {
+    position: absolute;
+    width: var(--t);
+    aspect-ratio: 1;
+    margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
   }
   .ramo--izq {
     left: 1%;
@@ -373,44 +511,159 @@ const destellos = [
     stroke: rgb(0 0 0 / 18%);
     stroke-width: 1;
   }
-  /* Mariposas */
-  .mariposa {
+  .tono--blanca {
+    --rosa: #fff4f8;
+  }
+  /* Rayos de luz que respiran. Del tamaño justo del banner: hacerlos girar
+     pedía una capa tres veces más grande y bajaba los cuadros por segundo */
+  .rayos {
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(
+      at 50% 58%,
+      color-mix(in srgb, var(--tema-acento) 15%, transparent) 0 7deg,
+      transparent 11deg 26deg,
+      color-mix(in srgb, var(--tema-acento) 15%, transparent) 30deg
+    );
+  }
+
+  /* Prado de lado a lado */
+  .prado {
+    position: absolute;
+    left: -1%;
+    bottom: -2px;
+    width: 102%;
+    transform-origin: bottom;
+  }
+  .prado--fondo {
+    height: 74px;
+    fill: color-mix(in srgb, var(--tallo) 42%, var(--tema-cielo-2));
+  }
+  .prado--frente {
+    z-index: 2;
+    height: 50px;
+    fill: color-mix(in srgb, var(--tallo) 72%, var(--tema-cielo-2));
+  }
+  .florecitas {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+  }
+  .florecitas svg {
+    position: absolute;
+    overflow: visible;
+    fill: var(--rosa);
+    transform-origin: 50% 100%;
+  }
+  .florecitas__tallo {
+    fill: none;
+    stroke: var(--tallo);
+    stroke-width: 1.6;
+  }
+
+  /* Corona del arco */
+  .corona {
     position: absolute;
     z-index: 2;
+    left: var(--tx, 0);
+    top: var(--ty, 0);
+  }
+  .corona__flor {
+    position: absolute;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+  .corona__flor svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: var(--rosa);
+    stroke: color-mix(in srgb, var(--rosa) 70%, #5a1030);
+    stroke-width: 0.6;
+  }
+  .corona__hoja {
+    fill: var(--tallo);
+    stroke: none;
+  }
+  .corona__centro {
+    fill: #f0b840;
+    stroke: none;
+  }
+
+  /* Colibrí */
+  .colibri {
+    position: absolute;
+    z-index: 3;
     left: 0;
     top: 0;
-    width: 58px;
-    translate: 20cqw 30cqh;
-    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 30%));
+    width: clamp(64px, 8.5cqw, 104px);
+    translate: 24cqw 24cqh;
   }
-  .mariposa svg {
+  .colibri svg {
     display: block;
     width: 100%;
     overflow: visible;
   }
-  .mariposa--1 path:not(.antenas) {
-    fill: var(--flor-acento);
+  .ala-colibri {
+    transform-box: view-box;
+    transform-origin: 62px 44px;
+  }
+
+  /* Mariposas */
+  .mariposa {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    width: 58px;
+    height: 48px;
+    translate: 20cqw 30cqh;
+    --ala: #ff8a3c;
+    --ala-luz: #ffd27a;
   }
   .mariposa--2 {
-    width: 46px;
+    scale: 0.8;
+    --ala: #5a8dff;
+    --ala-luz: #bfe0ff;
   }
-  .mariposa--2 path:not(.antenas) {
-    fill: var(--marca);
-  }
-  .ala-m path:last-child {
-    filter: brightness(0.85);
+  .mariposa--3 {
+    scale: 0.66;
+    --ala: var(--tema-acento);
+    --ala-luz: #fff;
   }
   .ala-m {
-    transform-box: view-box;
-    transform-origin: 30px 26px;
+    position: absolute;
+    top: 0;
+    width: 50%;
+    overflow: visible;
+  }
+  .ala-m--izq {
+    left: 0;
+    transform-origin: 100% 50%;
+  }
+  /* El ala derecha es la izquierda reflejada sobre el cuerpo */
+  .ala-m--der {
+    left: 0;
+    transform: scaleX(-1);
+    transform-origin: 100% 50%;
+  }
+  .ala-m__borde {
+    fill: #2a1626;
+  }
+  .ala-m__color {
+    fill: var(--ala);
+  }
+  .ala-m__luz {
+    fill: var(--ala-luz);
+    opacity: 0.8;
   }
   .cuerpo-m {
-    fill: #3a1f2b;
-  }
-  .antenas {
-    fill: none;
-    stroke: #3a1f2b;
-    stroke-width: 1.2;
+    position: absolute;
+    left: calc(50% - 6px);
+    top: 2px;
+    width: 12px;
+    fill: #2a1626;
+    stroke: #2a1626;
   }
 
   /* Destellos */
@@ -425,16 +678,27 @@ const destellos = [
   }
 
   @media (max-width: 767px) {
-    .mariposa {
-      width: 34px;
+    /* En el celular el arco va debajo de la escena */
+    .corona {
+      display: none;
+    }
+    .mariposa--1 {
+      scale: 0.7;
+    }
+    .mariposa--2 {
+      scale: 0.55;
+    }
+    .prado--fondo {
+      height: 62px;
     }
   }
 
   /* En pantallas anchas la escena ocupa todo el banner */
   @media (min-width: 768px) {
     .ramo {
-      height: 104%;
-      max-width: 25%;
+      bottom: 4px;
+      height: 96%;
+      max-width: 27%;
     }
   }
 
@@ -453,31 +717,66 @@ const destellos = [
       animation: mad-florecer 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
       animation-delay: var(--d);
     }
-    /* Después, la brisa mece el ramo en dos capas (fondo y frente) con
-       distinto ritmo. Se mueve la capa entera, no cada flor: así el
-       navegador no repinta las flores en cada cuadro. */
-    .ramo__capa {
+    /* Después, la brisa: el ramo entero se mece poquito y cada flor
+       cabecea a su ritmo. Son capas pequeñas que solo se giran. */
+    .ramo {
       animation: mad-brisa 6s ease-in-out infinite;
     }
-    .ramo__capa--1 {
-      animation-duration: 4s;
-      animation-delay: -1.4s;
+    .ramo--der {
+      animation-delay: -2.6s;
     }
-    .ramo--der .ramo__capa {
-      animation-direction: reverse;
+    .cabeza:not(.cabeza--hojas, .cabeza--lavanda) {
+      animation: mad-cabecear 4s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -0.73s);
+    }
+    .cabeza:not(.cabeza--hojas, .cabeza--lavanda):nth-child(2n) {
+      animation-duration: 3s;
+    }
+    .cabeza:not(.cabeza--hojas, .cabeza--lavanda):nth-child(3n) {
+      animation-duration: 6s;
+    }
+    .rayos {
+      animation: mad-rayos 6s ease-in-out infinite;
+    }
+    .prado--fondo {
+      animation: mad-viento 6s ease-in-out infinite;
+    }
+    .prado--frente {
+      animation: mad-viento 4s ease-in-out -1s infinite;
+    }
+    .florecitas svg {
+      animation: mad-mecer 3s ease-in-out infinite;
+    }
+    .corona__flor {
+      animation: mad-abrir 6s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.21s - 6s);
+    }
+    .colibri {
+      animation: mad-colibri 12s ease-in-out infinite;
+    }
+    .colibri__flota {
+      animation: mad-flotar 1s ease-in-out infinite;
+    }
+    .ala-colibri {
+      animation: mad-batir 0.125s ease-in-out infinite alternate;
     }
     .mariposa--1 {
       animation: mad-vuelo-1 12s ease-in-out infinite;
     }
     .mariposa--2 {
       animation: mad-vuelo-2 12s ease-in-out infinite;
-      animation-delay: -6s;
+    }
+    .mariposa--3 {
+      animation: mad-vuelo-3 12s ease-in-out infinite;
+    }
+    .mariposa__bamboleo {
+      animation: mad-flotar 0.75s ease-in-out infinite;
     }
     .ala-m--izq {
-      animation: mad-aleteo-izq 0.25s ease-in-out infinite alternate;
+      animation: mad-aleteo-izq 0.2s ease-in-out infinite alternate;
     }
     .ala-m--der {
-      animation: mad-aleteo-der 0.25s ease-in-out infinite alternate;
+      animation: mad-aleteo-der 0.2s ease-in-out infinite alternate;
     }
     .destellos-madre svg {
       animation: mad-destello 4s ease-in-out infinite;
@@ -507,64 +806,195 @@ const destellos = [
   @keyframes mad-brisa {
     0%,
     100% {
-      rotate: -1.5deg;
+      rotate: -1.6deg;
     }
     50% {
-      rotate: 2deg;
+      rotate: 1.8deg;
+    }
+  }
+  @keyframes mad-cabecear {
+    0%,
+    100% {
+      rotate: -9deg;
+      scale: 1;
+    }
+    50% {
+      rotate: 9deg;
+      scale: 1.07;
+    }
+  }
+  @keyframes mad-rayos {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  @keyframes mad-viento {
+    0%,
+    100% {
+      transform: skewX(-8deg);
+    }
+    50% {
+      transform: skewX(8deg);
+    }
+  }
+  @keyframes mad-mecer {
+    0%,
+    100% {
+      rotate: -10deg;
+    }
+    50% {
+      rotate: 10deg;
+    }
+  }
+  /* Se cierra a capullo y vuelve a abrir; con el retraso, la ola recorre
+     el arco de una punta a la otra */
+  @keyframes mad-abrir {
+    0%,
+    60%,
+    100% {
+      scale: 1;
+      rotate: 0deg;
+    }
+    22% {
+      scale: 0.38;
+      rotate: -70deg;
+    }
+    44% {
+      scale: 1.2;
+      rotate: 10deg;
+    }
+  }
+  /* Entra por la derecha, toma néctar en un ramo, salta por encima del
+     arco, visita el otro y se va hacia arriba */
+  @keyframes mad-colibri {
+    0% {
+      translate: 106cqw 6cqh;
+      rotate: 6deg;
+    }
+    10%,
+    24% {
+      translate: 89cqw 24cqh;
+      rotate: 0deg;
+    }
+    14% {
+      translate: 87.4cqw 25cqh;
+    }
+    18% {
+      translate: 89.4cqw 23cqh;
+    }
+    36% {
+      translate: 66cqw 3cqh;
+      rotate: -6deg;
+    }
+    46% {
+      translate: 40cqw 0.5cqh;
+      rotate: 4deg;
+    }
+    56%,
+    74% {
+      translate: 19.5cqw 24cqh;
+      rotate: 0deg;
+    }
+    61% {
+      translate: 17.8cqw 25cqh;
+    }
+    67% {
+      translate: 20cqw 40cqh;
+    }
+    88%,
+    100% {
+      translate: -12cqw -14cqh;
+      rotate: 10deg;
+    }
+  }
+  @keyframes mad-flotar {
+    50% {
+      translate: 0 -6px;
+    }
+  }
+  @keyframes mad-batir {
+    from {
+      transform: rotate(-16deg) scaleY(1);
+    }
+    to {
+      transform: rotate(38deg) scaleY(0.72);
     }
   }
   @keyframes mad-vuelo-1 {
     0%,
     100% {
-      translate: 14cqw 70cqh;
-      rotate: 10deg;
+      translate: 4cqw 60cqh;
+      rotate: 14deg;
     }
-    25% {
-      translate: 30cqw 18cqh;
-      rotate: -8deg;
+    20% {
+      translate: 13cqw 8cqh;
+      rotate: 24deg;
     }
-    50% {
-      translate: 62cqw 8cqh;
-      rotate: 12deg;
+    40% {
+      translate: 27cqw 4cqh;
+      rotate: 30deg;
     }
-    75% {
-      translate: 82cqw 52cqh;
-      rotate: -10deg;
+    65% {
+      translate: 22cqw 58cqh;
+      rotate: -16deg;
+    }
+    82% {
+      translate: 12cqw 76cqh;
+      rotate: -24deg;
     }
   }
   @keyframes mad-vuelo-2 {
     0%,
     100% {
-      translate: 84cqw 26cqh;
-      rotate: -10deg;
+      translate: 72cqw 12cqh;
+      rotate: 18deg;
+    }
+    25% {
+      translate: 90cqw 6cqh;
+      rotate: 26deg;
+    }
+    50% {
+      translate: 94cqw 58cqh;
+      rotate: 6deg;
+    }
+    75% {
+      translate: 74cqw 74cqh;
+      rotate: -22deg;
+    }
+  }
+  @keyframes mad-vuelo-3 {
+    0%,
+    100% {
+      translate: 24cqw 80cqh;
+      rotate: 16deg;
     }
     30% {
-      translate: 60cqw 70cqh;
+      translate: 46cqw 86cqh;
       rotate: 8deg;
     }
-    60% {
-      translate: 22cqw 40cqh;
-      rotate: -6deg;
+    50% {
+      translate: 70cqw 80cqh;
+      rotate: 20deg;
     }
-    80% {
-      translate: 40cqw 6cqh;
-      rotate: 10deg;
+    75% {
+      translate: 50cqw 88cqh;
+      rotate: -18deg;
     }
   }
   @keyframes mad-aleteo-izq {
     from {
-      scale: 1 1;
+      transform: scaleX(1);
     }
     to {
-      scale: 0.25 1;
+      transform: scaleX(0.22);
     }
   }
   @keyframes mad-aleteo-der {
     from {
-      scale: 1 1;
+      transform: scaleX(-1);
     }
     to {
-      scale: 0.25 1;
+      transform: scaleX(-0.22);
     }
   }
   @keyframes mad-destello {
