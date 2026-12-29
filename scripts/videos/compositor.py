@@ -413,6 +413,8 @@ class Escena:
             im = self.cuadro(k / N)
             if k == 0:
                 cv2.imwrite(f'{salida}/{self.n}.webp', im[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 78])
+                mini = cv2.resize(im[:, int(W * 0.36):], (288, 190), interpolation=cv2.INTER_AREA)
+                cv2.imwrite(f'{salida}/{self.n}-mini.webp', mini[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 76])
             p.stdin.write(im.tobytes())
         p.stdin.close()
         p.wait()

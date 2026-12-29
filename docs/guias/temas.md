@@ -7,7 +7,7 @@ Cada tema es **un archivo** en `src/temas/`. De ahí salen el selector, el calen
 1. Copiá un archivo parecido, por ejemplo `src/temas/verano.ts`, y cambiale el `id`.
 2. Agregalo a la lista de `src/temas/registro.ts`.
 3. Poné su nombre en español e inglés en `src/i18n/ui.ts` (`temporada.mi-tema`).
-4. Poné sus cinco archivos en `public/temas/` (ver abajo).
+4. Poné sus seis archivos en `public/temas/` (ver abajo).
 5. Corré `npm test`: revisa contraste, productos, textos, nombres y que existan los archivos.
 
 ## Qué define cada archivo
@@ -33,6 +33,7 @@ Usá el nombre del evento, no el de los equipos: los nombres y escudos de los cl
 | Archivo                            | Uso                                            |
 | ---------------------------------- | ---------------------------------------------- |
 | `public/temas/<id>.webp`           | Imagen de respaldo: el primer cuadro del video |
+| `public/temas/<id>-mini.webp`      | Miniatura para las listas de temas, 288 px     |
 | `public/temas/<id>.webm` y `.mp4`  | Computadora y tablet, 1440 × 608               |
 | `public/temas/<id>-movil.webm/mp4` | Celular, 720 px de ancho                       |
 

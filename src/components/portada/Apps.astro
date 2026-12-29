@@ -1,10 +1,16 @@
 ---
-/** Las 3 apps como tarjetas, con lo que se puede probar en cada una. */
-import Boton from '@/components/ui/Boton.astro';
+/**
+ * Las 3 apps, cada una con un pedazo de su pantalla. Toda la tarjeta es el
+ * enlace; al tocarla se inicia la sesión de la demo (ver ModalDemo).
+ */
+import MapaMini from './MapaMini.astro';
+import ImagenProducto from '@/components/tienda/ImagenProducto';
 import Icono from '@/components/ui/Icono.astro';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
-import { usarTraducciones } from '@/i18n/utils';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
 import { apps } from '@/lib/apps';
+import { destacados } from '@/lib/catalogo';
+import { formatoColones, precioFinal } from '@/lib/modelo';
 
 interface Props {
   idioma: Idioma;
@@ -12,36 +18,87 @@ interface Props {
 const { idioma } = Astro.props;
 const t = usarTraducciones(idioma);
 const clave = (texto: string) => texto as ClaveUI;
+// Productos de una sola presentación: se agregan con un toque
+const productos = destacados(10)
+  .filter((p) => p.presentaciones.length === 1)
+  .slice(0, 2);
+// Pedidos inventados, solo para ilustrar
+const pedidos = [
+  { numero: 1043, nombre: 'Marco', n: 5, total: 21_400, estado: 'pendiente' },
+  { numero: 1042, nombre: 'Ana', n: 3, total: 14_200, estado: 'en_camino' },
+  { numero: 1041, nombre: 'Lucía', n: 2, total: 6_900, estado: 'entregado' },
+];
 ---
 
 <section class="apps" id="apps">
   <div class="contenedor">
-    <header class="encabezado-seccion">
-      <h2>{t('apps.titulo')}</h2>
-      <p>{t('apps.texto')}</p>
-    </header>
+    <h2>{t('apps.titulo')}</h2>
+    <p class="apps__texto">{t('apps.texto')}</p>
 
     <ul class="apps__lista" role="list">
       {apps.map((app) => (
         <li class="app">
-          <div class="app__icono">
-            <Icono nombre={app.icono} tamano={30} />
+          <div class="vista" aria-hidden="true">
+            {app.id === 'cliente' && (
+              <div class="vista__productos">
+                {productos.map((p, i) => (
+                  <div class="tarjeta">
+                    <ImagenProducto producto={p} alt="" />
+                    <span class="tarjeta__nombre">{textoEn(p.nombre, idioma)}</span>
+                    <span class="tarjeta__pie">
+                      <b>{formatoColones(precioFinal(p.presentaciones[0]!), idioma)}</b>
+                      <span class:list={['tarjeta__mas', { 'tarjeta__mas--listo': i === 0 }]}>
+                        {i === 0 ? <Icono nombre="check" tamano={16} /> : '+'}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {app.id === 'admin' && (
+              <div class="vista__pedidos">
+                <b>{t('vista.pedidos')}</b>
+                {pedidos.map((p) => (
+                  <div class="pedido">
+                    <span>
+                      <b>
+                        #{p.numero} · {p.nombre}
+                      </b>
+                      <small>
+                        {formatear(t('vista.productos'), { n: p.n })} ·{' '}
+                        {formatoColones(p.total, idioma)}
+                      </small>
+                    </span>
+                    <span class={`pedido__estado pedido__estado--${p.estado}`}>
+                      {t(clave(p.estado === 'pendiente' ? 'vista.nuevo' : `estado.${p.estado}`))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {app.id === 'repartidor' && (
+              <>
+                <MapaMini />
+                <div class="vista__entrega">
+                  <span>{t('vista.entrega')}</span>
+                  <span class="vista__boton">{t('estado.entregado')}</span>
+                </div>
+              </>
+            )}
           </div>
-          <h3>{t(clave(`apps.${app.id}`))}</h3>
-          <p class="app__desc">{t(clave(`apps.${app.id}.desc`))}</p>
-          <ul class="app__funciones" role="list">
-            {[1, 2, 3].map((n) => (
-              <li>
-                <Icono nombre="check" tamano={18} />
-                {t(clave(`apps.${app.id}.${n}`))}
-              </li>
-            ))}
-          </ul>
-          <Boton href={`/${idioma}/${app.ruta}/`} variante="secundario" class="app__boton">
-            {t('apps.probar')}
-            <span class="solo-lectores">: {t(clave(`apps.${app.id}`))}</span>
-            <Icono nombre="flecha" tamano={18} />
-          </Boton>
+          <div class="app__cuerpo">
+            <h3>
+              <a href={`/${idioma}/${app.ruta}/`} data-opcion-demo>
+                {t(clave(`apps.${app.id}`))}
+              </a>
+              <Icono nombre="flecha" tamano={20} class="app__flecha" />
+            </h3>
+            <ul class="app__funciones" role="list">
+              {[1, 2, 3].map((n) => (
+                <li>{t(clave(`apps.${app.id}.${n}`))}</li>
+              ))}
+            </ul>
+          </div>
         </li>
       ))}
     </ul>
@@ -50,75 +107,193 @@ const clave = (texto: string) => texto as ClaveUI;
 
 <style>
   .apps {
-    padding-block: var(--espacio-7);
+    padding-block: var(--espacio-7) var(--espacio-4);
   }
-  .encabezado-seccion {
-    margin-bottom: var(--espacio-6);
-  }
-  .encabezado-seccion h2 {
+  h2 {
     font-size: clamp(1.625rem, 3vw, 2.125rem);
   }
-  .encabezado-seccion p {
-    color: var(--texto-secundario);
+  .apps__texto {
     max-width: 40rem;
-    margin: var(--espacio-2) 0 0;
+    margin: var(--espacio-2) 0 var(--espacio-5);
+    color: var(--texto-secundario);
   }
   .apps__lista {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: grid;
     gap: var(--espacio-5);
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .app {
+    position: relative;
     display: flex;
     flex-direction: column;
-    background: var(--superficie);
+    overflow: hidden;
     border: 1px solid var(--borde);
     border-radius: var(--radio-grande);
-    padding: var(--espacio-5);
+    background: var(--superficie);
     transition: border-color 0.15s;
   }
-  .app:hover {
+  .app:hover,
+  .app:focus-within {
     border-color: var(--texto-secundario);
   }
-  .app__icono {
+  .vista {
+    position: relative;
+    height: 248px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--borde);
+    background: var(--superficie-hundida);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  /* Los productos se asoman desde abajo, como una pantalla cortada */
+  .vista__productos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-3);
+    padding: var(--espacio-5) var(--espacio-5) 0;
+  }
+  .tarjeta {
+    display: flex;
+    flex-direction: column;
+    padding: var(--espacio-2) var(--espacio-2) var(--espacio-3);
+    border-radius: 12px;
+    background: var(--superficie);
+    box-shadow: var(--sombra);
+  }
+  .tarjeta :global(> svg) {
+    display: block;
+    width: 100%;
+    height: 118px;
+    background: var(--superficie-hundida);
+    margin-bottom: var(--espacio-2);
+    border-radius: 8px;
+  }
+  .tarjeta__nombre {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tarjeta__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tarjeta__mas {
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radio);
-    background: var(--superficie-hundida);
-    color: var(--marca-texto);
-    margin-bottom: var(--espacio-4);
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+    font-size: 1.125rem;
   }
-  .app h3 {
-    font-size: 1.375rem;
+  .tarjeta__mas--listo {
+    border-color: transparent;
+    background: var(--boton-fondo);
+    color: var(--boton-texto);
   }
-  .app__desc {
-    color: var(--texto-secundario);
-    margin: var(--espacio-1) 0 var(--espacio-4);
-  }
-  .app__funciones {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 var(--espacio-5);
+  .vista__pedidos {
     display: grid;
     gap: var(--espacio-2);
-    flex: 1;
+    padding: var(--espacio-4) var(--espacio-5);
   }
-  .app__funciones li {
+  .pedido {
     display: flex;
-    gap: var(--espacio-2);
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    padding: 9px var(--espacio-3);
+    border-radius: 10px;
+    background: var(--superficie);
+    box-shadow: var(--sombra);
   }
-  .app__funciones :global(svg) {
-    flex-shrink: 0;
-    margin-top: 0.2rem;
-    color: var(--marca-texto);
+  .pedido small {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
   }
-  .app :global(.app__boton) {
-    align-self: flex-start;
+  .pedido__estado {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--superficie-hundida);
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pedido__estado--pendiente {
+    background: var(--boton-fondo);
+    color: var(--boton-texto);
+  }
+  .pedido__estado--en_camino {
+    background: color-mix(in srgb, var(--marca) 22%, var(--superficie));
+    color: var(--texto);
+  }
+  .vista__entrega {
+    position: absolute;
+    right: var(--espacio-4);
+    bottom: var(--espacio-4);
+    left: var(--espacio-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    padding: var(--espacio-2) var(--espacio-2) var(--espacio-2) var(--espacio-4);
+    border-radius: 12px;
+    background: var(--superficie);
+    box-shadow: var(--sombra);
+    font-weight: 600;
+  }
+  .vista__boton {
+    padding: 7px 14px;
+    border-radius: var(--radio-boton);
+    background: var(--boton-fondo);
+    color: var(--boton-texto);
+  }
+  .app__cuerpo {
+    padding: var(--espacio-5);
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.25rem;
+  }
+  h3 a {
+    color: var(--texto);
+    text-decoration: none;
+  }
+  /* El enlace cubre toda la tarjeta */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  h3 a:focus-visible::after {
+    outline: 3px solid var(--marca);
+    outline-offset: -3px;
+    border-radius: var(--radio-grande);
+  }
+  .app :global(.app__flecha) {
+    color: var(--texto-secundario);
+    transition: translate 0.2s ease;
+  }
+  .app:hover :global(.app__flecha) {
+    color: var(--texto);
+    translate: 4px 0;
+  }
+  .app__funciones {
+    display: grid;
+    gap: var(--espacio-1);
+    margin: var(--espacio-3) 0 0;
+    padding: 0;
+    color: var(--texto-secundario);
+    list-style: none;
   }
 </style>

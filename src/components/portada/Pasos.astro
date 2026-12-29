@@ -28,7 +28,7 @@ const pasos = [
 ] as const;
 ---
 
-<section class="pasos" id="pedido">
+<section class:list={['pasos', `pasos--${variante}`]} id="pedido">
   <div class="contenedor">
     <h2>{clave('titulo')}</h2>
     <ol class="pasos__lista">
@@ -70,6 +70,41 @@ const pasos = [
   }
   li :global(svg) {
     flex-shrink: 0;
+  }
+  /* Portada: los pasos van unidos por una línea, porque son un recorrido */
+  .pasos--portada h2 {
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+  }
+  .pasos--portada .pasos__lista {
+    padding: 0;
+    background: none;
+  }
+  .pasos--portada li {
+    position: relative;
+    flex-direction: column;
+  }
+  .pasos--portada li :global(svg) {
+    box-sizing: content-box;
+    padding: 13px;
+    border-radius: 50%;
+    background: var(--boton-fondo);
+    color: var(--boton-texto);
+  }
+  @media (min-width: 820px) {
+    .pasos--portada li:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 25px;
+      right: calc(var(--espacio-5) * -1 + 12px);
+      left: 64px;
+      height: 2px;
+      background: var(--borde);
+    }
+  }
+  @media (max-width: 819px) {
+    .pasos--portada li {
+      flex-direction: row;
+    }
   }
   h3 {
     font-size: 1.0625rem;
