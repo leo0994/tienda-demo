@@ -75,7 +75,7 @@ const temas = orden.map((id) => {
 
         {id === 'madre' && <EscenaMadre />}
 
-        {id === 'padre' && <EscenaPadre idioma={idioma} />}
+        {id === 'padre' && <EscenaPadre />}
 
         {/* ── Texto ── */}
         <div class="banner-tema__texto">
@@ -96,16 +96,9 @@ const temas = orden.map((id) => {
               <span data-texto-temporada={`${id}.titulo`}>{tx(c.titulo)}</span>
             </h1>
           )}
-          {id === 'padre' ? (
-            <p class="banner-tema__sub banner-tema__sub--padre">
-              <span aria-hidden="true" />
-              <span data-texto-temporada={`${id}.subtitulo`}>{tx(c.subtitulo)}</span>
-            </p>
-          ) : (
-            <p class="banner-tema__sub" data-texto-temporada={`${id}.subtitulo`}>
-              {tx(c.subtitulo)}
-            </p>
-          )}
+          <p class="banner-tema__sub" data-texto-temporada={`${id}.subtitulo`}>
+            {tx(c.subtitulo)}
+          </p>
           <div class="banner-tema__acciones">
             <a
               class="boton-principal-grande banner-tema__boton"
@@ -161,7 +154,6 @@ const temas = orden.map((id) => {
                 )}
                 {k.etiqueta && <span class="tarjeta-tema__etiqueta">{tx(k.etiqueta)}</span>}
                 <strong class="tarjeta-tema__nombre">{tx(k.nombre)}</strong>
-                {id === 'padre' && <span class="tarjeta-tema__filete" aria-hidden="true" />}
                 <span class="tarjeta-tema__detalle">{tx(k.detalle)}</span>
                 {k.nombreProducto && <span class="tarjeta-tema__producto">{k.nombreProducto}</span>}
                 {k.precio && (
