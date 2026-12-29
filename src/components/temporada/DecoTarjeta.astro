@@ -1,0 +1,479 @@
+---
+/**
+ * Adorno animado de cada tarjeta de la sección especial, según el tema:
+ *  - Navidad: caja de regalo; al pasar el mouse la tapa se levanta,
+ *    salen rayos de luz y chispas.
+ *  - Halloween: lápida con grietas y musgo; neblina al pie y un fantasma
+ *    que se asoma al pasar el mouse.
+ *  - Patrias: cinta de la bandera con brillo; confeti al pasar el mouse.
+ *  - Amor: corazón que late; suben corazoncitos al pasar el mouse.
+ *  - Madre: número del paso con una corona de pétalos que gira.
+ *  - Padre: destello dorado que cruza la etiqueta.
+ * Todo es decorativo (aria-hidden) y se queda quieto con "reducir
+ * movimiento".
+ */
+import type { Temporada } from '@/datos/temporadas';
+
+interface Props {
+  tema: Temporada;
+  i: number;
+}
+const { tema, i } = Astro.props;
+const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
+const confeti = Array.from({ length: 10 }, (_, k) => ({
+  x: ((k * 37) % 90) - 45,
+  y: -40 - ((k * 23) % 50),
+  r: (k * 67) % 360,
+  c: ['#002b7f', '#ffffff', '#ce1126'][k % 3],
+}));
+---
+
+{tema === 'navidad' && (
+  <span class="deco deco--navidad" aria-hidden="true">
+    <svg viewBox="0 0 200 96" preserveAspectRatio="xMidYMax meet">
+      <g class="rayos">
+        <path d="M100 40 L70 -20 L84 -20Z M100 40 L116 -20 L130 -20Z M100 40 L40 0 L48 -10Z M100 40 L152 -10 L160 0Z" />
+      </g>
+      <g class="chispas">
+        <circle cx="78" cy="30" r="2.4" />
+        <circle cx="100" cy="20" r="2" />
+        <circle cx="122" cy="30" r="2.4" />
+        <circle cx="90" cy="12" r="1.6" />
+        <circle cx="112" cy="10" r="1.6" />
+      </g>
+      <rect class="caja" x="46" y="50" width="108" height="46" rx="3" />
+      <rect class="cinta" x="94" y="50" width="12" height="46" />
+      <g class="tapa" style={`animation-delay:${i * -1.7}s`}>
+        <rect class="caja caja--tapa" x="40" y="38" width="120" height="16" rx="3" />
+        <rect class="cinta" x="94" y="38" width="12" height="16" />
+        <path class="lazo-svg" d="M100 38 C84 18 70 30 98 38 Z M100 38 C116 18 130 30 102 38 Z" />
+        <path
+          class="lazo-svg lazo-svg--colas"
+          d="M98 40 L90 54 L95 52 L99 40 M102 40 L110 54 L105 52 L101 40"
+        />
+        <circle class="cinta" cx="100" cy="38" r="4" />
+      </g>
+    </svg>
+  </span>
+)}
+
+{tema === 'halloween' && (
+  <span class="deco deco--halloween" aria-hidden="true">
+    <svg class="grietas" viewBox="0 0 200 200" preserveAspectRatio="none">
+      <path d="M150 0 L140 24 L152 40 L138 66" />
+      <path d="M16 118 L28 124 L22 136 L32 146 L28 158" />
+    </svg>
+    <span class="musgo" />
+    <span class="neblina-tarjeta" />
+    <svg class="fantasmita" viewBox="0 0 80 100">
+      <path d="M40 4 C18 4 8 22 8 44 L8 88 Q16 80 22 90 Q30 80 36 92 Q44 80 50 92 Q58 80 64 90 Q70 80 72 88 L72 44 C72 22 62 4 40 4Z" />
+      <ellipse class="ojo" cx="30" cy="40" rx="5" ry="7" />
+      <ellipse class="ojo" cx="50" cy="40" rx="5" ry="7" />
+    </svg>
+  </span>
+)}
+
+{tema === 'patrias' && (
+  <span class="deco deco--patrias" aria-hidden="true">
+    <span class="cinta-bandera" />
+    {confeti.map((c) => (
+      <i
+        class="confeti-tarjeta"
+        style={`--x:${c.x}px;--y:${c.y}px;--r:${c.r}deg;background:${c.c}`}
+      />
+    ))}
+  </span>
+)}
+
+{tema === 'amor' && (
+  <span class="deco deco--amor" aria-hidden="true">
+    <svg class="corazon-latido" viewBox="0 0 24 24" style={`animation-delay:${i * 0.25}s`}>
+      <path d={corazon} />
+    </svg>
+    {[0, 1, 2].map((k) => (
+      <svg class="corazon-sube" viewBox="0 0 24 24" style={`--k:${k}`}>
+        <path d={corazon} />
+      </svg>
+    ))}
+  </span>
+)}
+
+{tema === 'madre' && (
+  <span class="deco deco--madre" aria-hidden="true">
+    <svg class="corona" viewBox="0 0 60 60" style={`animation-delay:${i * -3}s`}>
+      {[0, 60, 120, 180, 240, 300].map((a) => (
+        <ellipse cx="30" cy="9" rx="5" ry="8" transform={`rotate(${a} 30 30)`} />
+      ))}
+    </svg>
+    <span class="numero">{i + 1}</span>
+  </span>
+)}
+
+{tema === 'padre' && <span class="deco deco--padre" aria-hidden="true" />}
+
+<style>
+  .deco {
+    pointer-events: none;
+  }
+
+  /* ── Navidad ── */
+  .deco--navidad {
+    display: block;
+    height: 96px;
+    margin-bottom: var(--espacio-3);
+    background: linear-gradient(
+      color-mix(in srgb, var(--promo) 22%, var(--superficie)),
+      var(--superficie)
+    );
+  }
+  .deco--navidad svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .caja {
+    fill: var(--promo);
+  }
+  .caja--tapa {
+    filter: brightness(1.1);
+  }
+  .cinta,
+  .lazo-svg {
+    fill: var(--marca);
+  }
+  .tapa {
+    transform-box: view-box;
+    transform-origin: 40px 54px;
+    transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .rayos path {
+    fill: #fff6c9;
+  }
+  .rayos {
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: 100px 40px;
+    transition: opacity 0.3s;
+  }
+  .chispas circle {
+    fill: #fff6c9;
+    opacity: 0;
+  }
+
+  /* ── Halloween ── */
+  .deco--halloween {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .grietas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .grietas path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--texto-secundario) 40%, transparent);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .musgo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40%;
+    background:
+      radial-gradient(ellipse at 20% 100%, rgb(76 107 47 / 30%), transparent 60%),
+      radial-gradient(ellipse at 85% 100%, rgb(76 107 47 / 22%), transparent 55%);
+  }
+  .neblina-tarjeta {
+    position: absolute;
+    left: -50%;
+    bottom: -10px;
+    width: 200%;
+    height: 50px;
+    background:
+      radial-gradient(ellipse 25% 60% at 25% 70%, rgb(200 190 220 / 22%), transparent 70%),
+      radial-gradient(ellipse 25% 60% at 70% 80%, rgb(200 190 220 / 18%), transparent 70%);
+  }
+  .fantasmita {
+    position: absolute;
+    right: 10px;
+    top: 100%;
+    width: 38px;
+    opacity: 0;
+    transition:
+      top 0.5s cubic-bezier(0.3, 1.4, 0.5, 1),
+      opacity 0.3s;
+  }
+  .fantasmita path {
+    fill: #f6f2ff;
+    opacity: 0.92;
+  }
+  :global(:root[data-tema='claro']) .fantasmita path {
+    stroke: #3b2347;
+    stroke-width: 3;
+  }
+  .ojo {
+    fill: #1a0f22;
+  }
+
+  /* ── Patrias ── */
+  .cinta-bandera {
+    position: absolute;
+    right: -30px;
+    top: 12px;
+    width: 120px;
+    height: 20px;
+    rotate: 35deg;
+    background:
+      linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 55%) 50%, transparent 70%) 0 0 /
+        300% 100%,
+      linear-gradient(#002b7f 0 20%, #fff 20% 35%, #ce1126 35% 65%, #fff 65% 80%, #002b7f 80%);
+  }
+  .confeti-tarjeta {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 6px;
+    height: 10px;
+    border-radius: 1px;
+    opacity: 0;
+  }
+
+  /* ── Amor ── */
+  .deco--amor {
+    position: relative;
+    display: block;
+    width: 34px;
+    height: 34px;
+  }
+  .deco--amor svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--tema-acento);
+  }
+  .corazon-sube {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  /* ── Madre ── */
+  .deco--madre {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: var(--espacio-2);
+  }
+  .corona {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: color-mix(in srgb, var(--tema-acento) 45%, transparent);
+    transition: scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .numero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--tema-acento);
+    color: var(--boton-texto);
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  /* ── Padre: destello dorado ── */
+  .deco--padre {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        105deg,
+        transparent 35%,
+        color-mix(in srgb, var(--marca) 30%, transparent) 50%,
+        transparent 65%
+      )
+      0 0 / 300% 100% no-repeat;
+    background-position: 120% 0;
+  }
+
+  /* ─────────── Movimiento ─────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Navidad */
+    .tapa {
+      animation: deco-lazo 7s ease-in-out infinite;
+    }
+    :global(.tarjeta-tema:hover) .tapa {
+      animation: none;
+      transform: translate(-6px, -22px) rotate(-14deg);
+    }
+    :global(.tarjeta-tema:hover) .rayos {
+      opacity: 0.5;
+      animation: deco-rayos 3s linear infinite;
+    }
+    :global(.tarjeta-tema:hover) .chispas circle {
+      animation: deco-chispa 0.9s ease-out infinite;
+    }
+    :global(.tarjeta-tema:hover) .chispas circle:nth-child(2n) {
+      animation-delay: 0.3s;
+    }
+    :global(.tarjeta-tema:hover) .chispas circle:nth-child(3n) {
+      animation-delay: 0.55s;
+    }
+
+    /* Halloween */
+    .neblina-tarjeta {
+      animation: deco-neblina 9s linear infinite;
+    }
+    :global(.tarjeta-tema:hover) .fantasmita {
+      top: 18px;
+      opacity: 1;
+      animation: deco-flotar 1.6s ease-in-out 0.4s infinite;
+    }
+
+    /* Patrias */
+    .cinta-bandera {
+      animation: deco-brillo 3.5s ease-in-out infinite;
+    }
+    :global(.tarjeta-tema:hover) .confeti-tarjeta {
+      animation: deco-confeti 1s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+    }
+
+    /* Amor */
+    .corazon-latido {
+      animation: deco-latido 1.5s ease-in-out infinite;
+    }
+    :global(.tarjeta-tema:hover) .corazon-sube {
+      animation: deco-sube 1.4s ease-out infinite;
+      animation-delay: calc(var(--k) * 0.35s);
+    }
+
+    /* Madre */
+    .corona {
+      animation: deco-girar 14s linear infinite;
+    }
+    :global(.tarjeta-tema:hover) .corona {
+      scale: 1.25;
+    }
+
+    /* Padre */
+    :global(.tarjeta-tema:hover) .deco--padre {
+      animation: deco-destello 1s ease-out;
+    }
+  }
+
+  @keyframes deco-lazo {
+    0%,
+    88%,
+    100% {
+      transform: none;
+    }
+    92% {
+      transform: translateY(-5px) rotate(-3deg);
+    }
+    96% {
+      transform: translateY(0) rotate(1deg);
+    }
+  }
+  @keyframes deco-rayos {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes deco-chispa {
+    from {
+      opacity: 1;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 0;
+      translate: 0 -30px;
+    }
+  }
+  @keyframes deco-neblina {
+    to {
+      translate: 50% 0;
+    }
+  }
+  @keyframes deco-flotar {
+    50% {
+      translate: 0 -6px;
+      rotate: 6deg;
+    }
+  }
+  @keyframes deco-brillo {
+    0% {
+      background-position:
+        100% 0,
+        0 0;
+    }
+    60%,
+    100% {
+      background-position:
+        0% 0,
+        0 0;
+    }
+  }
+  @keyframes deco-confeti {
+    0% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    100% {
+      opacity: 0;
+      translate: var(--x) var(--y);
+      rotate: var(--r);
+    }
+  }
+  @keyframes deco-latido {
+    0%,
+    60%,
+    100% {
+      scale: 1;
+    }
+    20% {
+      scale: 1.2;
+    }
+    40% {
+      scale: 0.95;
+    }
+  }
+  @keyframes deco-sube {
+    from {
+      opacity: 0.9;
+      scale: 0.4;
+      translate: 0 0;
+    }
+    to {
+      opacity: 0;
+      scale: 0.6;
+      translate: calc((var(--k) - 1) * 18px) -44px;
+    }
+  }
+  @keyframes deco-girar {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes deco-destello {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -20% 0;
+    }
+  }
+</style>
