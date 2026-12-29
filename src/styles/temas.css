@@ -342,8 +342,7 @@
   align-self: center;
 }
 .temporada--madre .banner-tema__titulo,
-.temporada--madre .especial__titulo,
-.tarjeta-tema__paso {
+.temporada--madre .especial__titulo {
   font-family: 'Dancing Script', cursive;
   font-weight: 700;
 }
@@ -454,47 +453,11 @@
 .temporada--navidad .tarjeta-tema {
   padding: 0;
 }
-.temporada--navidad .tarjeta-tema > :not(.tarjeta-tema__regalo) {
+.temporada--navidad .tarjeta-tema > :not(.deco--navidad) {
   padding-inline: var(--espacio-4);
 }
 .temporada--navidad .tarjeta-tema > :last-child {
   padding-bottom: var(--espacio-4);
-}
-.tarjeta-tema__regalo {
-  position: relative;
-  height: 90px;
-  margin-bottom: var(--espacio-3);
-  background:
-    linear-gradient(var(--marca), var(--marca)) center / 14px 100% no-repeat,
-    linear-gradient(var(--marca), var(--marca)) center / 100% 14px no-repeat,
-    var(--promo);
-}
-.lazo {
-  position: absolute;
-  left: 50%;
-  top: 28px;
-  width: 34px;
-  height: 20px;
-  margin-left: -17px;
-  transform-origin: center bottom;
-}
-.lazo::before,
-.lazo::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 16px;
-  height: 16px;
-  border: 4px solid var(--marca);
-  border-radius: 50% 50% 0 50%;
-}
-.lazo::before {
-  left: 0;
-  transform: rotate(-20deg);
-}
-.lazo::after {
-  right: 0;
-  transform: scaleX(-1) rotate(-20deg);
 }
 
 /* Halloween: lápidas */
@@ -510,21 +473,6 @@
 }
 
 /* Patrias: cinta de la bandera en la esquina */
-.tarjeta-tema__cinta {
-  position: absolute;
-  right: -30px;
-  top: 12px;
-  width: 120px;
-  height: 20px;
-  transform: rotate(35deg);
-  background: linear-gradient(
-    #002b7f 0 20%,
-    #fff 20% 35%,
-    #ce1126 35% 65%,
-    #fff 65% 80%,
-    #002b7f 80%
-  );
-}
 
 /* Amor: tarjetas redondas con corazón */
 .temporada--amor .tarjeta-tema {
@@ -532,25 +480,10 @@
   border-radius: 20px;
   text-align: center;
 }
-.tarjeta-tema__corazon {
-  width: 34px;
-  height: 34px;
-}
 
 /* Madre: pasos numerados */
 .temporada--madre .tarjeta-tema {
   border-radius: 16px;
-}
-.tarjeta-tema__paso {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: var(--espacio-2);
-  border-radius: 50%;
-  background: var(--tema-acento);
-  color: var(--boton-texto);
-  font-size: 1.4rem;
 }
 
 /* Padre: etiquetas con filete dorado doble */
@@ -666,18 +599,54 @@
       border-color 0.25s ease;
   }
   a.tarjeta-tema:hover {
-    transform: translateY(-4px);
     border-color: var(--tema-acento);
     box-shadow: var(--sombra);
   }
-  a.tarjeta-tema:hover .lazo {
-    animation: tema-lazo 0.6s ease;
+  /* Inclinación 3D hacia el mouse (las variables las pone BannerTemporada) */
+  a.tarjeta-tema {
+    transform: perspective(800px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
   }
-  a.tarjeta-tema:hover .tarjeta-tema__corazon {
-    animation: tema-latido 0.8s ease;
+  a.tarjeta-tema:hover {
+    transform: perspective(800px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)) translateY(-4px);
   }
-  .temporada--halloween a.tarjeta-tema:hover {
-    transform: translateY(-4px) rotate(-1.5deg);
+  a.tarjeta-tema::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--gx, 50%) var(--gy, 50%),
+      rgb(255 255 255 / 14%),
+      transparent 45%
+    );
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  a.tarjeta-tema:hover::after {
+    opacity: 1;
+  }
+  /* Madre: los pasos se unen con una línea por la que viaja un pétalo */
+  .temporada--madre .especial__grilla > li {
+    position: relative;
+  }
+  @media (max-width: 899px) {
+    .temporada--madre .especial__grilla > li::after {
+      display: none;
+    }
+  }
+  .temporada--madre .especial__grilla > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 48px;
+    left: 100%;
+    width: var(--espacio-4);
+    height: 8px;
+    background:
+      radial-gradient(circle, var(--tema-acento) 3px, transparent 3.5px) 0 50% / 8px 8px no-repeat,
+      linear-gradient(90deg, var(--tema-acento) 50%, transparent 0) 0 50% / 6px 2px repeat-x;
+    animation: tema-paso 2.4s linear infinite;
   }
 
   /* Navidad */
@@ -849,6 +818,13 @@
     scale: 0 1;
   }
 }
+@keyframes tema-paso {
+  to {
+    background-position:
+      100% 50%,
+      0 50%;
+  }
+}
 @keyframes tema-subir {
   from {
     opacity: 0;
@@ -871,14 +847,6 @@
   }
   94% {
     transform: translateY(0) rotate(2deg);
-  }
-}
-@keyframes tema-lazo {
-  30% {
-    transform: rotate(-12deg) scale(1.1);
-  }
-  60% {
-    transform: rotate(10deg);
   }
 }
 @keyframes tema-aletear {

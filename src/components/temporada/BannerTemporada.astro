@@ -11,6 +11,7 @@
  * Las ilustraciones son SVG con clases (t-acento, t-promo, t-oro…) para
  * que tomen los colores del tema en modo claro y oscuro.
  */
+import DecoTarjeta from './DecoTarjeta.astro';
 import EscenaAmor from './escenas/EscenaAmor.astro';
 import EscenaHalloween from './escenas/EscenaHalloween.astro';
 import EscenaMadre from './escenas/EscenaMadre.astro';
@@ -55,7 +56,6 @@ const temas = orden.map((id) => {
 });
 
 // Partículas con posiciones fijas (mismo HTML en cada build)
-const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z';
 ---
 
 {temas.map(({ id, c, enlace, tarjetas }) => (
@@ -145,28 +145,13 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
           return (
             <li style={`--i:${i}`}>
               <Tag class="tarjeta-tema" href={k.url}>
-                {id === 'navidad' && (
-                  <span class="tarjeta-tema__regalo" aria-hidden="true">
-                    <span class="lazo" />
-                  </span>
-                )}
+                <DecoTarjeta tema={id} i={i} />
                 {id === 'halloween' && (
                   <span class="tarjeta-tema__rip" aria-hidden="true">
                     R.I.P.
                   </span>
                 )}
-                {id === 'amor' && (
-                  <svg class="tarjeta-tema__corazon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path class="t-acento" d={corazon} />
-                  </svg>
-                )}
-                {id === 'madre' && (
-                  <span class="tarjeta-tema__paso" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                )}
                 {k.etiqueta && <span class="tarjeta-tema__etiqueta">{tx(k.etiqueta)}</span>}
-                {id === 'patrias' && <span class="tarjeta-tema__cinta" aria-hidden="true" />}
                 <strong class="tarjeta-tema__nombre">{tx(k.nombre)}</strong>
                 {id === 'padre' && <span class="tarjeta-tema__filete" aria-hidden="true" />}
                 <span class="tarjeta-tema__detalle">{tx(k.detalle)}</span>
@@ -189,6 +174,28 @@ const corazon = 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5
 ))}
 
 <script>
+  // Tarjetas que se inclinan hacia el mouse, con un reflejo que lo sigue
+  if (
+    matchMedia('(pointer: fine)').matches &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    for (const tarjeta of document.querySelectorAll<HTMLElement>('a.tarjeta-tema')) {
+      tarjeta.addEventListener('pointermove', (e) => {
+        const r = tarjeta.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        tarjeta.style.setProperty('--rx', `${((x - 0.5) * 12).toFixed(2)}deg`);
+        tarjeta.style.setProperty('--ry', `${((0.5 - y) * 10).toFixed(2)}deg`);
+        tarjeta.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+        tarjeta.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+      });
+      tarjeta.addEventListener('pointerleave', () => {
+        tarjeta.style.removeProperty('--rx');
+        tarjeta.style.removeProperty('--ry');
+      });
+    }
+  }
+
   // Cuenta regresiva: días (y horas y minutos en Halloween). Corre en el
   // navegador porque la página es estática y la fecha cambia cada día.
   function actualizar() {
