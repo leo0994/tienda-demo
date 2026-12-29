@@ -21,7 +21,7 @@ import EscenaPatrias from './escenas/EscenaPatrias.astro';
 import { contenidoTemporadas, type Temporada } from '@/datos/temporadas';
 import type { Idioma } from '@/i18n/ui';
 import { textoEn, usarTraducciones, type TextoBilingue } from '@/i18n/utils';
-import { obtenerProductos } from '@/lib/catalogo';
+import { obtenerConfig, obtenerProductos } from '@/lib/catalogo';
 import { formatoColones, precioFinal } from '@/lib/modelo';
 
 interface Props {
@@ -57,6 +57,8 @@ const temas = orden.map((id) => {
 
 // Partículas con posiciones fijas (mismo HTML en cada build)
 ---
+
+<span hidden data-banner-temporadas data-modo-demo={obtenerConfig().modoDemo ? 'si' : 'no'}></span>
 
 {temas.map(({ id, c, enlace, tarjetas }) => (
   <div class={`temporada temporada--${id}`} data-solo-temporada={id}>
@@ -180,10 +182,19 @@ const temas = orden.map((id) => {
 ))}
 
 <script>
-  // Textos editados en Panel → Temas (solo si el visitante entró a la demo)
-  if (localStorage.getItem('demoActiva') === 'si') {
+  // Textos editados en Panel → Temas. En la demo, los de la burbuja del
+  // visitante (si entró a la demo); en una tienda real, los públicos, y
+  // solo si hay un tema activo (fuera de temporada no se carga Firebase).
+  const modoDemo = document.querySelector<HTMLElement>('[data-banner-temporadas]')?.dataset
+    .modoDemo;
+  const hayTema = document.documentElement.dataset.temporada !== 'clasico';
+  if (modoDemo === 'si' && localStorage.getItem('demoActiva') === 'si') {
     void import('@/lib/ajustesEnVivo')
       .then((m) => m.escucharBurbuja())
+      .then(() => import('@/lib/temporadasEnVivo'));
+  } else if (modoDemo === 'no' && hayTema) {
+    void import('@/lib/ajustesEnVivo')
+      .then((m) => m.escucharTemporadasPublicas())
       .then(() => import('@/lib/temporadasEnVivo'));
   }
 

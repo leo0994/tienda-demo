@@ -162,3 +162,21 @@ export async function restaurarTemporada(tema: string): Promise<void> {
   if (!uid) throw new Error('sin_sesion');
   await deleteDoc(doc(db, 'demoSesiones', uid, 'temporadas', tema));
 }
+
+/**
+ * En una tienda real (sin demo), los textos de los temas salen de
+ * temporadas/{tema}, que cualquiera puede leer.
+ */
+export async function escucharTemporadasPublicas(): Promise<void> {
+  const [{ collection, onSnapshot }, { db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('@/lib/firebase'),
+  ]);
+  onSnapshot(
+    collection(db, 'temporadas'),
+    (foto) => {
+      ajustesTemporadas.value = new Map(foto.docs.map((d) => [d.id, d.data() as TextosTemporada]));
+    },
+    () => undefined,
+  );
+}
