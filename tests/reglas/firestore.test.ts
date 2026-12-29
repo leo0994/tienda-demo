@@ -133,6 +133,16 @@ describe('usuarios', () => {
   });
 });
 
+describe('temas de temporada', () => {
+  it('cualquiera lee los textos; solo el admin real los cambia', async () => {
+    const textos = { titulo: { es: 'Hola', en: 'Hi' } };
+    await assertSucceeds(getDoc(doc(visitante(), 'temporadas/navidad')));
+    await assertSucceeds(setDoc(doc(admin(), 'temporadas/navidad'), textos));
+    await assertFails(setDoc(doc(adminDemo(), 'temporadas/navidad'), textos));
+    await assertFails(setDoc(doc(cliente(), 'temporadas/navidad'), textos));
+  });
+});
+
 describe('burbuja de la demo', () => {
   it('cada visitante de la demo usa solo su burbuja', async () => {
     const db = adminDemo();

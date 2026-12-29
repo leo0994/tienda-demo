@@ -49,6 +49,12 @@ service cloud.firestore {
       allow write: if esAdminReal();
     }
 
+    // Textos de los temas de temporada (Panel → Temas)
+    match /temporadas/{tema} {
+      allow read: if true;
+      allow write: if esAdminReal();
+    }
+
     // El stock solo lo ve la administración y solo lo cambian las Functions.
     match /inventario/{id} {
       allow read: if esAdmin();
