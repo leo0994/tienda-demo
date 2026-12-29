@@ -1,7 +1,7 @@
 ---
 /**
  * Muestra de las secciones de la tienda, como "Comprá por sección" en
- * los wireframes. Son estáticas por ahora; luego saldrán de Firestore.
+ * los wireframes. Cada una abre su catálogo.
  */
 import ImagenProducto from '@/components/tienda/ImagenProducto';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
@@ -10,7 +10,8 @@ import { usarTraducciones } from '@/i18n/utils';
 interface Props {
   idioma: Idioma;
 }
-const t = usarTraducciones(Astro.props.idioma);
+const { idioma } = Astro.props;
+const t = usarTraducciones(idioma);
 const secciones = [
   'licores',
   'cervezas',
@@ -29,10 +30,15 @@ const secciones = [
     <ul class="secciones__lista" role="list">
       {secciones.map((s) => (
         <li>
-          <span class="secciones__circulo" aria-hidden="true">
-            <ImagenProducto producto={{ id: s, marca: '', seccionIds: [s], imagen: null }} alt="" />
-          </span>
-          {t(`secciones.${s}` as ClaveUI)}
+          <a href={`/${idioma}/tienda/seccion/${s}/`}>
+            <span class="secciones__circulo" aria-hidden="true">
+              <ImagenProducto
+                producto={{ id: s, marca: '', seccionIds: [s], imagen: null }}
+                alt=""
+              />
+            </span>
+            {t(`secciones.${s}` as ClaveUI)}
+          </a>
         </li>
       ))}
     </ul>
@@ -62,6 +68,14 @@ const secciones = [
   li {
     text-align: center;
     font-weight: 600;
+  }
+  li a {
+    color: var(--texto);
+    text-decoration: none;
+  }
+  li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .secciones__circulo {
     display: block;

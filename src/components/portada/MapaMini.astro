@@ -1,0 +1,114 @@
+---
+/** Mapa ilustrado con la ruta de la moto. Decorativo: no es un mapa real. */
+interface Props {
+  /** Encuadre vertical, para la pantalla del teléfono. */
+  vertical?: boolean;
+}
+const { vertical = false } = Astro.props;
+const ruta =
+  'M46 176 L46 118 Q46 106 58 106 L142 106 Q154 106 154 94 L154 66 Q154 54 166 54 L246 54';
+---
+
+<div class="mapa" aria-hidden="true">
+  <svg viewBox={vertical ? '128 -6 146 200' : '0 0 300 210'} preserveAspectRatio="xMidYMid slice">
+    <rect width="300" height="210" class="mapa__suelo"></rect>
+    <path d="M186 118h84v70h-84z" class="mapa__parque"></path>
+    <path d="M-10 26C60 10 90 40 150 20S260 -6 320 14" class="mapa__rio"></path>
+    <path
+      d="M46 -10V220M154 -10V220M246 -10V220M-10 54H310M-10 106H310M-10 158H170M100 54V158M200 -10V54"
+      class="mapa__calles"
+    ></path>
+    <path d={ruta} class="mapa__ruta-base"></path>
+    <path d={ruta} class="mapa__ruta"></path>
+    <circle cx="46" cy="176" r="7" class="mapa__origen"></circle>
+    <g transform="translate(246 54)">
+      <path
+        d="M0 4C-12 -10 -14 -16 -14 -21a14 14 0 0 1 28 0C14 -16 12 -10 0 4z"
+        class="mapa__pin"
+      ></path>
+      <circle cy="-21" r="5" class="mapa__pin-centro"></circle>
+    </g>
+    <g transform={`translate(${vertical ? '154 82' : '100 106'}) scale(${vertical ? 0.8 : 1})`}>
+      <circle r="15" class="mapa__moto"></circle>
+      <g transform="translate(-9.6 -10) scale(0.8)" class="mapa__moto-trazo">
+        <circle cx="5.5" cy="17" r="3"></circle>
+        <circle cx="18.5" cy="17" r="3"></circle>
+        <path d="M8.5 17h6l2-6h-4l-2 3H6M14 7h3l1.5 4"></path>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .mapa {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mapa__suelo {
+    fill: color-mix(in srgb, var(--texto) 7%, var(--superficie));
+  }
+  .mapa__parque {
+    fill: color-mix(in srgb, #5d8a5a 28%, var(--superficie));
+  }
+  .mapa__rio {
+    fill: none;
+    stroke: color-mix(in srgb, #4d8fb0 34%, var(--superficie));
+    stroke-width: 16;
+  }
+  .mapa__calles {
+    fill: none;
+    stroke: var(--superficie);
+    stroke-width: 9;
+  }
+  .mapa__ruta-base,
+  .mapa__ruta {
+    fill: none;
+    stroke: var(--boton-fondo);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .mapa__ruta-base {
+    opacity: 0.25;
+  }
+  .mapa__ruta {
+    stroke-dasharray: 2 10;
+  }
+  .mapa__origen {
+    fill: var(--superficie);
+    stroke: var(--boton-fondo);
+    stroke-width: 4;
+  }
+  .mapa__pin {
+    fill: var(--boton-fondo);
+  }
+  .mapa__pin-centro {
+    fill: var(--boton-texto);
+  }
+  .mapa__moto {
+    fill: var(--superficie);
+    stroke: var(--borde);
+  }
+  .mapa__moto-trazo {
+    fill: none;
+    stroke: var(--texto);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mapa__ruta {
+      animation: avanzar 1.2s linear infinite;
+    }
+  }
+  @keyframes avanzar {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+</style>

@@ -1,0 +1,183 @@
+---
+/**
+ * La tienda en miniatura, en HTML: usa los productos, precios y temas de
+ * verdad, así cambia con el tema, el modo y el idioma. Todas las medidas
+ * van en em y el tamaño de la letra sigue el ancho de la ventana (cqw).
+ */
+import Icono from '@/components/ui/Icono.astro';
+import Logo from '@/components/ui/Logo.astro';
+import ImagenProducto from '@/components/tienda/ImagenProducto';
+import { diapositivas } from '@/datos/contenido';
+import { contenidoTemporadas } from '@/datos/temporadas';
+import type { Idioma } from '@/i18n/ui';
+import { textoEn, usarTraducciones } from '@/i18n/utils';
+import { destacados, obtenerProductos } from '@/lib/catalogo';
+import { formatoColones, precioFinal } from '@/lib/modelo';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = usarTraducciones(idioma);
+const porId = new Map(obtenerProductos().map((p) => [p.id, p]));
+// En cada tema, los primeros productos de su colección
+const vistas = [
+  {
+    tema: null,
+    titulo: diapositivas[0]!.titulo,
+    boton: diapositivas[0]!.boton,
+    productos: destacados(4),
+  },
+  ...Object.entries(contenidoTemporadas).map(([tema, c]) => ({
+    tema,
+    titulo: c.titulo,
+    boton: c.boton,
+    productos: c.coleccion.slice(0, 4).flatMap((id) => porId.get(id) ?? []),
+  })),
+];
+---
+
+<div class="marco" aria-hidden="true">
+  <div class="ventana">
+    <div class="ventana__barra">
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <div class="cabecera">
+      <Logo tamano={24} />
+      <b>{t('marca.nombre')}</b>
+      <span class="cabecera__buscar">{t('tienda.buscar')}</span>
+      <span class="cabecera__carrito">
+        <Icono nombre="carrito" tamano={14} /> 3
+      </span>
+    </div>
+    {vistas.map((v) => (
+      <div data-solo-temporada={v.tema ?? undefined} data-sin-temporada={v.tema ? undefined : ''}>
+        <div class="escena">
+          <strong class="escena__titulo">{textoEn(v.titulo, idioma)}</strong>
+          <span class="escena__boton">{textoEn(v.boton, idioma)}</span>
+        </div>
+        <div class="fila">
+          {v.productos.map((p) => (
+            <div class="mini">
+              <ImagenProducto producto={p} alt="" />
+              <span>{textoEn(p.nombre, idioma)}</span>
+              <b>{formatoColones(Math.min(...p.presentaciones.map(precioFinal)), idioma)}</b>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marco {
+    container-type: inline-size;
+  }
+  .ventana {
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    background: var(--fondo);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 28%);
+    font-size: clamp(7px, 1.95cqw, 14px);
+    line-height: 1.3;
+  }
+  .ventana__barra {
+    display: flex;
+    gap: 0.5em;
+    padding: 0.8em 1em;
+    border-bottom: 1px solid var(--borde);
+    background: var(--superficie-hundida);
+  }
+  .ventana__barra i {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--texto) 18%, transparent);
+  }
+  .cabecera {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.8em 1.4em;
+    background: var(--superficie);
+  }
+  .cabecera b {
+    font-family: var(--fuente-titulos);
+    font-size: 1.3em;
+    color: var(--marca-texto);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .cabecera__buscar {
+    flex: 1;
+    margin-inline: 1em;
+    padding: 0.55em 1em;
+    border-radius: 0.6em;
+    background: var(--superficie-hundida);
+    color: var(--texto-secundario);
+  }
+  .cabecera__carrito {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.5em 0.9em;
+    border-radius: 0.6em;
+    background: var(--boton-fondo);
+    color: var(--boton-texto);
+    font-weight: 600;
+  }
+  .escena {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.1em;
+    height: 19em;
+    padding-inline: 1.8em;
+    background:
+      linear-gradient(90deg, rgb(8 7 6 / 88%) 18%, rgb(8 7 6 / 55%) 46%, transparent 72%),
+      var(--tema-respaldo) 70% var(--tema-encuadre, 85%) / cover;
+    color: #f7f5f0;
+  }
+  .escena__titulo {
+    max-width: 9em;
+    font-family: var(--tema-letra);
+    font-size: 3em;
+    font-weight: var(--tema-letra-peso);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .escena__boton {
+    padding: 0.7em 1.2em;
+    border-radius: var(--radio-boton);
+    background: #f7f5f0;
+    color: #1b1815;
+    font-weight: 600;
+  }
+  .fila {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.2em;
+    padding: 1.6em 1.8em 1.8em;
+  }
+  .mini {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .mini :global(svg) {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.7em;
+    border-radius: 0.8em;
+  }
+  .mini span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

@@ -18,6 +18,8 @@ export const VERSION_VIDEOS = 2;
 /** Archivos del banner de un tema. Los produce scripts/videos. */
 export const archivosBanner = (tema: string) => ({
   respaldo: `/temas/${tema}.webp?v=${VERSION_VIDEOS}`,
+  /** Miniatura de la escena, para listas de temas. */
+  mini: `/temas/${tema}-mini.webp?v=${VERSION_VIDEOS}`,
   webm: `/temas/${tema}.webm?v=${VERSION_VIDEOS}`,
   mp4: `/temas/${tema}.mp4?v=${VERSION_VIDEOS}`,
   webmMovil: `/temas/${tema}-movil.webm?v=${VERSION_VIDEOS}`,

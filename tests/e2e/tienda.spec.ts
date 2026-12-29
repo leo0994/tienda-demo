@@ -13,6 +13,15 @@ test('la portada abre el selector de apps', async ({ page }) => {
   await expect(modal.getByRole('link')).toHaveCount(3);
 });
 
+test('en la portada, tocar un tema cambia la vista previa', async ({ page }) => {
+  await page.goto('/es/');
+  const tema = page.getByRole('button', { name: 'Fútbol' });
+  await tema.click();
+  await expect(tema).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-temporada', 'futbol');
+  await expect(page.locator('.ventana').getByText('El partido se ve en casa')).toBeVisible();
+});
+
 test('pide confirmar la mayoría de edad al entrar a la tienda', async ({ page }) => {
   await page.goto('/es/tienda/');
   const dialogo = page.getByRole('dialog', { name: '¿Sos mayor de 18 años?' });

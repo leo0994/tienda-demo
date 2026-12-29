@@ -1,21 +1,29 @@
 ---
+/**
+ * Entrada de la portada: qué es el producto, la app en vivo y los temas
+ * en miniatura. Tocar un tema cambia toda la página, sin recargar.
+ */
+import MapaMini from './MapaMini.astro';
+import VistaTienda from './VistaTienda.astro';
 import Boton from '@/components/ui/Boton.astro';
 import Icono from '@/components/ui/Icono.astro';
-import Insignia from '@/components/ui/Insignia.astro';
-import type { Idioma } from '@/i18n/ui';
-import { usarTraducciones } from '@/i18n/utils';
+import type { ClaveUI, Idioma } from '@/i18n/ui';
+import { formatear, usarTraducciones } from '@/i18n/utils';
 import { repositorio } from '@/lib/apps';
+import { obtenerProductos } from '@/lib/catalogo';
+import { archivosBanner } from '@/lib/temas';
+import { temas } from '@/temas/registro';
 
 interface Props {
   idioma: Idioma;
 }
-const t = usarTraducciones(Astro.props.idioma);
+const { idioma } = Astro.props;
+const t = usarTraducciones(idioma);
 ---
 
 <section class="hero">
   <div class="contenedor hero__fila">
     <div class="hero__texto">
-      <Insignia>{t('hero.etiqueta')}</Insignia>
       <h1>{t('hero.titulo')}</h1>
       <p>{t('hero.texto')}</p>
       <div class="hero__acciones">
@@ -28,41 +36,77 @@ const t = usarTraducciones(Astro.props.idioma);
           {t('hero.codigo')}
         </Boton>
       </div>
+      <p class="hero__datos">
+        {formatear(t('hero.datos'), { productos: obtenerProductos().length, temas: temas.length })}
+      </p>
     </div>
 
-    <!-- Ilustración: las 3 apps como pantallas superpuestas -->
-    <div class="hero__ilustracion" aria-hidden="true">
-      <div class="pantalla pantalla--panel">
-        <span class="pantalla__barra"></span>
-        <span class="pantalla__fila pantalla__fila--marca"></span>
-        <span class="pantalla__fila"></span>
-        <span class="pantalla__fila"></span>
-        <span class="pantalla__fila pantalla__fila--corta"></span>
-      </div>
-      <div class="pantalla pantalla--tienda">
-        <span class="pantalla__barra"></span>
-        <span class="pantalla__grilla">
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
-        <span class="pantalla__boton"></span>
-      </div>
-      <div class="pantalla pantalla--moto">
-        <Icono nombre="moto" tamano={36} />
-        <span class="pantalla__fila pantalla__fila--marca"></span>
-        <span class="pantalla__fila pantalla__fila--corta"></span>
+    <div class="hero__vista" aria-hidden="true">
+      <VistaTienda idioma={idioma} />
+      <div class="telefono">
+        <div class="telefono__mapa">
+          <MapaMini vertical />
+        </div>
+        <div class="telefono__hoja">
+          <span class="telefono__estado">{t('estado.en_camino')}</span>
+          <b>{t('vista.llega')}</b>
+          <span class="telefono__avance">
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <small>{formatear(t('pedido.numero'), { numero: 1042 })}</small>
+        </div>
       </div>
     </div>
   </div>
+
+  <div class="contenedor galeria">
+    <h2 id="t-galeria">{t('hero.temas')}</h2>
+    <ul role="list" aria-labelledby="t-galeria">
+      {temas.map((tema) => (
+        <li>
+          <button type="button" data-probar-tema={tema} aria-pressed="false">
+            <img
+              src={archivosBanner(tema).mini}
+              alt=""
+              width="288"
+              height="190"
+              decoding="async"
+              fetchpriority="low"
+            />
+            {t(`temporada.${tema}` as ClaveUI)}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
+
+<script>
+  // Las miniaturas mueven el mismo selector de la franja: una sola lógica
+  const raiz = document.documentElement;
+  const botones = document.querySelectorAll<HTMLButtonElement>('[data-probar-tema]');
+  const selector = document.querySelector<HTMLSelectElement>('[data-selector-temporada]');
+  botones.forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!selector) return;
+      selector.value = b.dataset.probarTema!;
+      selector.dispatchEvent(new Event('change'));
+    }),
+  );
+  const marcar = () =>
+    botones.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.probarTema === raiz.dataset.temporada)),
+    );
+  marcar();
+  new MutationObserver(marcar).observe(raiz, { attributeFilter: ['data-temporada'] });
+</script>
 
 <style>
   .hero {
-    background: var(--superficie-hundida);
-    color: var(--texto);
-    padding-block: var(--espacio-8);
+    padding-block: var(--espacio-7) var(--espacio-6);
     overflow: hidden;
   }
   .hero__fila {
@@ -72,113 +116,142 @@ const t = usarTraducciones(Astro.props.idioma);
   }
   @media (min-width: 900px) {
     .hero__fila {
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     }
   }
   h1 {
-    font-size: clamp(2.5rem, 5vw, 3.75rem);
-    margin-block: var(--espacio-4);
+    font-size: clamp(2.5rem, 4.6vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
   .hero__texto p {
-    max-width: 34rem;
+    max-width: 32rem;
+    margin: var(--espacio-5) 0;
     font-size: 1.125rem;
     color: var(--texto-secundario);
-    margin: 0 0 var(--espacio-6);
   }
   .hero__acciones {
     display: flex;
     flex-wrap: wrap;
     gap: var(--espacio-3);
   }
-  .hero__ilustracion {
-    position: relative;
-    height: 320px;
-    max-width: 440px;
-    width: 100%;
-    justify-self: center;
+  .hero__texto .hero__datos {
+    margin-bottom: 0;
+    font-size: 0.9375rem;
   }
-  .pantalla {
+
+  .hero__vista {
+    position: relative;
+    padding: 0 9% 5% 0;
+  }
+  .telefono {
     position: absolute;
+    right: 0;
+    bottom: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px;
-    border-radius: var(--radio-grande);
-    background: #1f1712;
-    border: 1px solid #3a2e24;
-    box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
+    width: clamp(118px, 27%, 190px);
+    aspect-ratio: 9 / 17;
+    overflow: hidden;
+    border: 5px solid #1b1815;
+    border-radius: 24px;
+    background: var(--superficie);
+    box-shadow: 0 24px 50px -14px rgb(0 0 0 / 45%);
   }
-  .pantalla--panel {
-    left: 0;
-    top: 20px;
-    width: 62%;
-    height: 210px;
-  }
-  .pantalla--tienda {
-    right: 0;
-    top: 0;
-    width: 46%;
-    height: 290px;
-    border-radius: 22px;
-    background: #f7f5f0;
-  }
-  .pantalla--moto {
-    left: 18%;
-    bottom: 0;
-    width: 40%;
-    height: 130px;
-    border-radius: 20px;
-    color: var(--marca);
-    background: #0d0907;
-    border-color: var(--marca);
-  }
-  .pantalla__barra {
-    height: 10px;
-    width: 40%;
-    border-radius: 99px;
-    background: var(--marca);
-  }
-  .pantalla__fila {
-    height: 12px;
-    border-radius: 6px;
-    background: #3a2e24;
-  }
-  .pantalla__fila--marca {
-    background: rgb(194 163 90 / 55%);
-  }
-  .pantalla__fila--corta {
-    width: 55%;
-  }
-  .pantalla__grilla {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+  .telefono__mapa {
     flex: 1;
+    min-height: 0;
   }
-  .pantalla__grilla span {
-    border-radius: 10px;
-    background: #e8e1d3;
+  .telefono__hoja {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px 14px;
+    font-size: clamp(0.8125rem, 1.1vw, 0.9375rem);
+    line-height: 1.3;
   }
-  .pantalla__boton {
-    height: 26px;
+  .telefono__estado {
+    color: var(--texto-secundario);
+    font-size: 0.8125rem;
+  }
+  .telefono__avance {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-block: 6px;
+  }
+  .telefono__avance i {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--boton-fondo);
+  }
+  .telefono__avance i:last-child {
+    background: var(--borde);
+  }
+  .telefono__hoja small {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+  }
+
+  .galeria {
+    margin-top: var(--espacio-6);
+  }
+  .galeria h2 {
+    margin-bottom: var(--espacio-3);
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  .galeria ul {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--espacio-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .galeria button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--texto-secundario);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+  }
+  .galeria img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 6px;
     border-radius: 8px;
-    background: var(--marca);
+    object-fit: cover;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.15s;
   }
-  @media (max-width: 899px) {
-    .hero {
-      padding-block: var(--espacio-7);
-    }
-    .hero__ilustracion {
-      height: 240px;
-    }
-    .pantalla--panel {
-      height: 160px;
-    }
-    .pantalla--tienda {
-      height: 220px;
-    }
-    .pantalla--moto {
-      height: 100px;
+  .galeria button:hover img {
+    outline-color: var(--borde);
+  }
+  .galeria button[aria-pressed='true'] {
+    color: var(--texto);
+    font-weight: 600;
+  }
+  .galeria button[aria-pressed='true'] img {
+    outline-color: var(--boton-fondo);
+  }
+  @media (max-width: 1099px) {
+    .galeria ul {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: 104px;
+      margin-inline: calc(var(--espacio-4) * -1);
+      padding: 4px var(--espacio-4);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
   }
 </style>

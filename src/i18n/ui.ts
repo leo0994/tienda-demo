@@ -31,16 +31,21 @@ export const ui = {
     'nav.secciones': 'La tienda',
     'nav.proyecto': 'El proyecto',
 
-    'hero.etiqueta': 'Tienda en línea para comercios de barrio',
     'hero.titulo': 'Tu pulpería, abierta en línea',
     'hero.texto':
       'Catálogo, pedidos en tiempo real, entregas con las motos de la tienda y pagos por SINPE Móvil. Todo administrado por el dueño, sin depender de un programador.',
     'hero.codigo': 'Ver el código',
+    'hero.datos': '{productos} productos · {temas} temas · español e inglés',
+    'hero.temas': 'Tocá un tema y mirá cómo cambia la tienda',
+    'vista.pedidos': 'Pedidos de hoy',
+    'vista.productos': '{n} productos',
+    'vista.nuevo': 'Nuevo',
+    'vista.llega': 'Llega en 12 min',
+    'vista.entrega': 'Entrega a Ana · 1,8 km',
 
     'apps.titulo': 'Tres apps, un solo sistema',
     'apps.texto':
       'Probá cada una. Lo que hagás queda en tu propia burbuja: solo lo ves vos y se borra solo.',
-    'apps.probar': 'Probar',
     'apps.cliente': 'Cliente',
     'apps.cliente.desc': 'Comprá como lo haría cualquier vecino.',
     'apps.cliente.1': 'Catálogo por secciones y búsqueda',
@@ -814,16 +819,21 @@ export const ui = {
     'nav.secciones': 'The store',
     'nav.proyecto': 'The project',
 
-    'hero.etiqueta': 'Online store for neighborhood shops',
     'hero.titulo': 'Your corner store, open online',
     'hero.texto':
       'Catalog, real-time orders, delivery with the shop’s own motorbikes and SINPE Móvil payments. All managed by the owner, without relying on a developer.',
     'hero.codigo': 'View the code',
+    'hero.datos': '{productos} products · {temas} themes · Spanish and English',
+    'hero.temas': 'Tap a theme and watch the store change',
+    'vista.pedidos': 'Today’s orders',
+    'vista.productos': '{n} items',
+    'vista.nuevo': 'New',
+    'vista.llega': 'Arrives in 12 min',
+    'vista.entrega': 'Delivery to Ana · 1.8 km',
 
     'apps.titulo': 'Three apps, one system',
     'apps.texto':
       'Try each one. Everything you do stays in your own bubble: only you see it, and it clears itself.',
-    'apps.probar': 'Try it',
     'apps.cliente': 'Customer',
     'apps.cliente.desc': 'Shop like any neighbor would.',
     'apps.cliente.1': 'Catalog by section and search',

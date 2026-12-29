@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Portada nueva: la tienda en vivo con productos y precios reales, los 12 temas en miniatura para probarlos ahí mismo y cada app con un pedazo de su pantalla.
 - Rediseño minimalista de toda la app: encabezado de dos filas (antes cinco franjas), paleta neutra con el dorado como acento, títulos sin mayúsculas, tarjetas sin caja y un botón redondo para agregar.
 - Mejor uso del espacio: 5 productos por fila sin huecos, 7 secciones a lo ancho, pasos en una sola franja y filas que se deslizan en el celular.
 - El encabezado, el menú y el pie siguen el modo claro u oscuro.
