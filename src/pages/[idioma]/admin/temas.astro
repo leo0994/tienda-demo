@@ -1,10 +1,13 @@
 ---
 /** Panel: temas de temporada y promos (wireframe AdminTemas). */
+import EditorTemporadas, { type TemaEditable } from '@/components/admin/EditorTemporadas';
 import LayoutAdmin from '@/components/admin/LayoutAdmin.astro';
 import { promosEjemplo } from '@/datos/ejemplosPanel';
+import { contenidoTemporadas, textosDe, type Temporada } from '@/datos/temporadas';
 import { idiomas, type ClaveUI, type Idioma } from '@/i18n/ui';
-import { textoEn, usarTraducciones } from '@/i18n/utils';
-import { rangos, temaPorFecha, temas } from '@/lib/temas';
+import { formatear, textoEn, usarTraducciones } from '@/i18n/utils';
+import { obtenerConfig } from '@/lib/catalogo';
+import { diasHasta, paletas, rangos, temaPorFecha, temas } from '@/lib/temas';
 
 export function getStaticPaths() {
   return Object.keys(idiomas).map((idioma) => ({ params: { idioma } }));
@@ -15,40 +18,67 @@ const t = usarTraducciones(idioma);
 const hoy = temaPorFecha(new Date());
 const fecha = (m: [number, number]) =>
   `${String(m[1]).padStart(2, '0')}/${String(m[0]).padStart(2, '0')}`;
-// Colores de muestra (los mismos de src/styles/temas.css)
-const colores: Record<string, { boton: string; claro: string; oscuro: string }> = {
-  clasico: { boton: '#c2a35a', claro: '#f1ede4', oscuro: '#1a120d' },
-  navidad: { boton: '#b3202a', claro: '#e6efe6', oscuro: '#0f2a1a' },
-  halloween: { boton: '#e0701b', claro: '#f1e6f3', oscuro: '#2a1433' },
-  patrias: { boton: '#002b7f', claro: '#e8edf7', oscuro: '#0b1a3a' },
-  amor: { boton: '#c2185b', claro: '#f8e6ee', oscuro: '#331520' },
-  madre: { boton: '#8e5bb5', claro: '#f1eaf6', oscuro: '#261a30' },
-  padre: { boton: '#1f4e79', claro: '#e6eef5', oscuro: '#0f1f2e' },
+// Muestras: los mismos colores que usa la tienda (src/lib/temas.ts)
+const clasico = { boton: '#c2a35a', claro: '#f7f5f0', oscuro: '#0d0907' };
+const colores = (tema: string) => {
+  const p = paletas[tema as Temporada];
+  return p
+    ? { boton: p.oscuro.acento, claro: p.claro.fondo, oscuro: p.oscuro.superficie }
+    : clasico;
 };
+const fuentes: Record<Temporada, string> = {
+  navidad: "'Mountains of Christmas', cursive",
+  halloween: "'Creepster', cursive",
+  patrias: 'var(--fuente-titulos)',
+  amor: "'Pacifico', cursive",
+  madre: "'Dancing Script', cursive",
+  padre: "'Bebas Neue', sans-serif",
+};
+const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada[]).map((id) => ({
+  id,
+  nombre: t(`temporada.${id}` as ClaveUI),
+  original: textosDe(contenidoTemporadas[id]),
+  paleta: paletas[id].oscuro,
+  fuente: fuentes[id],
+}));
+// Los días se calculan al publicar el sitio; sirven como referencia
+const ahora = new Date();
 ---
 
 <LayoutAdmin idioma={idioma} actual="temas" titulo={t('temasAdmin.titulo')}>
   <h1 class="titulo-admin">{t('temasAdmin.titulo')}</h1>
   <p class="aviso-envio">{t('temasAdmin.activarDemo')}</p>
 
+  <EditorTemporadas
+    client:load
+    idioma={idioma}
+    modoDemo={obtenerConfig().modoDemo}
+    temas={editables}
+    inicial={hoy === 'clasico' ? 'navidad' : hoy}
+  />
+
   <div class="detalle-admin__grilla">
     <ul class="lista-temas" role="list">
       {temas.map((tema) => {
         const rango = rangos.find((r) => r.tema === tema);
-        const c = colores[tema]!;
+        const c = colores(tema);
+        const faltan = rango ? diasHasta(ahora, rango.desde[0], rango.desde[1]) : null;
         return (
-          <li class="tarjeta-tema">
+          <li class="tema-admin">
             <div
-              class="tarjeta-tema__muestra"
+              class="tema-admin__muestra"
               style={`background: linear-gradient(135deg, ${c.claro} 50%, ${c.oscuro} 50%)`}
             >
               <span style={`background: ${c.boton}`} />
             </div>
-            <div class="tarjeta-tema__datos">
+            <div class="tema-admin__datos">
               <strong>{t(`temporada.${tema}` as ClaveUI)}</strong>
               <small>
                 {rango ? `${fecha(rango.desde)} – ${fecha(rango.hasta)}` : t('temasAdmin.base')}
                 {tema === 'padre' && ` · ${t('temasAdmin.fechaAprox')}`}
+                {faltan !== null &&
+                  hoy !== tema &&
+                  ` · ${formatear(t('temasAdmin.empieza'), { n: faltan })}`}
               </small>
               <span
                 class={`chip ${hoy === tema ? 'chip--entregado' : rango ? 'chip--pendiente' : ''}`}
@@ -60,7 +90,7 @@ const colores: Record<string, { boton: string; claro: string; oscuro: string }> 
                     : t('temasAdmin.base')}
               </span>
             </div>
-            <dl class="tarjeta-tema__colores">
+            <dl class="tema-admin__colores">
               <div>
                 <dt>{t('temasAdmin.boton')}</dt>
                 <dd style={`background: ${c.boton}`} />
@@ -78,7 +108,7 @@ const colores: Record<string, { boton: string; claro: string; oscuro: string }> 
                 <dd style="background: #c2a35a" />
               </div>
             </dl>
-            <div class="tarjeta-tema__acciones">
+            <div class="tema-admin__acciones">
               <a
                 class="boton-borde"
                 href={`/${idioma}/tienda/`}

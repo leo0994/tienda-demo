@@ -12,6 +12,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Panel → Temas: editor de los textos de cada tema (barra, título, subtítulo y botón, en español e inglés) con vista previa en vivo con la letra y los colores del tema; en la demo los cambios se ven en la tienda al instante. Las muestras de color usan las paletas reales.
 - Escenas animadas para cada tema (ADR-0008): nieve con profundidad y trineo en Navidad; casa embrujada, murciélagos, fantasma y relámpagos en Halloween; fuegos artificiales y bandera ondeando en Fiestas patrias; brindis, Cupido y corazones en Amor y amistad; flores que florecen y mariposas en el Día de la Madre; botella que sirve el trago en el Día del Padre. Se pausan fuera de pantalla y respetan "reducir movimiento".
 - Temas de temporada según los wireframes: paletas claro y oscuro, franja decorativa, barra de promos, banner con su tipografía e ilustración animada (nieve, murciélagos, faroles, corazones, flores), cuenta regresiva y una sección especial con productos reales.
 - Animaciones: transiciones entre páginas, aparecer al hacer scroll, bolita que vuela al carrito, ventanas animadas; todo respeta "reducir movimiento".
