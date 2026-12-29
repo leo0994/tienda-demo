@@ -11,6 +11,7 @@
  *  7. Nieve cercana (canvas): cristales grandes que se apartan del mouse.
  * Con el mouse, cada capa se mueve un poco distinto (paralaje).
  */
+import Guirnalda from './Guirnalda.astro';
 
 // Punto de una curva cuadrática (para poner las luces sobre la guirnalda)
 function curva(a: number[], c: number[], b: number[], t: number) {
@@ -90,7 +91,9 @@ const estrellas = Array.from({ length: 18 }, (_, i) => ({
   y: (i * 29 + 5) % 46,
   t: 1 + (i % 3),
   d: -((i * 0.7) % 4),
-}));
+}))
+  // Las que quedarían detrás del texto titilando, no van
+  .filter((e) => e.x > 44 || e.y < 12);
 const pinos = [
   { x: 50, h: 92, d: 0.95 },
   { x: 44, h: 62, d: 0.8 },
@@ -115,6 +118,7 @@ const humo = [0, 1, 2, 3, 4, 5];
     <span class="luna"></span>
   </div>
 
+  <Guirnalda tipo="navidad" />
   <canvas class="lienzo" data-nieve="fondo"></canvas>
 
   <div class="trineo-vuelo">
@@ -188,7 +192,7 @@ const humo = [0, 1, 2, 3, 4, 5];
       </linearGradient>
     </defs>
     <path
-      d="M420 240 L560 120 L620 160 L720 62 L800 142 L850 104 L940 178 L1040 76 L1120 142 L1200 96 V240Z"
+      d="M0 240 V196 L70 158 L130 188 L230 136 L330 190 L400 160 L470 196 L560 120 L620 160 L720 62 L800 142 L850 104 L940 178 L1040 76 L1120 142 L1200 96 V240Z"
       fill="url(#monte)"
     ></path>
     <path
@@ -221,6 +225,87 @@ const humo = [0, 1, 2, 3, 4, 5];
         />
       </svg>
     ))}
+  </div>
+
+  <!-- Muñeco de nieve que saluda, a medio camino entre el texto y el árbol -->
+  <svg class="capa muneco" viewBox="0 0 110 140">
+    <defs>
+      <radialGradient id="bola-nieve" cx="0.36" cy="0.3" r="0.8">
+        <stop offset="0" stop-color="#ffffff"></stop>
+        <stop offset="0.6" stop-color="#e4eff4"></stop>
+        <stop offset="1" stop-color="#9db9c6"></stop>
+      </radialGradient>
+    </defs>
+    <ellipse cx="55" cy="132" rx="40" ry="6" fill="#000" opacity="0.2"></ellipse>
+    <path d="M34 78 L12 92 M20 87 l-9 -3 M18 89 l-4 7" class="ramita"></path>
+    <circle cx="55" cy="102" r="31" fill="url(#bola-nieve)"></circle>
+    <g class="muneco__arriba">
+      <g class="muneco__brazo">
+        <path d="M76 74 L98 52 M91 59 l1 -10 M93 57 l10 0" class="ramita"></path>
+      </g>
+      <circle cx="55" cy="66" r="22" fill="url(#bola-nieve)"></circle>
+      <path d="M40 54 q15 10 30 0 l2 8 q-17 10 -34 0z" fill="#c8322d"></path>
+      <path d="M62 60 l8 22 l-9 2 l-5 -22z" fill="#a82420"></path>
+      <circle cx="55" cy="38" r="17" fill="url(#bola-nieve)"></circle>
+      <path d="M38 27 h34 v5 h-34z M44 6 h22 v22 h-22z" fill="#22303a"></path>
+      <path d="M44 20 h22 v6 h-22z" fill="#c8322d"></path>
+      <circle cx="49" cy="36" r="2.200" fill="#22303a"></circle>
+      <circle cx="61" cy="36" r="2.200" fill="#22303a"></circle>
+      <path d="M55 40 l16 4 l-15 2z" fill="#f08a2c"></path>
+      <path
+        d="M47 46 q8 6 15 1"
+        fill="none"
+        stroke="#22303a"
+        stroke-width="1.800"
+        stroke-linecap="round"
+      ></path>
+    </g>
+    <circle cx="55" cy="92" r="2.500" fill="#22303a"></circle>
+    <circle cx="55" cy="104" r="2.500" fill="#22303a"></circle>
+  </svg>
+
+  <!-- El trencito cruza todo el banner por debajo del texto -->
+  <span class="rieles"></span>
+  <div class="tren">
+    <div class="tren__humo">
+      {[0, 1, 2, 3].map((h) => (
+        <i style={`animation-delay:${-h * 0.5}s`} />
+      ))}
+    </div>
+    <svg viewBox="0 0 330 60">
+      {[
+        { x: 4, c: '#c8322d' },
+        { x: 82, c: '#2f8f57' },
+        { x: 160, c: '#d9a33a' },
+      ].map((v, k) => (
+        <g transform={`translate(${v.x} 0)`}>
+          <path d="M66 42 h14" stroke="#22303a" stroke-width="3" />
+          {k === 0 && <path d="M10 22 h20 v-12 h-20z M34 22 h22 v-9 h-22z" fill="#8a5be0" />}
+          {k === 0 && <path d="M18 22 v-12 h4 v12z M43 22 v-9 h4 v9z" fill="#ffe08a" />}
+          {k === 1 && (
+            <path d="M12 24 q8 -22 14 0z M28 24 q9 -28 16 0z M44 24 q7 -20 13 0z" fill="#1d6b3f" />
+          )}
+          {k === 2 && <path d="M8 22 h50 v-6 h-50z" fill="#fff" />}
+          <rect x="4" y="20" width="62" height="25" rx="4" fill={v.c} />
+          <path d="M4 38 h62" stroke="#fff" stroke-width="2.500" opacity="0.5" />
+          {k === 2 && (
+            <path d="M12 25 h12 v9 h-12z M29 25 h12 v9 h-12z M46 25 h12 v9 h-12z" fill="#ffe9a6" />
+          )}
+        </g>
+      ))}
+      <path d="M240 45 v-34 h28 v14 h38 q8 0 8 8 v12z" fill="#b3261f"></path>
+      <path d="M236 8 h36 v5 h-36z M290 25 v-13 h-4 v-5 h16 v5 h-4 v13z" fill="#22303a"></path>
+      <rect x="246" y="17" width="16" height="13" rx="2" fill="#ffe08a"></rect>
+      <path d="M268 32 h45" stroke="#ffd35c" stroke-width="3"></path>
+      <path d="M314 45 l12 6 h-14z" fill="#22303a"></path>
+      <circle cx="313" cy="33" r="4" fill="#fff6c9"></circle>
+      {[16, 54, 94, 132, 172, 210, 250, 274, 298].map((x, k) => (
+        <g class="rueda-tren" style={`transform-origin:${x}px 48px`}>
+          <circle cx={x} cy="48" r={k > 5 ? 9 : 7.5} fill="#22303a" />
+          <path d={`M${x - 6} 48 h12 M${x} 42 v12`} stroke="#ffd35c" stroke-width="1.800" />
+        </g>
+      ))}
+    </svg>
   </div>
 
   <!-- Cabaña con la chimenea encendida -->
@@ -607,7 +692,6 @@ const humo = [0, 1, 2, 3, 4, 5];
     bottom: 0;
     width: 104%;
     height: 30%;
-    translate: calc(var(--px) * -8px) 0;
   }
   .cumbre {
     fill: #f4f8fb;
@@ -619,7 +703,6 @@ const humo = [0, 1, 2, 3, 4, 5];
     width: 100%;
     height: 52%;
     opacity: 0.8;
-    translate: calc(var(--px) * -4px) 0;
   }
   .pinos {
     inset: auto 0 9% 0;
@@ -644,10 +727,10 @@ const humo = [0, 1, 2, 3, 4, 5];
   }
   .aurora i {
     position: absolute;
-    left: 34%;
-    top: -34%;
-    width: 60%;
-    height: 90%;
+    left: 40%;
+    top: -26%;
+    width: 44%;
+    height: 72%;
     background: radial-gradient(ellipse at center, rgb(74 222 170 / 34%), transparent 66%);
     transform: rotate(-14deg);
   }
@@ -774,7 +857,80 @@ const humo = [0, 1, 2, 3, 4, 5];
     opacity: 0;
   }
 
+  .muneco {
+    z-index: 1;
+    left: 37%;
+    bottom: 5%;
+    width: clamp(64px, 8cqw, 96px);
+    translate: calc(var(--px) * -12px) 0;
+    overflow: visible;
+  }
+  .ramita {
+    fill: none;
+    stroke: #6b4326;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .muneco__brazo {
+    transform-box: view-box;
+    transform-origin: 76px 74px;
+  }
+  .muneco__arriba {
+    transform-box: view-box;
+    transform-origin: 55px 88px;
+  }
+  .rieles {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 7px;
+    border-top: 2px solid rgb(40 30 25 / 55%);
+    background: repeating-linear-gradient(90deg, rgb(70 45 25 / 55%) 0 8px, transparent 8px 20px);
+  }
+  .tren {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    bottom: 9px;
+    width: 290px;
+    translate: 12cqw 0;
+  }
+  .tren svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .tren__humo {
+    position: absolute;
+    left: 89%;
+    top: 4px;
+  }
+  .tren__humo i {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(240 246 250 / 80%), transparent 70%);
+    opacity: 0;
+  }
+  .rueda-tren {
+    transform-box: view-box;
+  }
+
   @media (max-width: 767px) {
+    .muneco {
+      display: none;
+    }
+    .rieles {
+      bottom: 44px;
+    }
+    .tren {
+      bottom: 47px;
+      width: 190px;
+    }
     .arbol-navidad {
       height: 92%;
       right: 4%;
@@ -803,20 +959,31 @@ const humo = [0, 1, 2, 3, 4, 5];
     .trineo-vuelo {
       width: clamp(150px, 17cqw, 210px);
     }
-    /* El suelo se desvanece antes de llegar al texto */
-    .montanas,
-    .lomas {
-      mask-image: linear-gradient(90deg, transparent 36%, #000 54%);
-    }
   }
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
-    .aurora i {
-      animation: nav-aurora 12s ease-in-out infinite;
+    .tren {
+      animation: nav-tren 12s linear infinite;
     }
-    .aurora i:nth-child(2) {
-      animation-delay: -5s;
+    .tren svg {
+      animation: nav-traqueteo 0.25s ease-in-out infinite alternate;
+    }
+    .rueda-tren {
+      animation: nav-girar 0.75s linear infinite;
+    }
+    .tren__humo i {
+      animation: nav-humo-tren 2s linear infinite;
+    }
+    .muneco__brazo {
+      animation: nav-saludo 1s ease-in-out infinite;
+    }
+    .muneco__arriba {
+      animation: nav-ladeo 4s ease-in-out infinite;
+    }
+    /* Solo una de las dos luces se mueve: son capas grandes */
+    .aurora i:first-child {
+      animation: nav-aurora 12s ease-in-out infinite;
     }
     .humo i {
       animation: nav-humo 6s linear infinite;
@@ -923,6 +1090,53 @@ const humo = [0, 1, 2, 3, 4, 5];
     }
   }
 
+  @keyframes nav-tren {
+    from {
+      translate: -300px 0;
+    }
+    to {
+      translate: calc(100cqw + 30px) 0;
+    }
+  }
+  @keyframes nav-traqueteo {
+    to {
+      transform: translateY(-1px);
+    }
+  }
+  /* El humo se queda atrás mientras el tren avanza */
+  @keyframes nav-humo-tren {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+      scale: 0.5;
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: -90px -34px;
+      scale: 2.4;
+    }
+  }
+  @keyframes nav-saludo {
+    0%,
+    100% {
+      rotate: -14deg;
+    }
+    50% {
+      rotate: 20deg;
+    }
+  }
+  @keyframes nav-ladeo {
+    0%,
+    100% {
+      rotate: -3deg;
+    }
+    50% {
+      rotate: 4deg;
+    }
+  }
   @keyframes nav-aurora {
     0%,
     100% {
@@ -967,9 +1181,13 @@ const humo = [0, 1, 2, 3, 4, 5];
     0% {
       translate: 110cqw 0;
     }
+    /* Sube y sale por arriba antes de llegar al texto */
+    26% {
+      translate: 58cqw 12px;
+    }
     45%,
     100% {
-      translate: -30cqw 0;
+      translate: 24cqw -190px;
     }
   }
   @keyframes nav-arco {

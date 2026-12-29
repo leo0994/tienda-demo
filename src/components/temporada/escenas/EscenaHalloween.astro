@@ -57,6 +57,43 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
 
   <span class="relampago"></span>
 
+  <!-- Suelo de lado a lado: continúa la colina por debajo del texto -->
+  <svg class="suelo" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path class="suelo__lejos" d="M0 120 V46 Q160 14 330 40 T660 34 T1200 20 V120Z"></path>
+    <path class="suelo__cerca" d="M0 120 V74 Q150 52 320 72 Q470 88 620 62 V120Z"></path>
+  </svg>
+  <svg class="cerca-larga" viewBox="0 0 440 70">
+    <path d="M0 34 H440 M0 52 H440" stroke-width="4"></path>
+    {Array.from({ length: 22 }, (_, i) => (
+      <path
+        d={`M${i * 20 + 4} 70 V${18 + ((i * 7) % 5)} l5 -9 l5 9 V70Z`}
+        transform={`rotate(${((i * 5) % 7) - 3} ${i * 20 + 9} 70)`}
+      />
+    ))}
+  </svg>
+  <!-- Gato negro sobre la cerca -->
+  <svg class="gato" viewBox="0 0 90 96">
+    <path class="gato__cola" d="M26 78 Q2 78 8 52 Q12 38 20 44"></path>
+    <path d="M24 84 C20 58 32 44 48 42 L64 44 C70 60 68 74 66 84Z"></path>
+    <g class="gato__cabeza">
+      <path d="M38 34 L38 10 L50 20 Q56 18 62 20 L74 10 L74 34 Q72 48 56 48 Q40 48 38 34Z"></path>
+      <g class="gato__ojos">
+        <ellipse cx="49" cy="32" rx="4.500" ry="5"></ellipse>
+        <ellipse cx="64" cy="32" rx="4.500" ry="5"></ellipse>
+        <path d="M49 28 v8 M64 28 v8"></path>
+      </g>
+    </g>
+  </svg>
+  <!-- Una mano que sale de la tierra -->
+  <div class="tumba">
+    <svg viewBox="0 0 60 80">
+      <path
+        class="mano"
+        d="M22 84 V50 Q14 44 10 32 Q10 27 14 28 L21 38 L18 14 Q19 9 23 13 L28 34 L30 8 Q33 4 36 9 L36 34 L43 14 Q47 11 48 16 L43 40 L50 32 Q54 31 53 36 Q48 48 40 54 V84Z"
+      ></path>
+    </svg>
+  </div>
+
   <svg class="capa colina" viewBox="0 0 520 360" preserveAspectRatio="xMaxYMax meet">
     <!-- Lomas y bosque lejanos, más claros por la niebla -->
     <g class="lejos">
@@ -193,6 +230,28 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
     </svg>
   </div>
 
+  <svg class="telarana-esquina telarana-esquina--izq" viewBox="0 0 160 160">
+    <g fill="none" stroke-width="1">
+      <path d="M160 0L10 150M160 0L80 160M160 0L0 80M160 0L130 160M160 0L0 30"></path>
+      <path d="M150 40Q130 30 120 10M140 80Q105 60 80 20M130 120Q80 90 40 30"></path>
+    </g>
+  </svg>
+  {[
+    { x: 27, d: 0, t: 18 },
+    { x: 40, d: -5, t: 24 },
+  ].map((a) => (
+    <div class="aranita" style={`left:${a.x}%;width:${a.t}px;animation-delay:${a.d}s`}>
+      <svg viewBox="0 0 40 40">
+        <path
+          d="M14 18 L4 10 L1 16 M14 22 L3 22 L0 28 M15 25 L6 32 L5 38 M26 18 L36 10 L39 16 M26 22 L37 22 L40 28 M25 25 L34 32 L35 38"
+          fill="none"
+          stroke-width="2"
+        />
+        <ellipse cx="20" cy="22" rx="7" ry="8" />
+        <circle cx="20" cy="13" r="4.500" />
+      </svg>
+    </div>
+  ))}
   <svg class="telarana-esquina" viewBox="0 0 160 160">
     <g fill="none" stroke-width="1">
       <path d="M160 0L10 150M160 0L80 160M160 0L0 80M160 0L130 160M160 0L0 30"></path>
@@ -610,7 +669,7 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
     left: 0;
     bottom: 0;
     width: 200%;
-    height: 38%;
+    height: 19%;
     /* Mosaico que se repite cada 50 % del ancho: correrlo un mosaico
        entero deja la neblina igual que al inicio (bucle sin corte). */
     background:
@@ -625,11 +684,117 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
   }
   .niebla--frente {
     z-index: 3;
-    height: 22%;
-    opacity: 0.5;
+    height: 14%;
+    opacity: 0.6;
+  }
+
+  /* Suelo de lado a lado */
+  .suelo {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 104px;
+  }
+  .suelo__lejos {
+    fill: color-mix(in srgb, var(--sil) 40%, var(--tema-cielo-1));
+  }
+  .suelo__cerca {
+    fill: var(--sil);
+  }
+  .cerca-larga {
+    position: absolute;
+    left: 1%;
+    bottom: 34px;
+    width: 36%;
+    fill: color-mix(in srgb, var(--sil) 72%, #8d6fb0);
+    stroke: color-mix(in srgb, var(--sil) 72%, #8d6fb0);
+  }
+  .gato {
+    position: absolute;
+    z-index: 1;
+    left: 35.5%;
+    bottom: 58px;
+    width: 62px;
+    fill: var(--sil);
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--sil) 40%, #cbb0ea));
+    overflow: visible;
+  }
+  .gato__cola {
+    fill: none;
+    stroke: var(--sil);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 28px 80px;
+  }
+  .gato__cabeza {
+    transform-box: view-box;
+    transform-origin: 56px 46px;
+  }
+  .gato__ojos {
+    fill: #d8ff5a;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .gato__ojos path {
+    stroke: var(--sil);
+    stroke-width: 2.4;
+  }
+  .tumba {
+    position: absolute;
+    z-index: 1;
+    left: 43%;
+    bottom: 40px;
+    width: 40px;
+    height: 58px;
+    overflow: hidden;
+  }
+  .mano {
+    fill: color-mix(in srgb, #8fbf6a 75%, var(--sil));
+    transform-box: view-box;
+    transform-origin: 30px 84px;
+  }
+  .telarana-esquina--izq {
+    right: auto !important;
+    left: 0;
+    transform: scaleX(-1);
+    width: 104px !important;
+  }
+  .aranita {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    translate: 0 14px;
+  }
+  .aranita svg {
+    display: block;
+    fill: var(--sil);
+    stroke: var(--sil);
+  }
+  :global(:root[data-tema='oscuro']) .aranita svg {
+    fill: #0a050d;
+    stroke: #5a4468;
+  }
+  .aranita::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 70%;
+    width: 1px;
+    height: 120px;
+    background: var(--texto-secundario);
+    opacity: 0.6;
   }
 
   @media (max-width: 767px) {
+    .cerca-larga,
+    .gato,
+    .tumba,
+    .aranita,
+    .telarana-esquina--izq {
+      display: none;
+    }
     .relampago {
       background: linear-gradient(rgb(255 255 255 / 45%), transparent);
     }
@@ -664,6 +829,21 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
+    .gato__cola {
+      animation: hal-cola 3s ease-in-out infinite;
+    }
+    .gato__cabeza {
+      animation: hal-gato 12s ease-in-out infinite;
+    }
+    .gato__ojos {
+      animation: hal-parpadeo 4s ease-in-out infinite;
+    }
+    .mano {
+      animation: hal-mano 12s ease-in-out infinite;
+    }
+    .aranita {
+      animation: hal-aranita 6s ease-in-out infinite;
+    }
     .luna::after {
       animation: hal-luna 6s ease-in-out infinite;
     }
@@ -746,6 +926,65 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
     }
   }
 
+  @keyframes hal-cola {
+    0%,
+    100% {
+      rotate: -10deg;
+    }
+    50% {
+      rotate: 14deg;
+    }
+  }
+  @keyframes hal-gato {
+    0%,
+    30%,
+    100% {
+      rotate: 0deg;
+    }
+    36%,
+    52% {
+      rotate: -13deg;
+    }
+    60%,
+    76% {
+      rotate: 10deg;
+    }
+    84% {
+      rotate: 0deg;
+    }
+  }
+  @keyframes hal-mano {
+    0%,
+    14%,
+    82%,
+    100% {
+      transform: translateY(84px);
+    }
+    26% {
+      transform: translateY(26px) rotate(-6deg);
+    }
+    32% {
+      transform: translateY(34px) rotate(4deg);
+    }
+    44% {
+      transform: translateY(4px) rotate(-10deg);
+    }
+    54% {
+      transform: translateY(4px) rotate(10deg);
+    }
+    64% {
+      transform: translateY(4px) rotate(-8deg);
+    }
+  }
+  @keyframes hal-aranita {
+    0%,
+    100% {
+      translate: 0 8px;
+    }
+    50% {
+      translate: 0 42px;
+    }
+  }
   @keyframes hal-asomar {
     0%,
     30%,
@@ -772,8 +1011,14 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
     }
   }
   @keyframes hal-nube {
-    to {
-      translate: calc(-100cqw - 300px) 0;
+    /* Se deshace antes de llegar al texto */
+    40% {
+      opacity: 1;
+    }
+    55%,
+    100% {
+      translate: calc(-55cqw - 200px) 0;
+      opacity: 0;
     }
   }
   @keyframes hal-relampago {
@@ -831,16 +1076,16 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
       opacity: 1;
     }
     35% {
-      translate: 60cqw 18cqh;
+      translate: 62cqw 14cqh;
     }
     65% {
-      translate: 30cqw 30cqh;
+      translate: 32cqw 3cqh;
     }
     92% {
       opacity: 1;
     }
     100% {
-      translate: -10cqw 8cqh;
+      translate: -8cqw 2cqh;
       opacity: 0;
     }
   }
@@ -875,10 +1120,10 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
       opacity: 1;
     }
     40% {
-      translate: 46cqw 40cqh;
+      translate: 50cqw 40cqh;
     }
     70% {
-      translate: 40cqw 12cqh;
+      translate: 43cqw 4cqh;
     }
     92% {
       opacity: 1;

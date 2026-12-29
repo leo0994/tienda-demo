@@ -9,6 +9,7 @@
  *     animada con SMIL, con pliegues de luz y sombra que la recorren.
  *  5. La antorcha de la independencia con su llama y chispas.
  */
+import Guirnalda from './Guirnalda.astro';
 // Bandera ondeando: cada franja es un camino con forma de onda. Se
 // calculan 8 fases de la onda y SVG las anima una tras otra (SMIL), así
 // la tela se mueve suave, sin cortes.
@@ -62,8 +63,8 @@ const rueda = Array.from({ length: RAYOS }, (_, i) => {
     x: polar(86.5, a + m).split(' '),
   };
 });
-const casas = Array.from({ length: 34 }, (_, i) => ({
-  x: 430 + i * 23 + ((i * 7) % 11),
+const casas = Array.from({ length: 48 }, (_, i) => ({
+  x: 110 + i * 23 + ((i * 7) % 11),
   y: 206 - ((i * 13) % 19),
   d: -((i * 0.7) % 6),
 }));
@@ -75,6 +76,10 @@ const faroles = [
   { c: '#ce1126', d: -2.8, y: 6 },
 ];
 const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, d: -(i * 0.23) }));
+// Desfile de faroles: la fila se repite cada 4 figuras, así que avanzar
+// exactamente ese tramo la deja igual que al inicio
+const pelos = ['#2a1a12', '#5a3418', '#1b1412', '#7a4a1e'];
+const desfile = Array.from({ length: 24 }, (_, i) => ({ i, k: i % 4 }));
 ---
 
 <div class="escena escena--completa" aria-hidden="true">
@@ -93,11 +98,14 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
       </linearGradient>
     </defs>
     <path
-      d="M360 240 Q470 170 560 172 Q640 150 690 70 Q704 58 716 66 Q730 58 744 70 Q800 160 900 160 Q980 128 1050 142 Q1130 116 1200 130 V240Z"
+      d="M0 240 V178 Q110 146 220 170 Q330 192 430 176 Q500 164 560 166 Q640 150 690 70 Q704 58 716 66 Q730 58 744 70 Q800 160 900 160 Q980 128 1050 142 Q1130 116 1200 130 V240Z"
       fill="url(#cordillera)"
     ></path>
     <path class="crater" d="M690 70 Q704 58 716 66 Q730 58 744 70 Q718 82 690 70Z"></path>
-    <path d="M300 240 Q480 190 640 204 T920 192 T1200 198 V240Z" fill="url(#valle)"></path>
+    <path
+      d="M0 240 V206 Q170 186 330 202 Q490 214 640 204 T920 192 T1200 198 V240Z"
+      fill="url(#valle)"
+    ></path>
     <g class="casas">
       {casas.map((c) => (
         <rect x={c.x} y={c.y + 6} width="4" height="4" style={`animation-delay:${c.d}s`} />
@@ -110,6 +118,64 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     ))}
   </div>
 
+  <!-- Desfile de faroles del 14 de setiembre, por debajo del texto -->
+  <div class="desfile">
+    {desfile.map(({ i, k }) => (
+      <div class="figura" style={`left:${i * 74}px;animation-delay:${-(k * 0.25)}s`}>
+        <span class="figura__luz" />
+        <svg viewBox="0 0 60 84">
+          <path d="M44 62 V22" stroke="#8a6a3a" stroke-width="2" />
+          {k === 0 && (
+            <g>
+              <path d="M34 20 L45 9 L56 20Z" fill="#ce1126" />
+              <rect x="37" y="20" width="16" height="13" fill="#fff4d6" />
+              <rect x="42" y="24" width="6" height="9" fill="#ffb347" />
+            </g>
+          )}
+          {k === 1 && (
+            <path
+              d="M45 6 l4 9 l10 1 l-7 7 l2 10 l-9 -5 l-9 5 l2 -10 l-7 -7 l10 -1z"
+              fill="#ffd34d"
+            />
+          )}
+          {k === 2 && (
+            <g>
+              <rect x="36" y="10" width="18" height="24" rx="5" fill="#2453c9" />
+              <path d="M36 18 h18 v7 h-18z" fill="#fff" />
+              <path d="M36 20 h18 v3 h-18z" fill="#ce1126" />
+            </g>
+          )}
+          {k === 3 && (
+            <g>
+              <circle cx="45" cy="21" r="12" fill="#e8692a" />
+              <path
+                d="M45 9 v24 M33 21 h24 M37 13 l16 16 M53 13 l-16 16"
+                stroke="#ffd34d"
+                stroke-width="2"
+              />
+            </g>
+          )}
+          <path class="pierna" d="M20 62 V80" />
+          <path class="pierna pierna--2" d="M27 62 V80" />
+          {k % 2 ? (
+            <path d="M15 52 H32 L37 68 H10Z" fill="#12307f" />
+          ) : (
+            <path d="M15 52 H32 V68 H25 L23.500 60 L22 68 H15Z" fill="#12307f" />
+          )}
+          <path d="M14 56 V42 Q14 36 23 36 Q33 36 33 42 V56Z" fill="#fbfbff" />
+          <path d="M28 42 L43 48" stroke="#fbfbff" stroke-width="6" stroke-linecap="round" />
+          <circle cx="44" cy="48" r="3" fill="#d99a6c" />
+          <circle cx="24" cy="26" r="9.500" fill="#d99a6c" />
+          <path d="M14 27 Q12 14 24 14 Q34 15 34 23 Q26 24 22 20 Q18 24 17 30Z" fill={pelos[k]} />
+          {k % 2 === 1 && <path d="M15 24 Q6 26 9 38 Q14 36 17 28Z" fill={pelos[k]} />}
+          <circle cx="29" cy="26" r="1.200" fill="#22181a" />
+          <path d="M26 30 q3 2 5 0" fill="none" stroke="#8a4a2a" stroke-width="1.200" />
+        </svg>
+      </div>
+    ))}
+  </div>
+
+  <Guirnalda tipo="banderines" tramos={4} porTramo={9} />
   <div class="franja-bandera">
     <span></span>
     <span></span>
@@ -270,9 +336,9 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
           oscuro: ['#4d7cff', '#ffffff', '#ff3b4e', '#ffd36b'],
           claro: ['#002b7f', '#ce1126', '#c2a35a', '#2f6bff'],
         },
-        // 8 cohetes por vuelta de 12 s: el cielo se repite igual
-        cantidad: 8,
-        zona: [0.2, 0.8],
+        // 10 cohetes por vuelta de 12 s: el cielo se repite igual
+        cantidad: 10,
+        zona: [0.12, 0.9],
       }),
     );
     const banner = lienzo.closest<HTMLElement>('.banner-tema');
@@ -321,7 +387,6 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     bottom: 0;
     width: 100%;
     height: 56%;
-    translate: calc(var(--px) * -5px) 0;
     pointer-events: none;
   }
   .crater {
@@ -564,7 +629,47 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     opacity: 0;
   }
 
+  .desfile {
+    position: absolute;
+    left: -370px;
+    bottom: 4px;
+    height: 72px;
+  }
+  .figura {
+    position: absolute;
+    bottom: 0;
+    width: 50px;
+  }
+  .figura svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .figura__luz {
+    position: absolute;
+    left: 75%;
+    top: 25%;
+    width: 64px;
+    height: 64px;
+    margin: -32px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 205 110 / 50%), transparent 68%);
+  }
+  .pierna {
+    stroke: #22181a;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 23px 62px;
+  }
+
   @media (max-width: 767px) {
+    .desfile {
+      bottom: 34px;
+      scale: 0.6;
+      transform-origin: left bottom;
+    }
     .rueda {
       width: 104px;
       bottom: -8px;
@@ -594,9 +699,9 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     .franja-bandera {
       width: 104px;
     }
-    /* El paisaje se desvanece antes de llegar al texto */
-    .paisaje {
-      mask-image: linear-gradient(90deg, transparent 38%, #000 56%);
+    /* Los faroles cuelgan de la misma cuerda, un poco más abajo */
+    .cordel {
+      top: 18px;
     }
     .cordel {
       left: 48%;
@@ -612,6 +717,18 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
 
   /* ── Movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
+    .desfile {
+      animation: pat-desfile 12s linear infinite;
+    }
+    .figura {
+      animation: pat-marchar 0.5s ease-in-out infinite alternate;
+    }
+    .pierna {
+      animation: pat-pierna 0.5s ease-in-out infinite alternate;
+    }
+    .pierna--2 {
+      animation-direction: alternate-reverse;
+    }
     /* 16 rayos con dos colores que alternan: girar 45° (dos rayos) la deja
        igual que al inicio, así puede ir despacio y cerrar el bucle. */
     .rueda__giro {
@@ -652,6 +769,27 @@ const chispas = Array.from({ length: 8 }, (_, i) => ({ x: ((i * 37) % 30) - 15, 
     }
   }
 
+  @keyframes pat-desfile {
+    to {
+      transform: translateX(296px);
+    }
+  }
+  @keyframes pat-marchar {
+    from {
+      transform: rotate(-2.5deg);
+    }
+    to {
+      transform: translateY(-3px) rotate(2.5deg);
+    }
+  }
+  @keyframes pat-pierna {
+    from {
+      rotate: -24deg;
+    }
+    to {
+      rotate: 24deg;
+    }
+  }
   @keyframes pat-rueda {
     to {
       rotate: 45deg;
