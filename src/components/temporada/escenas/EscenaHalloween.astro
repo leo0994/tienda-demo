@@ -392,10 +392,11 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
     position: absolute;
     inset: 0;
     z-index: 1;
+    /* La luz se apaga antes de llegar al texto */
     background: radial-gradient(
-      ellipse at 70% 0%,
-      rgb(255 255 255 / 55%),
-      rgb(200 180 255 / 15%) 60%,
+      ellipse 42% 115% at 76% 0%,
+      rgb(255 255 255 / 60%),
+      rgb(200 180 255 / 22%) 55%,
       transparent
     );
     opacity: 0;
@@ -629,6 +630,9 @@ const bosque = Array.from({ length: 13 }, (_, i) => {
   }
 
   @media (max-width: 767px) {
+    .relampago {
+      background: linear-gradient(rgb(255 255 255 / 45%), transparent);
+    }
     .calabazas-escena {
       scale: 0.75;
       transform-origin: bottom left;
