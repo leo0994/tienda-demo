@@ -1,9 +1,9 @@
 ---
 /**
- * Encabezado como en los wireframes: barra superior negra con el
- * horario, y debajo la barra con logo, nombre, idioma, tema y la acción
- * principal. En el sitio real la acción será "Carrito"; en la portada
- * de la demo es "Ver demo".
+ * Encabezado en dos filas: marca, buscador y acciones; y debajo las
+ * secciones con el aviso del momento (horario o promo del tema) a la
+ * derecha. En el celular las secciones viven en el menú y queda el aviso.
+ * La acción es "Carrito" en la tienda y "Ver demo" en la portada.
  */
 import Boton from '@/components/ui/Boton.astro';
 import Icono from '@/components/ui/Icono.astro';
@@ -43,14 +43,14 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
         t('demo.franja')
       ) : (
         <>
-          {t('franja.viendo')} <strong>{nombreApp}</strong> ·{' '}
-          <a href={`/${idioma}/?elegir`}>{t('franja.cambiar')}</a>
+          <span class="franja-demo__largo">{t('franja.viendo')}</span> <strong>{nombreApp}</strong>{' '}
+          · <a href={`/${idioma}/?elegir`}>{t('franja.cambiar')}</a>
         </>
       )}
     </span>
     <span class="franja-demo__controles">
       <label>
-        {t('franja.tema')}
+        <span class="franja-demo__largo">{t('franja.tema')}</span>
         <select data-selector-temporada>
           <option value="auto">{t('tema.auto')}</option>
           {temas.map((tema) => (
@@ -73,35 +73,6 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 </div>
 
 <header class={`encabezado${enTienda ? ' encabezado--tienda' : ''}`}>
-  {enTienda && <div class="cinta-tema" aria-hidden="true" />}
-  <div class="barra-superior">
-    <div class="contenedor barra-superior__fila">
-      {enTienda ? (
-        <span class="barra-superior__texto">
-          <span data-sin-temporada>{t('barra.horario')}</span>
-          {Object.entries(contenidoTemporadas).map(([tema, c]) => (
-            <span data-solo-temporada={tema} class="barra-promo">
-              <IconoTema tema={tema} tamano={18} />
-              <strong data-texto-temporada={`${tema}.barra`}>{textoEn(c.barra, idioma)}</strong>
-              <a href={`/${idioma}/tienda/#ofertas`}>{t('temporada.verPromos')}</a>
-            </span>
-          ))}
-        </span>
-      ) : (
-        <span>{t('barra.horario')}</span>
-      )}
-      <a
-        href={rutaEnIdioma(Astro.url, otroIdioma)}
-        hreflang={otroIdioma}
-        lang={otroIdioma}
-        data-idioma={otroIdioma}
-      >
-        <Icono nombre="globo" tamano={16} />
-        {t('barra.idioma')}
-      </a>
-    </div>
-  </div>
-
   <div class="contenedor encabezado__fila">
     {enTienda && (
       <button type="button" class="boton-menu" data-abrir-menu aria-label={t('menu.abrir')}>
@@ -142,6 +113,17 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
       </form>
     )}
     <div class="encabezado__acciones">
+      <a
+        class="boton-idioma"
+        href={rutaEnIdioma(Astro.url, otroIdioma)}
+        hreflang={otroIdioma}
+        lang={otroIdioma}
+        data-idioma={otroIdioma}
+        title={t('barra.idioma')}
+      >
+        <span aria-hidden="true">{otroIdioma.toUpperCase()}</span>
+        <span class="solo-lectores">{t('barra.idioma')}</span>
+      </a>
       <button
         type="button"
         class="boton-tema"
@@ -162,27 +144,39 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     </div>
   </div>
   {enTienda && (
-    <nav class="nav-secciones" aria-label={t('tienda.secciones')}>
-      <ul class="contenedor" role="list">
-        <li>
-          <a href={inicio} aria-current={actual === inicio ? 'page' : undefined}>
-            {t('tienda.inicio')}
-          </a>
-        </li>
-        {secciones.map((s) => {
-          const ruta = `/${idioma}/tienda/seccion/${s.id}/`;
-          return (
-            <li data-seccion={s.id} style={`order: ${s.orden}`}>
-              <a href={ruta} aria-current={actual.startsWith(ruta) ? 'page' : undefined}>
-                <span data-nombre-seccion>{textoEn(s.nombre, idioma)}</span>
+    <div class="encabezado__secciones">
+      <div class="contenedor">
+        <nav aria-label={t('tienda.secciones')}>
+          <ul role="list">
+            <li>
+              <a href={inicio} aria-current={actual === inicio ? 'page' : undefined}>
+                {t('tienda.inicio')}
               </a>
             </li>
-          );
-        })}
-      </ul>
-    </nav>
+            {secciones.map((s) => {
+              const ruta = `/${idioma}/tienda/seccion/${s.id}/`;
+              return (
+                <li data-seccion={s.id} style={`order: ${s.orden}`}>
+                  <a href={ruta} aria-current={actual.startsWith(ruta) ? 'page' : undefined}>
+                    <span data-nombre-seccion>{textoEn(s.nombre, idioma)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <div class="aviso-tienda">
+          <span data-sin-temporada>{t('barra.horario')}</span>
+          {Object.entries(contenidoTemporadas).map(([tema, c]) => (
+            <a data-solo-temporada={tema} href={`/${idioma}/tienda/#ofertas`}>
+              <IconoTema tema={tema} tamano={18} />
+              <span data-texto-temporada={`${tema}.barra`}>{textoEn(c.barra, idioma)}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
   )}
-  <div class="encabezado__linea" aria-hidden="true"></div>
 </header>
 
 {enTienda && (
@@ -352,33 +346,42 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   }
   .franja-demo select,
   .franja-demo button {
-    min-height: 28px;
+    min-height: 26px;
     padding: 0 var(--espacio-2);
-    border: 1px solid rgb(13 9 7 / 35%);
+    border: 1px solid rgb(255 255 255 / 22%);
     border-radius: var(--radio-chico);
-    background: rgb(255 255 255 / 35%);
-    color: var(--sobre-marca);
+    background: #2b2723;
+    color: #f4f1ec;
     font: inherit;
-    font-weight: 600;
     cursor: pointer;
   }
   @media (max-width: 639px) {
     .franja-demo__fila {
-      justify-content: center;
+      flex-wrap: nowrap;
+    }
+    .franja-demo__controles {
+      gap: var(--espacio-2);
+    }
+    .franja-demo select {
+      max-width: 118px;
+    }
+    .franja-demo__largo {
+      display: none;
     }
   }
   .franja-demo a {
-    color: inherit;
-    font-weight: 700;
+    color: #f4f1ec;
+    font-weight: 600;
   }
   .boton-menu {
     display: none;
     place-items: center;
     width: 44px;
+    margin-left: -10px;
     height: 44px;
     border: 0;
     background: none;
-    color: var(--encabezado-texto);
+    color: var(--texto);
     cursor: pointer;
   }
   @media (max-width: 899px) {
@@ -393,8 +396,8 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     margin: 0;
     padding: var(--espacio-5);
     border: 0;
-    background: var(--negro);
-    color: var(--encabezado-texto);
+    background: var(--superficie);
+    color: var(--texto);
     overflow-y: auto;
   }
   .menu-movil::backdrop {
@@ -411,27 +414,26 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     font-family: var(--fuente-titulos);
     font-size: 1.5rem;
     text-transform: uppercase;
-    color: var(--marca);
+    color: var(--marca-texto);
   }
   .menu-movil__cabecera small {
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
   }
   .menu-movil__cerrar {
     width: 40px;
     height: 40px;
-    border: 1px solid var(--encabezado-borde);
+    border: 1px solid var(--borde);
     border-radius: 50%;
     background: none;
-    color: var(--encabezado-texto);
+    color: var(--texto);
     font-size: 1.5rem;
     cursor: pointer;
   }
   .menu-movil__titulo {
     margin: var(--espacio-4) 0 var(--espacio-2);
-    color: var(--marca);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    color: var(--marca-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
   .menu-movil ul {
     list-style: none;
@@ -442,13 +444,13 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     display: flex;
     justify-content: space-between;
     padding: var(--espacio-3) 0;
-    border-bottom: 1px solid var(--encabezado-borde);
-    color: var(--encabezado-texto);
+    border-bottom: 1px solid var(--borde);
+    color: var(--texto);
     text-decoration: none;
     font-weight: 600;
   }
   .menu-movil__destacado {
-    color: var(--marca) !important;
+    color: var(--marca-texto) !important;
   }
   .menu-movil__modo {
     display: flex;
@@ -458,136 +460,127 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
   }
   .menu-movil__modo span {
     flex: 1;
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
   }
   .menu-movil__modo button {
     min-height: 36px;
     padding: 0 var(--espacio-3);
-    border: 1px solid var(--encabezado-borde);
+    border: 1px solid var(--borde);
     border-radius: 999px;
     background: none;
-    color: var(--encabezado-texto);
+    color: var(--texto);
     font: inherit;
     cursor: pointer;
   }
   .menu-movil__pie {
     margin-top: var(--espacio-5);
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
     font-size: 0.8125rem;
   }
   .buscador {
     flex: 1;
-    max-width: 560px;
+    max-width: 620px;
   }
   .buscador input {
     width: 100%;
     height: 44px;
     border-radius: var(--radio);
-    border: 1px solid var(--encabezado-borde);
-    background: var(--negro-elevado);
-    color: var(--encabezado-texto);
+    border: 1px solid transparent;
+    background: var(--superficie-hundida);
+    color: var(--texto);
     padding: 0 var(--espacio-4);
     font: inherit;
   }
   .buscador input::placeholder {
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
   }
-  .nav-secciones {
-    background: var(--negro-elevado);
-    border-top: 1px solid var(--encabezado-borde);
-  }
-  .nav-secciones ul {
+  .encabezado__secciones .contenedor {
     display: flex;
-    gap: var(--espacio-1);
-    margin: 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-5);
+  }
+  .encabezado__secciones nav {
+    min-width: 0;
+  }
+  .encabezado__secciones ul {
+    display: flex;
+    gap: var(--espacio-5);
+    margin: 0;
+    padding: 0;
     list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
-  .nav-secciones a {
+  .encabezado__secciones nav a {
     display: block;
-    padding: var(--espacio-3) var(--espacio-3);
-    color: var(--encabezado-texto);
+    padding: var(--espacio-2) 0 var(--espacio-3);
+    border-bottom: 2px solid transparent;
+    color: var(--texto-secundario);
+    font-size: 0.9375rem;
+    font-weight: 600;
     text-decoration: none;
-    font-family: var(--fuente-titulos);
-    font-weight: 600;
-    font-size: 1.0625rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     white-space: nowrap;
-    border-bottom: 3px solid transparent;
   }
-  .nav-secciones a:hover,
-  .nav-secciones a[aria-current='page'] {
-    color: var(--marca);
-    border-bottom-color: var(--marca);
+  .encabezado__secciones nav a:hover {
+    color: var(--texto);
   }
-  .franja-demo {
-    background: var(--marca);
-    color: var(--sobre-marca);
-    text-align: center;
-    font-size: 0.8125rem;
+  .encabezado__secciones nav a[aria-current='page'] {
+    color: var(--texto);
+    border-bottom-color: var(--marca-texto);
+  }
+  .aviso-tienda {
+    min-width: 0;
+    padding-bottom: 4px;
+    overflow: hidden;
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .aviso-tienda a {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    color: var(--tema-acento, var(--marca-texto));
     font-weight: 600;
-    padding: var(--espacio-1) 0;
+    text-decoration: none;
+  }
+  .aviso-tienda a span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .aviso-tienda a:hover span {
+    text-decoration: underline;
+  }
+  @media (max-width: 899px) {
+    .encabezado__secciones nav {
+      display: none;
+    }
+    .aviso-tienda {
+      width: 100%;
+      padding-bottom: var(--espacio-2);
+    }
+    .aviso-tienda a {
+      justify-content: center;
+    }
+    .aviso-tienda > span {
+      display: block;
+      text-align: center;
+    }
+  }
+  /* Tinta fija en los dos modos: es un aviso de la demo, no parte de la tienda */
+  .franja-demo {
+    background: #1b1815;
+    color: #c9c2b8;
+    font-size: 0.8125rem;
+    padding: 5px 0;
   }
   .encabezado {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: var(--encabezado-fondo);
-    color: var(--encabezado-texto);
-  }
-  .barra-superior {
-    border-bottom: 1px solid var(--encabezado-borde);
-    font-size: 0.8125rem;
-    color: var(--encabezado-secundario);
-  }
-  /* Con tema de temporada, la barra superior de la tienda es la de promos */
-  :global(:root:not([data-temporada='clasico'])) .encabezado--tienda .barra-superior {
-    border-bottom: 0;
-    background: var(--promo);
-    color: var(--sobre-promo);
-  }
-  .barra-superior__texto {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-  }
-  .barra-promo {
-    display: flex;
-    gap: var(--espacio-3);
-    min-width: 0;
-  }
-  .barra-promo strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .barra-promo a {
-    flex-shrink: 0;
-  }
-  .barra-promo a {
-    color: inherit;
-    font-weight: 700;
-  }
-  .barra-superior__fila {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--espacio-4);
-    min-height: 34px;
-  }
-  .barra-superior a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--espacio-1);
-    color: var(--encabezado-texto);
-    text-decoration: none;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .barra-superior a:hover {
-    color: var(--marca);
+    background: var(--superficie);
+    color: var(--texto);
+    border-bottom: 1px solid var(--borde);
   }
   .encabezado__fila {
     display: flex;
@@ -614,32 +607,38 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     font-size: 1.5rem;
     text-transform: uppercase;
     letter-spacing: 0.02em;
-    color: var(--marca);
+    color: var(--marca-texto);
   }
   .marca__tipo {
     font-size: 0.75rem;
-    color: var(--encabezado-secundario);
+    color: var(--texto-secundario);
     margin-top: 0.2rem;
   }
   .encabezado__acciones {
     display: flex;
     align-items: center;
-    gap: var(--espacio-3);
+    gap: var(--espacio-1);
   }
-  .boton-tema {
+  .encabezado__acciones :global(:is(.boton-carrito, .boton)) {
+    margin-left: var(--espacio-2);
+  }
+  .boton-tema,
+  .boton-idioma {
     display: grid;
     place-items: center;
-    width: 44px;
+    width: 40px;
     height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--encabezado-borde);
+    border: 0;
     background: transparent;
-    color: var(--encabezado-texto);
+    color: var(--texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
   }
-  .boton-tema:hover {
-    color: var(--marca);
-    border-color: var(--marca);
+  .boton-tema:hover,
+  .boton-idioma:hover {
+    color: var(--marca-texto);
   }
   /* En modo claro se ofrece la luna; en oscuro, el sol. */
   .boton-tema :global(.icono-sol) {
@@ -659,10 +658,6 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
       display: none;
     }
   }
-  .encabezado__linea {
-    height: 2px;
-    background: var(--marca);
-  }
   @media (max-width: 899px) {
     .encabezado__fila {
       flex-wrap: wrap;
@@ -681,26 +676,36 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     }
   }
   @media (max-width: 639px) {
-    .barra-superior__fila > span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .encabezado__fila {
+      gap: var(--espacio-2);
+    }
+    .encabezado__fila:not(:has(.boton-menu)) {
+      flex-wrap: nowrap;
+    }
+    .marca {
+      gap: var(--espacio-2);
     }
     .marca__nombre {
-      font-size: 1.25rem;
+      font-size: 1.1875rem;
+      white-space: nowrap;
     }
     .marca__tipo {
       display: none;
     }
+    .franja-demo {
+      font-size: 0.75rem;
+    }
     .encabezado__acciones :global(.boton) {
-      padding-inline: var(--espacio-4);
+      min-height: 44px;
+      padding-inline: var(--espacio-3);
     }
     .encabezado__acciones :global(.boton svg) {
       display: none;
     }
     .marca :global(svg) {
-      width: 42px;
-      height: 42px;
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
     }
   }
 </style>

@@ -33,12 +33,11 @@ export function PrecioProducto({ producto, idioma }: { producto: Producto; idiom
   if (producto.presentaciones.length === 1) {
     return <PrecioPresentacion presentacion={producto.presentaciones[0]!} idioma={idioma} />;
   }
-  const { min, max } = rangoDePrecio(producto);
+  const { min } = rangoDePrecio(producto);
   return (
     <span class="precio">
       <span class="precio__desde">{t('producto.desde')}</span>{' '}
       <span class="precio__actual">{formatoColones(min, idioma)}</span>
-      <span class="precio__rango"> – {formatoColones(max, idioma)}</span>
     </span>
   );
 }

@@ -6,12 +6,15 @@ import TarjetaProducto from './TarjetaProducto';
 export default function GrillaProductos({
   productos,
   idioma,
+  fila = false,
 }: {
   productos: Producto[];
   idioma: Idioma;
+  /** Una sola fila: en pantallas chicas se desliza de lado. */
+  fila?: boolean;
 }) {
   return (
-    <ul class="grilla-productos" role="list">
+    <ul class={`grilla-productos${fila ? ' grilla-productos--fila' : ''}`} role="list">
       {productos
         .filter((p) => productoVisible(p).activo)
         .map((p) => (

@@ -7,25 +7,14 @@
  * uno con el interruptor (atributo data-tema en <html>).
  */
 :root {
-  /* Marca: fija en los dos modos */
+  /* Marca: fija en los dos modos. Es un acento: se usa poco, para que se note */
   --marca: #c2a35a;
   --marca-hover: #a88a45;
   --sobre-marca: #0d0907;
-  /* Botones principales: los cambia cada tema de temporada (temas.css) */
-  --boton-fondo: var(--marca);
-  --boton-fondo-hover: var(--marca-hover);
-  --boton-texto: var(--sobre-marca);
-  --negro: #0d0907;
-  --negro-elevado: #1a120d;
+  --negro: #1b1815;
   --blanco: #f7f5f0;
 
-  /* Superficies que no cambian con el modo (encabezado, franjas, pie) */
-  --encabezado-fondo: var(--negro);
-  --encabezado-texto: var(--blanco);
-  --encabezado-secundario: #b9b1a6;
-  --encabezado-borde: #3a2e24;
-
-  /* Tipografía */
+  /* Tipografía: Barlow para todo; la condensada, solo en la marca y el banner */
   --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fuente-cuerpo: 'Barlow', 'Segoe UI', Roboto, Arial, sans-serif;
 
@@ -42,19 +31,22 @@
   --radio-chico: 6px;
   --radio: 10px;
   --radio-grande: 14px;
-  --ancho-contenido: 1200px;
+  --ancho-contenido: 1280px;
 
-  /* Modo claro (por defecto) */
-  --fondo: #fafaf7;
+  /* Modo claro (por defecto). El botón principal es tinta, no dorado:
+     sobre blanco se lee mejor y deja el dorado para la marca. */
+  --fondo: #fbfaf8;
   --superficie: #ffffff;
-  --superficie-hundida: #f1ede4;
-  --texto: #0d0907;
-  --texto-secundario: #5c544c;
-  --borde: #e0d9cc;
+  --superficie-hundida: #f3f1ec;
+  --texto: #1b1815;
+  --texto-secundario: #67615a;
+  --borde: #e8e4dc;
   --marca-texto: #7a5f22; /* dorado con contraste AA sobre claro */
-  --hero-fondo-1: #f1ede4;
-  --hero-fondo-2: #fafaf7;
-  --sombra: 0 1px 2px rgb(13 9 7 / 6%), 0 4px 16px rgb(13 9 7 / 6%);
+  /* Botones principales: los cambia cada tema de temporada (temas.css) */
+  --boton-fondo: #1b1815;
+  --boton-fondo-hover: #3a352f;
+  --boton-texto: #ffffff;
+  --sombra: 0 1px 2px rgb(27 24 21 / 5%), 0 8px 24px rgb(27 24 21 / 6%);
   color-scheme: light;
 }
 
@@ -62,31 +54,33 @@
    reutilizar un bloque: uno para la elección manual y otro para el
    modo del dispositivo cuando no hay elección. */
 :root[data-tema='oscuro'] {
-  --fondo: #0d0907;
-  --superficie: #1a1a1a;
-  --superficie-hundida: #140f0b;
-  --texto: #f7f5f0;
-  --texto-secundario: #a3a3a3;
-  --borde: #33291f;
+  --fondo: #13110f;
+  --superficie: #1b1917;
+  --superficie-hundida: #221f1c;
+  --texto: #f4f1ec;
+  --texto-secundario: #a9a29a;
+  --borde: #302c28;
   --marca-texto: #c2a35a;
-  --hero-fondo-1: #1a120d;
-  --hero-fondo-2: #0d0907;
-  --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
+  --boton-fondo: var(--marca);
+  --boton-fondo-hover: #d0b26b;
+  --boton-texto: var(--sobre-marca);
+  --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
-    --fondo: #0d0907;
-    --superficie: #1a1a1a;
-    --superficie-hundida: #140f0b;
-    --texto: #f7f5f0;
-    --texto-secundario: #a3a3a3;
-    --borde: #33291f;
+    --fondo: #13110f;
+    --superficie: #1b1917;
+    --superficie-hundida: #221f1c;
+    --texto: #f4f1ec;
+    --texto-secundario: #a9a29a;
+    --borde: #302c28;
     --marca-texto: #c2a35a;
-    --hero-fondo-1: #1a120d;
-    --hero-fondo-2: #0d0907;
-    --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
+    --boton-fondo: var(--marca);
+    --boton-fondo-hover: #d0b26b;
+    --boton-texto: var(--sobre-marca);
+    --sombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
     color-scheme: dark;
   }
 }
@@ -115,11 +109,10 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--fuente-titulos);
-  font-weight: 700;
-  line-height: 1.05;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   margin: 0;
 }
 

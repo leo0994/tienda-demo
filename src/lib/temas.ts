@@ -29,7 +29,7 @@ function colores(p: Paleta): string {
   return [
     `--fondo:${p.fondo}`,
     `--superficie:${p.superficie}`,
-    `--superficie-hundida:color-mix(in srgb,${p.superficie} 70%,${p.fondo})`,
+    `--superficie-hundida:color-mix(in srgb,${p.texto} 4.5%,${p.superficie})`,
     `--texto:${p.texto}`,
     `--texto-secundario:${p.secundario}`,
     `--borde:${p.borde}`,
@@ -37,14 +37,6 @@ function colores(p: Paleta): string {
     `--boton-fondo-hover:color-mix(in srgb,${p.acento} 84%,${p.texto})`,
     `--boton-texto:${p.sobreAcento}`,
     `--tema-acento:${p.acento}`,
-    `--promo:${p.promo}`,
-    `--sobre-promo:${p.sobrePromo}`,
-    `--tema-acento-2:${p.acento2}`,
-    `--tema-cielo-1:${p.cielo1}`,
-    `--tema-cielo-2:${p.cielo2}`,
-    `--tema-brillo:${p.brillo}`,
-    `--hero-fondo-1:${p.cielo1}`,
-    `--hero-fondo-2:${p.fondo}`,
   ].join(';');
 }
 
@@ -61,7 +53,7 @@ function caracter(d: DefinicionTema): string {
     `--radio:${forma.radio}px`,
     `--radio-grande:${Math.round(forma.radio * 1.4)}px`,
     `--radio-boton:${forma.boton}px`,
-    `--tema-cinta:${d.cinta}`,
+    `--tema-encuadre:${d.encuadre ?? '85%'}`,
     `--tema-respaldo:url(${archivosBanner(d.id).respaldo})`,
   ].join(';');
 }
@@ -69,19 +61,6 @@ function caracter(d: DefinicionTema): string {
 /** Sombra teñida: en claro con el texto del tema, en oscuro con su luz. */
 const sombra = (color: string, a: number) =>
   `--sombra:0 1px 2px color-mix(in srgb,${color} ${a}%,transparent),0 10px 28px -8px color-mix(in srgb,${color} ${a * 2}%,transparent)`;
-
-/**
- * El encabezado y el pie quedan siempre oscuros (identidad de la tienda),
- * teñidos con la superficie oscura del tema para que el dorado contraste.
- */
-function encabezado(p: Paleta): string {
-  return [
-    `--encabezado-fondo:${p.superficie}`,
-    `--encabezado-borde:${p.borde}`,
-    `--encabezado-secundario:${p.secundario}`,
-    `--negro-elevado:color-mix(in srgb,${p.superficie} 80%,#fff 6%)`,
-  ].join(';');
-}
 
 /** CSS de todas las temporadas: claro, oscuro elegido y oscuro del dispositivo. */
 export function cssTemporadas(): string {
@@ -93,7 +72,7 @@ export function cssTemporadas(): string {
     const raiz = `:root[data-temporada='${d.id}']`;
     const deNoche = `${colores(oscuro)};${sombra('#000000', 30)}`;
     reglas.push(
-      `${raiz}{${colores(claro)};${encabezado(oscuro)};${caracter(d)};${sombra(claro.texto, 7)}}`,
+      `${raiz}{${colores(claro)};${caracter(d)};${sombra(claro.texto, 7)}}`,
       `${raiz}[data-tema='oscuro']{${deNoche}}`,
       // El banner es siempre una escena oscura: usa los colores de noche
       `${raiz} .banner-cine{${colores(oscuro)}}`,

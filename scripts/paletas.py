@@ -23,7 +23,11 @@ def lum(hx):
 def ratio(a,b):
     x,y=sorted([lum(a),lum(b)],reverse=True); return (x+0.05)/(y+0.05)
 
-O = lambda *a: oklch(*a)
+O = lambda *a: a  # se convierte al final, con la calma aplicada
+# Fondos, bordes y textos casi neutros: el color del tema vive en el acento.
+# Multiplica la saturación (C) de los tonos de base.
+CALMA = {'claro': 0.4, 'oscuro': 0.55}
+BASE = ('fondo', 'superficie', 'borde', 'texto', 'secundario', 'cielo1', 'cielo2')
 temas = {
  'navidad': {
   'oscuro': dict(fondo=O(.17,.03,170), superficie=O(.235,.05,162), acento=O(.70,.15,150), sobreAcento=O(.18,.03,160), texto=O(.965,.012,140), secundario=O(.80,.045,150), borde=O(.33,.055,160), promo=O(.56,.19,27), sobrePromo='#ffffff', acento2=O(.62,.2,27), cielo1=O(.27,.065,175), cielo2=O(.19,.045,250), brillo=O(.88,.12,90)),
@@ -71,6 +75,11 @@ temas = {
  },
 }
 pares=[('texto','fondo',7),('texto','superficie',7),('secundario','fondo',4.5),('secundario','superficie',4.5),('sobreAcento','acento',4.5),('sobrePromo','promo',4.5),('acento','superficie',3),('acento','fondo',3),('texto','cielo1',7),('secundario','cielo1',4.5)]
+for m in temas.values():
+    for modo, p in m.items():
+        for k, v in p.items():
+            if isinstance(v, tuple):
+                p[k] = oklch(v[0], v[1] * (CALMA[modo] if k in BASE else 1), v[2])
 ok=True
 for t,m in temas.items():
     for modo,p in m.items():

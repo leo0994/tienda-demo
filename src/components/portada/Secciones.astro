@@ -3,6 +3,7 @@
  * Muestra de las secciones de la tienda, como "Comprá por sección" en
  * los wireframes. Son estáticas por ahora; luego saldrán de Firestore.
  */
+import ImagenProducto from '@/components/tienda/ImagenProducto';
 import type { ClaveUI, Idioma } from '@/i18n/ui';
 import { usarTraducciones } from '@/i18n/utils';
 
@@ -29,7 +30,7 @@ const secciones = [
       {secciones.map((s) => (
         <li>
           <span class="secciones__circulo" aria-hidden="true">
-            {t(`secciones.${s}` as ClaveUI).charAt(0)}
+            <ImagenProducto producto={{ id: s, marca: '', seccionIds: [s], imagen: null }} alt="" />
           </span>
           {t(`secciones.${s}` as ClaveUI)}
         </li>
@@ -40,16 +41,15 @@ const secciones = [
 
 <style>
   .secciones {
-    padding-block: var(--espacio-8);
-    background: var(--superficie-hundida);
+    padding-block: var(--espacio-7) var(--espacio-8);
   }
   h2 {
-    font-size: clamp(2rem, 4.5vw, 2.75rem);
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
   }
   p {
     color: var(--texto-secundario);
     max-width: 40rem;
-    margin: var(--espacio-2) 0 var(--espacio-6);
+    margin: var(--espacio-2) 0 var(--espacio-5);
   }
   .secciones__lista {
     list-style: none;
@@ -57,32 +57,32 @@ const secciones = [
     padding: 0;
     display: grid;
     gap: var(--espacio-4);
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   li {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--espacio-2);
-    padding: var(--espacio-4) var(--espacio-2);
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio-grande);
-    font-family: var(--fuente-titulos);
-    font-weight: 600;
-    font-size: 1.125rem;
-    text-transform: uppercase;
     text-align: center;
+    font-weight: 600;
   }
   .secciones__circulo {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--negro);
-    color: var(--marca);
-    font-size: 1.75rem;
-    font-weight: 700;
+    display: block;
+    margin-bottom: var(--espacio-2);
+    overflow: hidden;
+    border-radius: var(--radio-grande);
+  }
+  .secciones__circulo :global(svg) {
+    display: block;
+    width: 100%;
+  }
+  @media (max-width: 899px) {
+    .secciones__lista {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 104px;
+      gap: var(--espacio-3);
+      margin-inline: calc(var(--espacio-4) * -1);
+      padding-inline: var(--espacio-4);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
   }
 </style>

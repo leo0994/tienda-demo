@@ -15,14 +15,12 @@ const { variante = 'marca' } = Astro.props;
     display: inline-block;
     padding: 0.2rem 0.55rem;
     border-radius: var(--radio-chico);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
   .insignia--marca {
-    background: var(--marca);
-    color: var(--sobre-marca);
+    background: color-mix(in srgb, var(--marca) 18%, transparent);
+    color: var(--marca-texto);
   }
   .insignia--oscura {
     background: var(--negro);

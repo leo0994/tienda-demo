@@ -60,9 +60,7 @@ const t = usarTraducciones(Astro.props.idioma);
 
 <style>
   .hero {
-    background:
-      radial-gradient(circle at 85% 20%, rgb(194 163 90 / 22%), transparent 55%),
-      linear-gradient(160deg, var(--hero-fondo-1) 0%, var(--hero-fondo-2) 70%);
+    background: var(--superficie-hundida);
     color: var(--texto);
     padding-block: var(--espacio-8);
     overflow: hidden;
@@ -78,7 +76,7 @@ const t = usarTraducciones(Astro.props.idioma);
     }
   }
   h1 {
-    font-size: clamp(2.75rem, 7vw, 4.75rem);
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
     margin-block: var(--espacio-4);
   }
   .hero__texto p {
@@ -107,8 +105,8 @@ const t = usarTraducciones(Astro.props.idioma);
     padding: 14px;
     border-radius: var(--radio-grande);
     background: #1f1712;
-    border: 1px solid var(--encabezado-borde);
-    box-shadow: 0 20px 40px rgb(0 0 0 / 45%);
+    border: 1px solid #3a2e24;
+    box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
   }
   .pantalla--panel {
     left: 0;

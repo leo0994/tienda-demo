@@ -24,13 +24,14 @@ export function getStaticPaths() {
 const idioma = Astro.params.idioma as Idioma;
 const t = usarTraducciones(idioma);
 const secciones = obtenerSecciones().filter((s) => s.enInicio);
-const ofertas = obtenerProductos()
-  .filter((p) => p.presentaciones.some((x) => x.precioOferta !== null))
-  .slice(0, 10);
 const slides = diapositivas.filter((d) => d.activa);
 const enlace = (e: string) => (e.startsWith('#') ? e : `/${idioma}/tienda/${e}`);
 // Productos de todas las colecciones, sin repetir (ver ColeccionTemporada)
 const deCasa = destacados(10).map((p) => p.id);
+// Una fila de cinco, sin repetir los destacados
+const ofertas = obtenerProductos()
+  .filter((p) => p.presentaciones.some((x) => x.precioOferta !== null) && !deCasa.includes(p.id))
+  .slice(0, 5);
 const colecciones = Object.fromEntries(
   Object.entries(contenidoTemporadas).map(([tema, c]) => [tema, c.coleccion]),
 );
@@ -131,16 +132,12 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
                 ))}
               </h2>
             </div>
-            <GrillaProductos client:visible productos={ofertas} idioma={idioma} />
+            <GrillaProductos client:visible productos={ofertas} idioma={idioma} fila />
           </section>
         </div>
       )}
 
-      {id === 'pasos' && (
-        <div class="separador-pasos">
-          <Pasos idioma={idioma} variante="tienda" />
-        </div>
-      )}
+      {id === 'pasos' && <Pasos idioma={idioma} variante="tienda" />}
 
       {id === 'ultimos' && (
         <div class="contenedor">
@@ -148,7 +145,7 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
             <div class="bloque__cabecera">
               <h2 id="t-ultimos">{t('tienda.ultimos')}</h2>
             </div>
-            <GrillaProductos client:visible productos={ultimosAgregados(10)} idioma={idioma} />
+            <GrillaProductos client:visible productos={ultimosAgregados(5)} idioma={idioma} fila />
           </section>
         </div>
       )}
@@ -163,6 +160,9 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
     --texto: #f7f5f0;
     --texto-secundario: #cfc7bb;
     --marca-texto: #c2a35a;
+    --boton-fondo: var(--marca);
+    --boton-fondo-hover: #d0b26b;
+    --boton-texto: var(--sobre-marca);
   }
   /* Carrusel sin JavaScript: desplazamiento horizontal con "snap" */
   .banner__carril {
@@ -181,13 +181,17 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
     flex: 0 0 100%;
     display: flex;
     align-items: center;
-    min-height: clamp(440px, 40vw, 600px);
+    min-height: clamp(400px, 34vw, 520px);
     scroll-snap-align: start;
     padding-block: var(--espacio-7) var(--espacio-8);
   }
   .banner h1,
   .banner__titulo {
-    font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+    font-family: var(--fuente-titulos);
+    font-size: clamp(2.5rem, 4.8vw, 4rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: 0;
     max-width: 14ch;
     margin-block: var(--espacio-3);
   }
@@ -231,10 +235,21 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
     padding: 0;
     display: grid;
     gap: var(--espacio-4);
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-  .separador-pasos {
-    margin-top: var(--espacio-8);
+  /* En pantallas chicas se desliza de lado: una fila en vez de tres */
+  @media (max-width: 899px) {
+    .grilla-secciones {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: 104px;
+      gap: var(--espacio-3);
+      margin-inline: calc(var(--espacio-4) * -1);
+      padding-inline: var(--espacio-4);
+      position: relative;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
   }
   .bloque--final {
     padding-bottom: var(--espacio-8);

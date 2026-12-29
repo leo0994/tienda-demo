@@ -50,13 +50,13 @@ const clave = (texto: string) => texto as ClaveUI;
 
 <style>
   .apps {
-    padding-block: var(--espacio-8);
+    padding-block: var(--espacio-7);
   }
   .encabezado-seccion {
     margin-bottom: var(--espacio-6);
   }
   .encabezado-seccion h2 {
-    font-size: clamp(2rem, 4.5vw, 2.75rem);
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
   }
   .encabezado-seccion p {
     color: var(--texto-secundario);
@@ -77,29 +77,24 @@ const clave = (texto: string) => texto as ClaveUI;
     background: var(--superficie);
     border: 1px solid var(--borde);
     border-radius: var(--radio-grande);
-    box-shadow: var(--sombra);
     padding: var(--espacio-5);
-    transition:
-      border-color 0.15s,
-      transform 0.15s;
+    transition: border-color 0.15s;
   }
   .app:hover {
-    border-color: var(--marca);
-    transform: translateY(-2px);
+    border-color: var(--texto-secundario);
   }
   .app__icono {
     display: grid;
     place-items: center;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: var(--negro);
-    color: var(--marca);
-    border: 2px solid var(--marca);
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radio);
+    background: var(--superficie-hundida);
+    color: var(--marca-texto);
     margin-bottom: var(--espacio-4);
   }
   .app h3 {
-    font-size: 1.75rem;
+    font-size: 1.375rem;
   }
   .app__desc {
     color: var(--texto-secundario);
@@ -125,10 +120,5 @@ const clave = (texto: string) => texto as ClaveUI;
   }
   .app :global(.app__boton) {
     align-self: flex-start;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .app:hover {
-      transform: none;
-    }
   }
 </style>

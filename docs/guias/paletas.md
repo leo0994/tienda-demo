@@ -14,7 +14,7 @@ La ventaja frente a RGB o HSL es que dos colores con la misma **L** se ven igual
 
 Reglas que siguen todas las paletas:
 
-1. **Fondos teñidos, no negro ni blanco puros.** El modo oscuro de Navidad es un verde pino casi negro (L 0.17), el de Halloween un morado muy oscuro, etc. El claro es una crema con un toque del tono del tema.
+1. **Fondos casi neutros.** Llevan apenas un toque del tono del tema: el script baja la saturación de fondos, bordes y textos (`CALMA`). Así el color fuerte queda para el acento y los productos no compiten con la página.
 2. **Superficie un escalón arriba del fondo** (L +0.06 en oscuro), con el mismo tono.
 3. **Un acento principal y un segundo acento** (`acento2`) para detalles: el rojo de Navidad, el dorado del Amor, el verde de los tallos del Día de la Madre.
 4. **Un "cielo"** de dos tonos (`cielo1` → `cielo2`) para el banner, y un **brillo** para halos y resplandores.
