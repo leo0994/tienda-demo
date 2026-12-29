@@ -14,13 +14,13 @@
  *     y se acercan al mouse.
  */
 const murcielagos = [
-  { ruta: 'a', dur: 11, d: 0, s: 1 },
-  { ruta: 'b', dur: 13, d: -2.5, s: 0.7 },
-  { ruta: 'c', dur: 10, d: -5, s: 0.85 },
+  { ruta: 'a', dur: 12, d: 0, s: 1 },
+  { ruta: 'b', dur: 12, d: -2.5, s: 0.7 },
+  { ruta: 'c', dur: 12, d: -5, s: 0.85 },
   { ruta: 'a', dur: 12, d: -7, s: 0.55 },
-  { ruta: 'b', dur: 14, d: -9.5, s: 0.95 },
-  { ruta: 'c', dur: 12.5, d: -3.8, s: 0.6 },
-  { ruta: 'a', dur: 15, d: -11, s: 0.75 },
+  { ruta: 'b', dur: 12, d: -9.5, s: 0.95 },
+  { ruta: 'c', dur: 12, d: -3.8, s: 0.6 },
+  { ruta: 'a', dur: 12, d: -11, s: 0.75 },
 ];
 const ventanas = [
   { x: 322, y: 196, w: 16, h: 22, d: 0 },
@@ -30,7 +30,7 @@ const ventanas = [
 ];
 ---
 
-<div class="escena" aria-hidden="true">
+<div class="escena escena--ventana" aria-hidden="true">
   <div class="capa cielo">
     <span class="luna">
       <i class="crater" style="left:22%;top:30%;width:18%"></i>
@@ -174,6 +174,8 @@ const ventanas = [
   import { crearLuciernagas } from '@/lib/escenas/luciernagas';
   import { montarEfecto, vivificarBanner } from '@/lib/escenas/motor';
 
+  // Todo en la escena dura 12 s o una fracción exacta: bucle perfecto.
+
   for (const lienzo of document.querySelectorAll<HTMLCanvasElement>('[data-almas]')) {
     montarEfecto(
       lienzo,
@@ -184,7 +186,7 @@ const ventanas = [
           claro: ['#e8761c', '#a84a08', '#7e57c2'],
         },
         tamano: [1.4, 3],
-        subida: [6, 20],
+        vueltas: [1, 2],
         curiosas: true,
       }),
     );
@@ -235,8 +237,8 @@ const ventanas = [
   }
   .luna {
     position: absolute;
-    right: 14%;
-    top: 6%;
+    right: 16%;
+    top: 8%;
     width: min(230px, 62cqh);
     aspect-ratio: 1;
     border-radius: 50%;
@@ -313,7 +315,7 @@ const ventanas = [
     bottom: 0;
     height: 100%;
     width: auto;
-    max-width: 60%;
+    max-width: 100%;
     translate: calc(var(--px) * -10px) 0;
   }
   .silueta,
@@ -370,9 +372,9 @@ const ventanas = [
   /* 5. Fantasma */
   .fantasma-vuelo {
     z-index: 2;
-    left: 47%;
-    top: 22%;
-    width: clamp(54px, 7cqw, 84px);
+    left: 16%;
+    top: 20%;
+    width: clamp(48px, 13cqw, 84px);
     translate: calc(var(--px) * -22px) calc(var(--py) * -12px);
   }
   .fantasma {
@@ -445,7 +447,7 @@ const ventanas = [
   /* 7. Calabazas */
   .calabazas-escena {
     z-index: 2;
-    left: 50%;
+    left: 5%;
     bottom: 10px;
     display: flex;
     align-items: flex-end;
@@ -475,11 +477,13 @@ const ventanas = [
     bottom: 0;
     width: 200%;
     height: 38%;
+    /* Mosaico que se repite cada 50 % del ancho: correrlo un mosaico
+       entero deja la neblina igual que al inicio (bucle sin corte). */
     background:
-      radial-gradient(ellipse 18% 60% at 10% 80%, rgb(var(--niebla) / 22%), transparent 70%),
-      radial-gradient(ellipse 22% 50% at 35% 90%, rgb(var(--niebla) / 18%), transparent 70%),
-      radial-gradient(ellipse 16% 55% at 60% 85%, rgb(var(--niebla) / 22%), transparent 70%),
-      radial-gradient(ellipse 20% 50% at 85% 90%, rgb(var(--niebla) / 18%), transparent 70%);
+      radial-gradient(ellipse 36% 60% at 20% 80%, rgb(var(--niebla) / 22%), transparent 70%) 0 0 /
+        50% 100% repeat-x,
+      radial-gradient(ellipse 40% 50% at 72% 90%, rgb(var(--niebla) / 18%), transparent 70%) 0 0 /
+        50% 100% repeat-x;
   }
   .niebla--atras {
     z-index: 1;
@@ -492,29 +496,11 @@ const ventanas = [
   }
 
   @media (max-width: 767px) {
-    .colina {
-      height: 62%;
-      max-width: 100%;
-    }
-    .luna {
-      right: -12%;
-      top: auto;
-      bottom: 22%;
-      width: 180px;
-      opacity: 0.7;
-    }
-    .fantasma-vuelo {
-      left: 70%;
-      top: 38%;
-    }
     .calabazas-escena {
-      left: 4%;
-      scale: 0.7;
+      scale: 0.75;
       transform-origin: bottom left;
     }
-    .murcielago-vuelo:nth-child(n + 5),
-    .telarana-esquina,
-    .arana {
+    .murcielago-vuelo:nth-child(n + 6) {
       display: none;
     }
   }
@@ -525,22 +511,22 @@ const ventanas = [
       animation: hal-luna 6s ease-in-out infinite;
     }
     .nube--1 {
-      animation: hal-nube 38s linear infinite;
+      animation: hal-nube 12s linear infinite;
     }
     .nube--2 {
-      animation: hal-nube 52s linear infinite;
-      animation-delay: -20s;
+      animation: hal-nube 12s linear infinite;
+      animation-delay: -6s;
     }
     .relampago {
-      animation: hal-relampago 13s linear infinite;
+      animation: hal-relampago 12s linear infinite;
       animation-delay: 4s;
     }
     .rayo {
-      animation: hal-rayo 13s linear infinite;
+      animation: hal-rayo 12s linear infinite;
       animation-delay: 4s;
     }
     .ventanas rect {
-      animation: hal-ventana 5s steps(1, end) infinite;
+      animation: hal-ventana 6s steps(1, end) infinite;
     }
     .murcielago-vuelo {
       animation: hal-ruta-a 12s cubic-bezier(0.45, 0, 0.55, 1) infinite;
@@ -552,26 +538,26 @@ const ventanas = [
       animation-name: hal-ruta-c;
     }
     .ala--izq {
-      animation: hal-ala-izq 0.22s ease-in-out infinite alternate;
+      animation: hal-ala-izq 0.25s ease-in-out infinite alternate;
     }
     .ala--der {
-      animation: hal-ala-der 0.22s ease-in-out infinite alternate;
+      animation: hal-ala-der 0.25s ease-in-out infinite alternate;
     }
     .fantasma {
       animation:
         hal-flotar 4s ease-in-out infinite,
-        hal-aparecer 14s ease-in-out infinite;
+        hal-aparecer 12s ease-in-out infinite;
     }
     .fantasma__cuerpo {
       transform-box: fill-box;
       transform-origin: top center;
-      animation: hal-ondular 1.6s ease-in-out infinite alternate;
+      animation: hal-ondular 1.5s ease-in-out infinite alternate;
     }
     .fantasma__ojos {
-      animation: hal-parpadeo 4.5s ease-in-out infinite;
+      animation: hal-parpadeo 4s ease-in-out infinite;
     }
     .arana {
-      animation: hal-arana 9s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+      animation: hal-arana 12s cubic-bezier(0.5, 0, 0.3, 1) infinite;
     }
     .patas-arana {
       transform-box: fill-box;
@@ -583,17 +569,17 @@ const ventanas = [
       animation-delay: var(--d);
     }
     .cara {
-      animation: hal-vela 1.3s steps(2, end) infinite;
+      animation: hal-vela 1.5s steps(2, end) infinite;
       animation-delay: var(--d);
     }
     .resplandor {
-      animation: hal-resplandor 1.9s ease-in-out infinite;
+      animation: hal-resplandor 2s ease-in-out infinite;
     }
     .niebla--atras {
-      animation: hal-niebla 46s linear infinite;
+      animation: hal-niebla 12s linear infinite;
     }
     .niebla--frente {
-      animation: hal-niebla 30s linear infinite reverse;
+      animation: hal-niebla 12s linear infinite reverse;
     }
   }
 
@@ -832,7 +818,7 @@ const ventanas = [
   }
   @keyframes hal-niebla {
     to {
-      translate: -50% 0;
+      translate: -25% 0;
     }
   }
 </style>
