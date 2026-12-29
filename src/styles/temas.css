@@ -5,7 +5,7 @@
  * con data-temporada en <html>. El dorado de marca no cambia nunca.
  */
 :root {
-  --tema-respaldo: url('/temas/clasico.webp');
+  --tema-respaldo: url('/temas/clasico.webp?v=2');
   --tema-letra: var(--fuente-titulos);
   --tema-letra-peso: 700;
   --tema-letra-escala: 1.12;

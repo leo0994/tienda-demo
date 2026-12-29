@@ -12,6 +12,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Los objetos de los banners ahora se mueven: copas que brindan, bola que rebota, rueda de carreta y % que giran, globos, lámparas y bolas del árbol que se mecen, avión de papel, mariposa, ramo al viento, llamas que bailan, palomas y lluvia. La cámara se desliza con profundidad y la zona del texto queda quieta.
 - Banners de video en bucle para los 15 temas, producidos con Blender (`scripts/videos`), con imagen de respaldo, versión para celular y botón para pausar las animaciones. Solo se descarga el del tema activo (ADR-0009).
 - Ocho temas nuevos: Año Nuevo, Semana Santa, Verano, Fútbol, Black Friday, Regreso a clases, Día del Niño y Temporada lluviosa.
 - Registro de temas en `src/temas`: un archivo por tema con fechas, colores, letra, formas, ícono, textos y colección de productos.

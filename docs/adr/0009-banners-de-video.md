@@ -16,7 +16,16 @@ Las escenas SVG se veían como caricaturas y cada tema tenía reglas propias rep
 
 ## Cómo se hace un video sin horas de render
 
-Renderizar los 240 cuadros de cada video tomaría horas. En cambio, se renderiza **una imagen por grupo de luces** (base, velas, bombillos…). Como la luz se suma, el compositor las combina con distinta fuerza en cada cuadro y las velas parpadean. El fondo, la nieve, el humo o la bandera se dibujan aparte. Todo es función del tiempo con vueltas enteras: el último cuadro empalma con el primero.
+Renderizar los 240 cuadros de cada video tomaría horas. En cambio, se renderiza **una imagen por grupo de luces** (base, velas, bombillos…). Como la luz se suma, el compositor las combina con distinta fuerza en cada cuadro y las velas parpadean. El fondo, la nieve, el humo o la bandera se dibujan aparte.
+
+Lo que se mueve de verdad se renderiza aparte, por dos caminos:
+
+- **Capas** (`with capa('globo0')`): un objeto suelto con transparencia. El compositor lo mece, lo levanta o lo inclina: globos, copas que brindan, lámparas, bolas del árbol.
+- **Secuencias** (`secuencia('bola', …)`): un objeto que gira y muestra otras caras. Se renderiza un cuadro por posición, solo en la zona que ocupa: la bola, la rueda de carreta, el %, el avión de papel y la mariposa.
+
+Además se guarda la **profundidad** de cada píxel. Con ella la cámara se desliza y lo cercano se corre más que lo lejano. La zona del texto (izquierda) queda quieta por diseño: ver `VIVO` y `RIEL` en `compositor.py`.
+
+Todo es función del tiempo con vueltas enteras: el último cuadro empalma con el primero.
 
 ## Alternativas
 

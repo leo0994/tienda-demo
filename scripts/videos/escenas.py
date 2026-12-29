@@ -19,6 +19,12 @@ def _mesa(base='#2e1a0e', base2='#6a4024', rug=0.32, capa=0.25, fondo=3.4, y=0.5
     plano(14, fondo, mat('mesa', base, rug, base2=base2, grano=1.2, escala=9, veta=True, relieve=0.12, capa=capa), y=y)
 
 
+def _pantalla(x, k, foco):
+    torno([(0.03, 0.2), (0.05, 0.19), (0.24, 0.02), (0.25, 0), (0.235, 0.0), (0.04, 0.17)], k['negro'], 48, pos=(x, 0.9, 1.52))
+    esfera(0.06, foco, 24, pos=(x, 0.9, 1.53))
+    tubo([(x, 0.9, 1.7), (x, 0.9, 2.4)], 0.008, k['negro'], 8)
+
+
 def clasico():
     mundo('#3a3026', '#1a120c', 0.5)
     k = _comunes()
@@ -64,9 +70,9 @@ def clasico():
     pan((2.0, 0.12, 0), (0.6, 0.26, 0.24), k['costra'], k['miga'], -0.1)
     taza((0.02, -0.3, 0), 0.125, k['loza'], k['cafe'])
     foco = brillante(mat('foco', '#ffd9a0', emi='#ffb868', fuerza=30), 'base')
-    for x in (0.55, 1.75):
-        torno([(0.03, 0.2), (0.05, 0.19), (0.24, 0.02), (0.25, 0), (0.235, 0.0), (0.04, 0.17)], k['negro'], 48, pos=(x, 0.9, 1.52))
-        esfera(0.06, foco, 24, pos=(x, 0.9, 1.53))
+    for i, x in enumerate((0.55, 1.75)):
+        with capa(f'lampara{i}'):
+            _pantalla(x, k, foco)
         luz('SPOT', (x, 0.9, 1.5), 60, '#ffc98a', 0.1, (x, 1.0, 0))
     luz('AREA', (2.8, -2.8, 3), 110, '#ffe2bd', 2)
     luz('AREA', (-2.6, 0.5, 2.4), 40, '#9ec4d8', 1.6)
@@ -82,12 +88,11 @@ def navidad():
     rojo, blanco = mat('rojo', '#a80d1a', 0.14, metal=0.35, capa=1), mat('perla', '#efe6d8', 0.2, metal=0.2, capa=1)
     _, pt = pino((1.55, 0.75, -0.12), 2.5, mat('aguja', '#134a28', 0.5, base2='#3a8048', grano=1, escala=9), radio=0.78)
     r = random.Random(5)
-    la = brillante(mat('luzA', '#ffd28a', emi='#ffb45c', fuerza=30), 'lucesA')
-    lb = brillante(mat('luzB', '#ffd28a', emi='#ffc070', fuerza=30), 'lucesB')
+    ls = [brillante(mat(f'luz{i}', '#ffd28a', emi=c, fuerza=30), f'luces{i}') for i, c in enumerate(('#ffb45c', '#ffc070', '#ffa850'))]
     r.shuffle(pt)
     fr = [p for p in pt if p[0][1] < 0.8]
     for i, (p, a, h) in enumerate(fr[:80]):
-        esfera(0.014, la if i % 2 else lb, 12, pos=tuple(p + np.array([0, -0.02, 0.01])))
+        esfera(0.014, ls[i % 3], 12, pos=tuple(p + np.array([0, -0.02, 0.01])))
     for i, (p, a, h) in enumerate([q for q in fr[80:] if q[2] < 0.8][:26]):
         bola_navidad(tuple(p - np.array([0, 0.02, 0.09])), r.uniform(0.055, 0.085), [rojo, oro, blanco][i % 3], oro)
     satin, satino = mat('satin', '#b01522', 0.32, brillo_tela=0.6, capa=0.2), mat('satino', '#d8ac52', 0.28, metal=0.6)
@@ -97,6 +102,10 @@ def navidad():
     bola_navidad((0.98, -0.62, 0.1), 0.1, rojo, oro)
     bola_navidad((0.5, -0.55, 0.075), 0.075, oro, oro)
     bola_navidad((1.72, -0.68, 0.08), 0.08, blanco, oro)
+    for i, (x, z, rr, m) in enumerate(((0.62, 1.36, 0.1, rojo), (0.9, 1.2, 0.085, oro))):
+        with capa(f'bola{i}'):
+            bola_navidad((x, -0.5, z), rr, m, oro)
+            tubo([(x, -0.5, z + rr * 1.35), (x, -0.5, 2.2)], 0.0035, oro, 6)
     for p, h in (((0.18, 0.12, 0), 0.36), ((0.36, 0.45, 0), 0.52), ((0.02, 0.5, 0), 0.24)):
         vela_(p, 0.085, h, k['cera'])
     luz('AREA', (3.4, -2.6, 3.2), 150, '#ffd9a8', 1.6)
@@ -139,6 +148,7 @@ def patrias():
         v = [(x, y, z) for x, z in pts] + [(x, y - 0.012, z) for x, z in pts]
         malla(v, [tuple(range(n, 2 * n)), tuple(reversed(range(n)))] + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], m, suave=False, pos=(1.62, 0.55, 0.62), rot=(-0.12, 0, 0.12))
     P = lambda r, a: (r * math.sin(a), r * math.cos(a))
+    antes = set(bpy.data.objects.keys())
     R, S = 0.66, 16
     capa_([P(R, TAU * i / 72) for i in range(72)], mat('hierro', '#3a3d42', 0.35, metal=1), 0.06)
     capa_([P(R * 0.955, TAU * i / 72) for i in range(72)], pint['nar'], 0.045)
@@ -156,6 +166,12 @@ def patrias():
         a = i * q
         capa_([P(R * 0.31, a), P(R * 0.2, a + q * 0.4), P(R * 0.08, a), P(R * 0.2, a - q * 0.4)], pint['bl' if i % 2 else 'vd'], -0.003)
     capa_([P(R * 0.1, TAU * i / 24) for i in range(24)], k['negro'], -0.02)
+
+    rueda = [o for o in bpy.data.objects if o.name not in antes]
+    from mathutils import Euler
+    eje = Euler((-0.12, 0, 0.12)).to_matrix() @ __import__('mathutils').Vector((0, 1, 0))
+    # 16 rayos de dos colores: 45° la deja igual que al inicio
+    secuencia('rueda', rueda, 60, lambda f: girar(rueda, (1.62, 0.55, 0.62), eje, f * math.pi / 4), 36)
 
     def farol(p, h, c1, c2, rot):
         papel = lambda n, c: brillante(mat('far' + n, c, 0.7, emi=c, fuerza=0.8), 'vela')
@@ -195,8 +211,10 @@ def amor():
     for i in range(26):
         petalo((g.uniform(-0.3, 2.2), g.uniform(-0.95, -0.2), 0.01), g.uniform(0.07, 0.12), pet if i % 4 else rosad, (g.uniform(-0.3, 0.3), g.uniform(-0.3, 0.3), g.uniform(0, 6)))
     esp = mat('espumoso', '#ffb98a', 0.0, trans=1, ior=1.2, emi='#ff6a30', fuerza=0.07)
-    copa((0.62, 0.25, 0), esp, 0.98)
-    copa((0.95, 0.1, 0), esp, 0.98)
+    with capa('copa0'):
+        copa((0.6, 0.15, 0), esp, 0.98)
+    with capa('copa1'):
+        copa((0.95, 0.1, 0), esp, 0.98)
     choco = [mat('ch1', '#2a0f06', 0.28, capa=0.4), mat('ch2', '#5a2a12', 0.3, capa=0.4), mat('ch3', '#ead9bd', 0.35, capa=0.3)]
     caja((0.62, 0.42, 0.06), mat('cajach', '#5a0a18', 0.4, brillo_tela=0.5), 0.01, pos=(0.62, -0.55, 0), rot=(0, 0, 0.18))
     for i in range(12):
@@ -245,6 +263,23 @@ def madre():
         esfera(0.028, mora, 20, pos=(x0 + g.uniform(-0.08, 0.08), y0 + g.uniform(-0.08, 0.05), 0.255 + 0.02 * (i % 2)))
     for a in (0.4, 2.6, 4.9):
         torno([(0.001, 0), (0.025, 0.012), (0.044, 0.05), (0.036, 0.085), (0.001, 0.092)], fresa, 28, pos=(x0 + 0.26 * math.cos(a), y0 + 0.24 * math.sin(a), 0.03), rot=(0.5, 0.4, a))
+    c0 = (0.9, 0.0, 1.15)
+    alas = []
+    ma1, ma2 = mat('alam', '#f08a2a', 0.5, brillo_tela=0.5, sss=0.2), mat('alan', '#2a1410', 0.6)
+    for sg in (-1, 1):
+        borde = [(0, 0.0), (0.05, 0.085), (0.12, 0.125), (0.165, 0.1), (0.15, 0.04), (0.105, 0.0), (0.12, -0.055), (0.085, -0.105), (0.035, -0.08)]
+        for esc, m, h in ((1.0, ma2, 0), (0.8, ma1, 0.0015), (0.8, ma1, -0.0015)):
+            q = [(sg * (0.012 + x * esc), y * esc + 0.004, h) for x, y in borde]
+            alas.append((sg, malla(q, [tuple(range(len(q)))], m, suave=False, pos=c0)))
+    cu = tubo([(0, -0.07, 0), (0, 0, 0.004), (0, 0.07, 0)], [0.005, 0.011, 0.006], ma2, 10, pos=c0)
+
+    def aletear(f):
+        from mathutils import Euler, Matrix, Vector
+        base = Matrix.Translation(Vector(c0)) @ Euler((0.9, 0.25, 0.5)).to_matrix().to_4x4()
+        for sg, a in alas:
+            a.matrix_world = base @ Matrix.Rotation(-sg * (0.35 + 0.85 * math.sin(TAU * f)), 4, 'Y')
+        cu.matrix_world = base
+    secuencia('mariposa', [a for _, a in alas] + [cu], 12, aletear, 40)
     luz('SUN', (-2.2, 2.6, 3.0), 3.4, '#ffdca8', 0.03, (1, 0, 0.3))
     luz('AREA', (-2.4, 1.6, 2.4), 60, '#fff0d8', 2)
     luz('AREA', (2.8, -3, 2.6), 60, '#ffe9dc', 2.4)
@@ -310,8 +345,10 @@ def anioNuevo():
     k = _comunes()
     plano(14, 3.4, mat('laca', '#0a0a10', 0.1, capa=0.8), y=0.5)
     esp = mat('champ', '#ffc860', 0.0, trans=1, ior=1.2, emi='#ff9a20', fuerza=0.09)
-    copa((1.05, 0.0, 0), esp, 1.08)
-    copa((1.5, -0.1, 0), esp, 1.08)
+    with capa('copa0'):
+        copa((1.05, -0.05, 0), esp, 1.08)
+    with capa('copa1'):
+        copa((1.46, -0.1, 0), esp, 1.08)
     copa((0.62, 0.45, 0), esp, 1.02)
     verde = mat('vbot', '#0c2a14', 0.05, trans=0.6, capa=0.8)
     torno([(0.001, 0), (0.17, 0), (0.18, 0.02), (0.18, 0.62), (0.14, 0.82), (0.065, 1.08), (0.055, 1.3)], verde, 64, pos=(1.98, 0.3, 0))
@@ -466,6 +503,7 @@ def futbol():
     o = malla(vs, cs, mat('cuero', '#f2f0ea', 0.3, relieve=0.12, escala=70, capa=0.35), pos=(1.3, 0, R + 0.03), rot=(0.35, 0.25, 0.6))
     o.data.materials.append(mat('cueron', '#101216', 0.3, relieve=0.12, escala=70, capa=0.35))
     o.data.polygons.foreach_set('material_index', tipo)
+    secuencia('bola', [o], 80, lambda f: girar([o], (1.3, 0, R + 0.03), (0.94, 0.25, 0.22), -f * TAU), 30)
     luz('AREA', (-2.6, 3.4, 3.2), 260, '#dcebff', 1.2, (1.3, 0, 0.4))
     luz('AREA', (4.2, 3.0, 3.2), 260, '#dcebff', 1.2, (1.3, 0, 0.4))
     luz('AREA', (2.6, -3.4, 2.6), 110, '#fff2dc', 2)
@@ -491,6 +529,14 @@ def blackFriday():
         caja((w * 0.34, 0.004, w * 0.34), cord, 0.001, pos=(p[0] + math.sin(rot) * d * 0.51, p[1] - math.cos(rot) * d * 0.51, p[2] + h * 0.33), rot=(0, 0, rot))
     bolsa((1.42, 0.45, 0), 0.62, 0.3, 0.86, np_, k['oro'], 0.12)
     bolsa((2.0, 0.15, 0), 0.5, 0.26, 0.68, mat('papelm', '#1a1712', 0.5), k['oro'], -0.25)
+    c0 = (0.98, 0.3, 1.12)
+    antes = set(bpy.data.objects.keys())
+    oro2 = mat('oropulido', '#e0a840', 0.12, metal=1)
+    tubo([(-0.17, 0, -0.24), (0.17, 0, 0.24)], 0.034, oro2, 24, pos=c0)
+    for sx in (-1, 1):
+        tubo([(sx * -0.14 + 0.088 * math.cos(t), 0, sx * 0.14 + 0.105 * math.sin(t)) for t in np.linspace(0, TAU, 41)], 0.032, oro2, 20, pos=c0)
+    pct = [o for o in bpy.data.objects if o.name not in antes]
+    secuencia('porciento', pct, 120, lambda f: girar(pct, c0, (0, 0, 1), f * TAU), 36)
     for p, r, m in (((1.86, -0.5, 0.11), 0.11, k['oro']), ((1.0, -0.66, 0.06), 0.06, k['oro']), ((2.14, -0.36, 0.07), 0.07, np_)):
         esfera(r, m, pos=p)
     luz('AREA', (3.2, -2.2, 3), 130, '#ffe2b0', 1.2)
@@ -547,6 +593,15 @@ def clases():
     caja((0.51, 0.37, 0.03), mat('loncht', '#2f8a7a', 0.35, capa=0.4), 0.014, pos=(1.36, -0.55, 0.13), rot=(0, 0, -0.2))
     nar = mat('naranja', '#e8730c', 0.38, relieve=0.25, escala=60)
     esfera(0.1, nar, 32, pos=(1.98, -0.5, 0.1))
+    c0 = (0.9, 0.2, 1.2)
+    av = malla([(0.26, 0, 0), (-0.2, 0.15, 0.035), (-0.2, 0.022, 0.012), (-0.2, 0, -0.075), (-0.2, -0.022, 0.012), (-0.2, -0.15, 0.035)], [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5)], mat('papelav', '#f6f2e8', 0.6), pos=c0, suave=False)
+    av.modifiers.new('g', 'SOLIDIFY').thickness = 0.003
+
+    def vuelo(f):
+        from mathutils import Euler, Matrix, Vector
+        a = TAU * f
+        av.matrix_world = Matrix.Translation(Vector(c0)) @ Euler((0.55 + 0.45 * math.sin(a), -0.16 + 0.24 * math.cos(a), 0.12 + 0.3 * math.sin(a + 0.6)), 'ZYX').to_matrix().to_4x4()
+    secuencia('avion', [av], 48, vuelo, 28)
     luz('SUN', (-2.6, 1.0, 2.6), 3.0, '#ffe2b4', 0.03, (1, 0, 0.3))
     luz('AREA', (2.8, -3, 2.6), 80, '#fff0de', 2.2)
     luz('AREA', (-2.4, 1.8, 2.4), 60, '#dcecff', 2)
@@ -560,8 +615,9 @@ def nino():
     cols = ['#d9485a', '#f0b43c', '#2f9a9a', '#5a78c8', '#f2ece0', '#e88a5a']
     gl = [mat(f'gl{i}', c, 0.16, trans=0.12, sss=0.15, capa=1) for i, c in enumerate(cols)]
     hilo = mat('hilo', '#e8e4dc', 0.6)
-    for p, r, i in (((1.2, 1.0, 1.4), 0.32, 0), ((1.72, 1.3, 1.55), 0.34, 2), ((2.2, 0.9, 1.25), 0.31, 1), ((0.72, 1.4, 1.35), 0.28, 3), ((1.5, 0.8, 0.95), 0.25, 4), ((2.0, 1.6, 0.95), 0.27, 5)):
-        globo(p, r, gl[i], hilo, 1.3)
+    for n, (p, r, i) in enumerate((((1.2, 1.0, 1.4), 0.32, 0), ((1.72, 1.3, 1.55), 0.34, 2), ((2.2, 0.9, 1.25), 0.31, 1), ((0.72, 1.4, 1.35), 0.28, 3), ((1.5, 0.8, 0.95), 0.25, 4), ((2.0, 1.6, 0.95), 0.27, 5))):
+        with capa(f'globo{n}'):
+            globo(p, r, gl[i], hilo, 1.3)
     vid = mat('vidrio', '#ffffff', 0.0, trans=1, ior=1.47)
     g = random.Random(4)
     for (x, y, r, h, tip) in ((0.86, -0.02, 0.2, 0.46, 0), (1.36, -0.22, 0.17, 0.36, 1)):
@@ -589,8 +645,10 @@ def nino():
                 a = TAU * (t * 2.6 + s)
                 ps.append((r * 0.9 * t * math.cos(a), 0, r * 0.9 * t * math.sin(a)))
             tubo(ps, [r * 0.105] * 90, mat('pal' + c, c, 0.12, capa=1, sss=0.2), 14, pos=(p[0] + math.sin(inc) * r * 0.8, p[1], p[2] + r * 0.8), rot=(0, inc, 0))
-    paleta((0.42, 0.1, 0.55), 0.17, '#d9485a', '#f6efe2', -0.12)
-    paleta((0.2, 0.3, 0.5), 0.14, '#2f9a9a', '#f6efe2', 0.1)
+    with capa('paleta1'):
+        paleta((0.2, 0.3, 0.5), 0.14, '#2f9a9a', '#f6efe2', 0.1)
+    with capa('paleta0'):
+        paleta((0.42, 0.1, 0.55), 0.17, '#d9485a', '#f6efe2', -0.12)
     regalo((1.9, -0.15, 0), (0.44, 0.4, 0.34), mat('papa', '#2f7f8a', 0.4, capa=0.3), mat('cia', '#f0c060', 0.3, brillo_tela=0.5), -0.25)
     for i in range(70):
         caja((0.04, 0.022, 0.0015), mat(f'cf{i % 6}', cols[i % 6], 0.35, capa=0.4), 0, pos=(g.uniform(-0.8, 2.5), g.uniform(-0.95, 0.4), 0.004), rot=(g.uniform(-0.4, 0.4), g.uniform(-0.4, 0.4), g.random() * 6))

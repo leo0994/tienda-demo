@@ -9,13 +9,19 @@
 import { definiciones } from '@/temas/registro';
 import type { DefinicionTema, Paleta } from '@/temas/tipos';
 
+/**
+ * El navegador guarda los videos 7 días (firebase.json). Subí este número al
+ * cambiarlos: con otra dirección, los descarga de nuevo.
+ */
+export const VERSION_VIDEOS = 2;
+
 /** Archivos del banner de un tema. Los produce scripts/videos. */
 export const archivosBanner = (tema: string) => ({
-  respaldo: `/temas/${tema}.webp`,
-  webm: `/temas/${tema}.webm`,
-  mp4: `/temas/${tema}.mp4`,
-  webmMovil: `/temas/${tema}-movil.webm`,
-  mp4Movil: `/temas/${tema}-movil.mp4`,
+  respaldo: `/temas/${tema}.webp?v=${VERSION_VIDEOS}`,
+  webm: `/temas/${tema}.webm?v=${VERSION_VIDEOS}`,
+  mp4: `/temas/${tema}.mp4?v=${VERSION_VIDEOS}`,
+  webmMovil: `/temas/${tema}-movil.webm?v=${VERSION_VIDEOS}`,
+  mp4Movil: `/temas/${tema}-movil.mp4?v=${VERSION_VIDEOS}`,
 });
 
 /** Colores de la página para un modo. */

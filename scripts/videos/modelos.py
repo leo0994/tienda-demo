@@ -81,7 +81,10 @@ def vela_(pos, r, h, cera, grupo='vela', llama=True):
 
 def copa(pos, liquido, esc=1, rot=(0, 0, 0), nivel=0.7, tipo='flauta'):
     vid = mat('vidrio', '#ffffff', 0.0, trans=1, ior=1.47)
+    # Tallo y pie dorados: el vidrio claro desaparece contra fondos oscuros
+    pie = mat('orotallo', '#e2b45c', 0.3, metal=0.7, emi='#d99a3c', fuerza=0.16)
     if tipo == 'flauta':
+        torno([(0.001, 0.004), (0.172, 0.003), (0.172, 0.011), (0.032, 0.033), (0.0165, 0.08), (0.0165, 0.42), (0.033, 0.472), (0.001, 0.474)], pie, 48, pos=pos, rot=rot, esc=esc)
         ext = [(0.001, 0), (0.17, 0.0), (0.17, 0.008), (0.03, 0.03), (0.014, 0.08), (0.014, 0.42), (0.03, 0.47), (0.085, 0.58), (0.108, 0.78), (0.1, 1.05), (0.092, 1.16)]
         interior = [(0.086, 1.16), (0.094, 1.05), (0.102, 0.78), (0.079, 0.585), (0.024, 0.49), (0.001, 0.48)]
     else:
