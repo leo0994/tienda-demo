@@ -20,8 +20,8 @@ Renderizar los 240 cuadros de cada video tomaría horas. En cambio, se renderiza
 
 Lo que se mueve de verdad se renderiza aparte, por dos caminos:
 
-- **Capas** (`with capa('globo0')`): un objeto suelto con transparencia. El compositor lo mece, lo levanta o lo inclina: globos, copas que brindan, lámparas, bolas del árbol.
-- **Secuencias** (`secuencia('bola', …)`): un objeto que gira y muestra otras caras. Se renderiza un cuadro por posición, solo en la zona que ocupa: la bola, la rueda de carreta, el %, el avión de papel y la mariposa.
+- **Capas** (`with capa('copa0')`): un objeto suelto con transparencia. El compositor lo mece, lo levanta o lo inclina: copas que brindan, lámparas, bolas del árbol.
+- **Secuencias** (`secuencia('bola', …)`): un objeto que gira y muestra otras caras. Se renderiza un cuadro por posición, solo en la zona que ocupa: la bola, la rueda de carreta, el % y la mariposa.
 
 Además se guarda la **profundidad** de cada píxel. Con ella la cámara se desliza y lo cercano se corre más que lo lejano. La zona del texto (izquierda) queda quieta por diseño: ver `VIVO` y `RIEL` en `compositor.py`.
 

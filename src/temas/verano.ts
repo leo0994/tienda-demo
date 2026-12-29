@@ -1,6 +1,6 @@
 import type { DefinicionTema } from './tipos';
 
-/** Época seca. Prioridad baja: cede ante Amor, Clases y Semana Santa. */
+/** Época seca. Prioridad baja: cede ante Amor y Semana Santa. */
 export const verano = {
   id: 'verano',
   prioridad: 5,

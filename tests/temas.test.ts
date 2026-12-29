@@ -31,10 +31,9 @@ describe('temas de temporada', () => {
     expect(temaPorFecha(new Date(2026, 11, 31))).toBe('anio-nuevo'); // le gana a Navidad
     expect(temaPorFecha(new Date(2027, 0, 1))).toBe('anio-nuevo');
     expect(temaPorFecha(new Date(2027, 0, 10))).toBe('verano');
-    expect(temaPorFecha(new Date(2027, 0, 25))).toBe('clases'); // le gana al verano
-    expect(temaPorFecha(new Date(2027, 8, 9))).toBe('nino'); // le gana a Patrias
-    expect(temaPorFecha(new Date(2027, 8, 10))).toBe('patrias');
-    expect(temaPorFecha(new Date(2027, 4, 20))).toBe('lluvia');
+    expect(temaPorFecha(new Date(2027, 0, 25))).toBe('verano');
+    expect(temaPorFecha(new Date(2027, 8, 9))).toBe('patrias');
+    expect(temaPorFecha(new Date(2027, 4, 20))).toBe('clasico');
   });
 
   it('calcula las fechas que cambian cada año', () => {
@@ -113,23 +112,6 @@ describe('contenido de las temporadas', () => {
     for (const c of Object.values(contenidoTemporadas)) {
       for (const k of c.especial.tarjetas) if (k.producto) expect(ids).toContain(k.producto);
       for (const id of c.coleccion) expect(ids).toContain(id);
-    }
-  });
-});
-
-describe('temas para menores', () => {
-  it('Día del Niño y Regreso a clases no promocionan alcohol', async () => {
-    const { contenidoTemporadas } = await import('../src/datos/temporadas');
-    const { obtenerProductos } = await import('../src/lib/catalogo');
-    const alcohol = new Set(
-      obtenerProductos()
-        .filter((p) => p.seccionIds.some((s) => ['licores', 'cervezas', 'vinos'].includes(s)))
-        .map((p) => p.id),
-    );
-    for (const tema of ['nino', 'clases'] as const) {
-      const c = contenidoTemporadas[tema];
-      const usados = [...c.coleccion, ...c.especial.tarjetas.map((k) => k.producto ?? '')];
-      expect(usados.filter((id) => alcohol.has(id))).toEqual([]);
     }
   });
 });
