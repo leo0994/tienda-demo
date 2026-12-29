@@ -353,8 +353,6 @@ export const ui = {
     'temporada.horas': 'horas',
     'temporada.minutos': 'min',
     'temporada.patrias.mes': 'de setiembre',
-    'temporada.sello.papa': 'PAPÁ',
-    'temporada.sello.edicion': 'EDICIÓN ESPECIAL',
     'tienda.banner': 'Diapositivas del banner',
     'admin.bloqueado':
       'En la demo, la configuración de la tienda está bloqueada: podés ver todo, pero no guardar.',
@@ -1135,8 +1133,6 @@ export const ui = {
     'temporada.horas': 'hours',
     'temporada.minutos': 'min',
     'temporada.patrias.mes': 'of September',
-    'temporada.sello.papa': 'DAD',
-    'temporada.sello.edicion': 'SPECIAL EDITION',
     'tienda.banner': 'Banner slides',
     'admin.bloqueado':
       'In the demo, store settings are locked: you can see everything, but not save.',

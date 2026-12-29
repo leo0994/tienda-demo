@@ -12,8 +12,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
-- Escenas redibujadas con volumen y luz: árbol de ramas con nieve, cabaña, aurora y montañas en Navidad; casa embrujada con torre y bosque en Halloween; volcán, valle y rueda de carreta en Fiestas patrias; corazón, globos y rosas en Amor y amistad; ramos distintos de rosas, tulipanes y lavanda en el Día de la Madre; bar con estantes y vaso tallado en el Día del Padre.
-- La escena de cada tema ocupa todo el banner y se repite cada 12 s sin corte (el final es igual al inicio). Detrás del texto no se anima nada: un velo con el fondo del banner y borde suave deja quieta esa zona, los títulos solo se animan al entrar, y en el celular la escena va arriba del texto.
+- Banner de cada tema unido de lado a lado: el paisaje cruza todo el fondo, una guirnalda pasa por arriba y algo se mueve por debajo del texto (trencito en Navidad, cerca con gato y mano en Halloween, desfile de faroles en Fiestas patrias, rosal con pajaritos en Amor y amistad).
+- Día de la Madre con más vida: cada flor se mece a su ritmo, un colibrí visita los ramos, tres mariposas, y una corona de flores que se abre en ola alrededor del arco.
+- Día del Padre con estilo nuevo: parrillada al atardecer, colores petróleo y mostaza, letra Alfa Slab One, cinta retro y tarjetas a juego.
+- Escenas redibujadas con volumen y luz: árbol de ramas con nieve, cabaña, aurora y montañas en Navidad; casa embrujada con torre y bosque en Halloween; volcán, valle y rueda de carreta en Fiestas patrias; corazón, globos y rosas en Amor y amistad; ramos distintos de rosas, tulipanes y lavanda en el Día de la Madre.
+- La escena de cada tema ocupa todo el banner y se repite cada 12 s sin corte (el final es igual al inicio). Detrás del texto no se anima nada: las partículas se borran donde hay letras y lo demás rodea al texto, los títulos solo se animan al entrar, y en el celular la escena va arriba del texto.
 - Al cambiar de tema o de modo claro a oscuro, los colores entran con un círculo que se abre, sin recargar la página.
 - Paletas de los temas rediseñadas en OKLCH: fondos teñidos con el tono de cada tema, segundo acento, cielo en degradado para el banner y luz ambiente en la página. Una prueba revisa el contraste WCAG AA de todas; guía en `docs/guias/paletas.md`.
 - Panel → Temas: editor de los textos de cada tema (barra, título, subtítulo y botón, en español e inglés) con vista previa en vivo con la letra y los colores del tema; en la demo los cambios se ven en la tienda al instante. Las muestras de color usan las paletas reales.

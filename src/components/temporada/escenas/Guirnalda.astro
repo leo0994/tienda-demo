@@ -1,0 +1,195 @@
+---
+/**
+ * Guirnalda que cruza el banner de lado a lado, por encima del texto. Es
+ * lo que une las dos mitades: el ojo la sigue de una punta a la otra.
+ * Cada tema cuelga algo distinto: bombillos, corazones o banderines.
+ */
+interface Props {
+  tipo: 'navidad' | 'corazones' | 'banderines' | 'bombillos';
+  /** Cuántas panzas hace la cuerda y cuántos adornos lleva cada una. */
+  tramos?: number;
+  porTramo?: number;
+}
+const { tipo, tramos = 5, porTramo = 7 } = Astro.props;
+const y0 = 5;
+const panza = 24;
+const cuerda = Array.from({ length: tramos }, (_, k) => {
+  const x = (1000 / tramos) * k;
+  const w = 1000 / tramos;
+  return `${k === 0 ? `M0 ${y0}` : ''} Q${x + w / 2} ${y0 + panza * 2} ${x + w} ${y0}`;
+}).join(' ');
+const adornos = Array.from({ length: tramos * porTramo }, (_, i) => {
+  const u = ((i % porTramo) + 0.5) / porTramo;
+  return {
+    i,
+    x: ((Math.floor(i / porTramo) + u) / tramos) * 100,
+    y: y0 + panza * 4 * u * (1 - u),
+  };
+});
+const corazon =
+  'M12 21s-7-4.500-9.500-9A5.500 5.500 0 0 1 12 6a5.500 5.500 0 0 1 9.500 6c-2.500 4.500-9.500 9-9.500 9z';
+---
+
+<div class={`guirnalda guirnalda--${tipo}`}>
+  <svg class="cuerda" viewBox="0 0 1000 60" preserveAspectRatio="none">
+    <path d={cuerda}></path>
+  </svg>
+  {adornos.map((a) => (
+    <span
+      class={`adorno adorno--${a.i % 4}`}
+      style={`left:${a.x.toFixed(2)}%;top:${a.y.toFixed(1)}px;--i:${a.i}`}
+    >
+      {tipo === 'corazones' && (
+        <svg viewBox="0 0 24 24">
+          <path d={corazon} />
+        </svg>
+      )}
+      {tipo === 'banderines' && (
+        <svg viewBox="0 0 24 26">
+          <path d="M0 0 H24 L12 26Z" />
+        </svg>
+      )}
+      {(tipo === 'navidad' || tipo === 'bombillos') && (
+        <>
+          <i class="halo" />
+          <svg viewBox="0 0 16 24">
+            <rect x="5" y="0" width="6" height="7" rx="1.500" class="rosca" />
+            <path d="M8 24 C2 20 1 14 5 7 H11 C15 14 14 20 8 24Z" />
+          </svg>
+        </>
+      )}
+    </span>
+  ))}
+</div>
+
+<style>
+  .guirnalda {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 60px;
+    z-index: 1;
+  }
+  .cuerda {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 60px;
+  }
+  .cuerda path {
+    fill: none;
+    stroke: var(--texto-secundario);
+    stroke-width: 1.4;
+    opacity: 0.6;
+    vector-effect: non-scaling-stroke;
+  }
+  .adorno {
+    position: absolute;
+    width: 12px;
+    margin-left: -6px;
+    transform-origin: 50% 0;
+    --c: var(--tema-acento);
+  }
+  .adorno svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    fill: var(--c);
+  }
+  .rosca {
+    fill: #6b5a3a;
+  }
+  .halo {
+    position: absolute;
+    left: 50%;
+    top: 62%;
+    width: 38px;
+    height: 38px;
+    margin: -19px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--c) 75%, transparent),
+      transparent 68%
+    );
+  }
+  .guirnalda--navidad .adorno--0 {
+    --c: #ff5a4d;
+  }
+  .guirnalda--navidad .adorno--1 {
+    --c: #ffd35c;
+  }
+  .guirnalda--navidad .adorno--2 {
+    --c: #5fe09a;
+  }
+  .guirnalda--navidad .adorno--3 {
+    --c: #7cc4ff;
+  }
+  .guirnalda--bombillos .adorno {
+    --c: #ffd27a;
+  }
+  .guirnalda--corazones .adorno {
+    width: 20px;
+    margin-left: -10px;
+  }
+  .guirnalda--corazones .adorno--1 {
+    --c: color-mix(in srgb, var(--tema-acento) 45%, #fff);
+  }
+  .guirnalda--corazones .adorno--3 {
+    --c: var(--marca);
+  }
+  .guirnalda--banderines .adorno {
+    width: 24px;
+    margin-left: -12px;
+  }
+  .guirnalda--banderines .adorno--0,
+  .guirnalda--banderines .adorno--2 {
+    --c: #ce1126;
+  }
+  .guirnalda--banderines .adorno--1 {
+    --c: #ffffff;
+  }
+  .guirnalda--banderines .adorno--3 {
+    --c: #2453c9;
+  }
+  .guirnalda--banderines svg {
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 25%));
+  }
+  @media (max-width: 767px) {
+    .guirnalda--banderines .adorno {
+      width: 13px;
+      margin-left: -6.5px;
+    }
+    .guirnalda:not(.guirnalda--banderines) .adorno:nth-of-type(2n) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .adorno {
+      animation: gui-mecer 3s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -0.31s);
+    }
+    /* Titila un bombillo de cada dos: el resto queda prendido */
+    .adorno:nth-of-type(2n) .halo {
+      animation: gui-prender 2.4s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -0.6s);
+    }
+    .guirnalda--bombillos .adorno:nth-of-type(2n) .halo {
+      animation-duration: 4s;
+    }
+  }
+  @keyframes gui-mecer {
+    0%,
+    100% {
+      rotate: -9deg;
+    }
+    50% {
+      rotate: 9deg;
+    }
+  }
+  @keyframes gui-prender {
+    50% {
+      opacity: 0.12;
+    }
+  }
+</style>

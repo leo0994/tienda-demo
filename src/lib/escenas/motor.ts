@@ -13,6 +13,8 @@
  *  - Pausa también las animaciones CSS de la escena fuera de pantalla
  *    (atributo data-pausada en el banner).
  *  - Con "reducir movimiento" dibuja un solo cuadro quieto.
+ *  - Borra las partículas donde está el texto (con borde suave), para que
+ *    nada se mueva detrás de las letras.
  *  - Mueve las capas un poco con el mouse (paralaje): variables --px, --py.
  */
 
@@ -50,6 +52,29 @@ export function modoOscuro(): boolean {
 /** Número pseudoaleatorio entre a y b. */
 export const azar = (a: number, b: number) => a + Math.random() * (b - a);
 
+/**
+ * Mancha del tamaño del texto con borde difuminado. Se dibuja una sola vez
+ * y en cada cuadro solo se "resta" del canvas: es mucho más barato que una
+ * máscara de CSS sobre toda la escena.
+ */
+function manchaDelTexto(banner: HTMLElement) {
+  const texto = banner.querySelector<HTMLElement>('.banner-tema__texto');
+  // En el celular la escena va arriba del texto: no hay nada que borrar
+  if (!texto || !texto.offsetWidth || window.innerWidth < 768) return null;
+  const borde = 54;
+  const difuso = 34;
+  const c = document.createElement('canvas');
+  c.width = texto.offsetWidth + borde * 2;
+  c.height = texto.offsetHeight + borde * 2;
+  const g = c.getContext('2d')!;
+  // Truco: se pinta fuera del canvas y solo cae adentro la sombra difusa
+  g.shadowColor = '#000';
+  g.shadowBlur = difuso;
+  g.shadowOffsetX = c.width * 2;
+  g.fillRect(difuso / 2 - c.width * 2, difuso / 2, c.width - difuso, c.height - difuso);
+  return { c, x: texto.offsetLeft - borde, y: texto.offsetTop - borde };
+}
+
 /** Monta un efecto en un canvas. Devuelve una función para desmontarlo. */
 export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => void {
   const ctx = canvas.getContext('2d');
@@ -59,6 +84,17 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
   let cuadro = 0;
   let anterior = 0;
   let inicio = 0;
+  const banner = canvas.closest<HTMLElement>('.banner-tema') ?? canvas.parentElement!;
+  let mancha: ReturnType<typeof manchaDelTexto> = null;
+
+  function dibujar(dt: number, t: number) {
+    ctx!.clearRect(0, 0, l.ancho, l.alto);
+    efecto.dibujar(l, dt, t);
+    if (!mancha) return;
+    ctx!.globalCompositeOperation = 'destination-out';
+    ctx!.drawImage(mancha.c, mancha.x, mancha.y);
+    ctx!.globalCompositeOperation = 'source-over';
+  }
 
   function medir() {
     const r = canvas.getBoundingClientRect();
@@ -70,6 +106,7 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     l.ancho = r.width;
     l.alto = r.height;
+    mancha = manchaDelTexto(banner);
     efecto.preparar(l);
     return true;
   }
@@ -85,8 +122,7 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
     const dt = anterior ? Math.min((ahora - anterior) / 1000, 0.05) : 0;
     anterior = ahora;
     if (!inicio) inicio = ahora;
-    ctx!.clearRect(0, 0, l.ancho, l.alto);
-    efecto.dibujar(l, dt, (ahora - inicio) / 1000);
+    dibujar(dt, (ahora - inicio) / 1000);
     cuadro = requestAnimationFrame(paso);
   }
 
@@ -95,8 +131,7 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
     if (!l.ancho && !medir()) return;
     if (sinMovimiento()) {
       // Un cuadro quieto, sin ciclo
-      ctx!.clearRect(0, 0, l.ancho, l.alto);
-      efecto.dibujar(l, 0, 0);
+      dibujar(0, 0);
       return;
     }
     if (visible() && !cuadro) {
@@ -125,7 +160,6 @@ export function montarEfecto(canvas: HTMLCanvasElement, efecto: Efecto): () => v
   });
   document.addEventListener('visibilitychange', revisar);
 
-  const banner = canvas.closest<HTMLElement>('.banner-tema') ?? canvas.parentElement!;
   const mover = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     l.puntero = { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -161,7 +195,7 @@ export function vivificarBanner(banner: HTMLElement): void {
   if (banner.dataset.vivo) return;
   banner.dataset.vivo = 'si';
 
-  // Zona quieta: dónde está el texto dentro del banner (ver temas.css).
+  // Dónde está el texto dentro del banner, para adornar a su alrededor.
   // offset* no cuenta las animaciones de entrada, así la medida es estable.
   const texto = banner.querySelector<HTMLElement>('.banner-tema__texto');
   if (texto) {

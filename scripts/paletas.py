@@ -46,8 +46,8 @@ temas = {
   'claro': dict(fondo=O(.975,.016,350), superficie=O(.997,.005,350), acento=O(.5,.15,355), sobreAcento='#ffffff', texto=O(.27,.06,345), secundario=O(.48,.05,345), borde=O(.91,.03,350), promo=O(.5,.15,355), sobrePromo='#ffffff', acento2=O(.52,.09,145), cielo1=O(.95,.03,350), cielo2=O(.965,.025,300), brillo=O(.8,.1,355)),
  },
  'padre': {
-  'oscuro': dict(fondo=O(.16,.02,60), superficie=O(.225,.03,58), acento=O(.72,.13,65), sobreAcento=O(.17,.02,60), texto=O(.955,.015,75), secundario=O(.78,.035,70), borde=O(.34,.035,60), promo=O(.40,.08,250), sobrePromo='#ffffff', acento2=O(.6,.09,250), cielo1=O(.26,.045,55), cielo2=O(.18,.025,35), brillo=O(.82,.12,75)),
-  'claro': dict(fondo=O(.965,.016,78), superficie=O(.992,.008,80), acento=O(.47,.11,55), sobreAcento='#ffffff', texto=O(.24,.03,60), secundario=O(.47,.035,65), borde=O(.89,.025,75), promo=O(.36,.07,250), sobrePromo='#ffffff', acento2=O(.4,.08,250), cielo1=O(.93,.03,70), cielo2=O(.96,.02,50), brillo=O(.75,.12,70)),
+  'oscuro': dict(fondo=O(.165,.025,212), superficie=O(.235,.036,210), acento=O(.80,.145,78), sobreAcento=O(.2,.04,212), texto=O(.965,.014,90), secundario=O(.81,.035,200), borde=O(.34,.042,207), promo=O(.54,.16,36), sobrePromo='#ffffff', acento2=O(.68,.1,195), cielo1=O(.30,.055,216), cielo2=O(.20,.04,228), brillo=O(.78,.15,55)),
+  'claro': dict(fondo=O(.975,.014,95), superficie=O(.996,.006,95), acento=O(.43,.078,205), sobreAcento='#ffffff', texto=O(.25,.04,215), secundario=O(.46,.04,210), borde=O(.9,.025,100), promo=O(.52,.16,36), sobrePromo='#ffffff', acento2=O(.62,.13,65), cielo1=O(.94,.035,205), cielo2=O(.95,.05,72), brillo=O(.8,.15,60)),
  },
 }
 pares=[('texto','fondo',7),('texto','superficie',7),('secundario','fondo',4.5),('secundario','superficie',4.5),('sobreAcento','acento',4.5),('sobrePromo','promo',4.5),('acento','superficie',3),('acento','fondo',3),('texto','cielo1',7),('secundario','cielo1',4.5)]
