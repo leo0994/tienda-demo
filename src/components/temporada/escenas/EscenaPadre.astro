@@ -23,7 +23,7 @@ const gotas = [
 ];
 ---
 
-<div class="escena" aria-hidden="true">
+<div class="escena escena--completa" aria-hidden="true">
   <span class="rayas"></span>
   <canvas class="lienzo" data-polvo></canvas>
 
@@ -177,9 +177,9 @@ const gotas = [
   /* Sello */
   .sello-escena {
     z-index: 1;
-    right: calc(4% + min(300px, 26cqw));
+    left: 7%;
     top: 12%;
-    width: clamp(120px, 15cqw, 180px);
+    width: clamp(110px, 30cqw, 180px);
     translate: calc(var(--px) * -8px) calc(var(--py) * -6px);
   }
   .sello-svg {
@@ -233,7 +233,7 @@ const gotas = [
     bottom: 0;
     height: 100%;
     width: auto;
-    max-width: 30%;
+    max-width: 62%;
     overflow: visible;
     translate: calc(var(--px) * -14px) calc(var(--py) * -5px);
   }
@@ -316,16 +316,9 @@ const gotas = [
   }
 
   @media (max-width: 767px) {
-    .barra {
-      height: 52%;
-      max-width: 52%;
-    }
     .sello-escena {
-      right: auto;
-      left: 6%;
-      top: auto;
-      bottom: 4%;
-      width: 108px;
+      top: 10%;
+      width: 100px;
     }
   }
 
@@ -333,6 +326,18 @@ const gotas = [
   @media (prefers-reduced-motion: reduce) {
     .nivel {
       transform: translateY(176px);
+    }
+  }
+
+  /* En pantallas anchas la escena ocupa todo el banner */
+  @media (min-width: 768px) {
+    .sello-escena {
+      left: auto;
+      right: calc(5% + min(320px, 27cqw));
+      width: clamp(120px, 15cqw, 180px);
+    }
+    .barra {
+      max-width: 30%;
     }
   }
 
@@ -344,22 +349,22 @@ const gotas = [
         pad-flotar 6s ease-in-out 1.2s infinite;
     }
     .sello__anillo {
-      animation: pad-girar 30s linear infinite;
+      animation: pad-girar 12s linear infinite;
     }
     .botella {
-      animation: pad-botella 11s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+      animation: pad-botella 12s cubic-bezier(0.45, 0, 0.3, 1) infinite;
       animation-delay: 0.8s;
     }
     .chorro {
-      animation: pad-chorro 11s linear infinite;
+      animation: pad-chorro 12s linear infinite;
       animation-delay: 0.8s;
     }
     .nivel {
-      animation: pad-nivel 11s ease-in-out infinite;
+      animation: pad-nivel 12s ease-in-out infinite;
       animation-delay: 0.8s;
     }
     .ola {
-      animation: pad-ola 1.6s linear infinite;
+      animation: pad-ola 1.5s linear infinite;
     }
     .hielo-c {
       animation: pad-hielo 2.4s ease-in-out infinite;
@@ -371,7 +376,7 @@ const gotas = [
       animation: pad-gota 6s ease-in infinite;
     }
     .aroma path {
-      animation: pad-aroma 11s ease-in-out infinite;
+      animation: pad-aroma 12s ease-in-out infinite;
       animation-delay: 0.8s;
     }
     .aroma path:nth-child(2) {

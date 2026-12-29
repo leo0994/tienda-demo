@@ -39,7 +39,7 @@ const destellos = [
 ];
 ---
 
-<div class="escena" aria-hidden="true">
+<div class="escena escena--completa" aria-hidden="true">
   <canvas class="lienzo" data-petalos></canvas>
 
   {['izq', 'der'].map((lado) => (
@@ -184,9 +184,9 @@ const destellos = [
   .ramo {
     z-index: 1;
     bottom: -6px;
-    height: 104%;
+    height: 100%;
     width: auto;
-    max-width: 24%;
+    max-width: 48%;
     overflow: visible;
   }
   .ramo--izq {
@@ -288,12 +288,16 @@ const destellos = [
   }
 
   @media (max-width: 767px) {
-    .ramo {
-      height: 150px;
-      max-width: 40%;
-    }
     .mariposa {
       width: 34px;
+    }
+  }
+
+  /* En pantallas anchas la escena ocupa todo el banner */
+  @media (min-width: 768px) {
+    .ramo {
+      height: 104%;
+      max-width: 24%;
     }
   }
 
@@ -316,21 +320,21 @@ const destellos = [
     }
     /* Después, la brisa mece cada tallo a su ritmo */
     .flor-tallo {
-      animation: mad-brisa 5s ease-in-out infinite;
+      animation: mad-brisa 6s ease-in-out infinite;
       animation-delay: calc(var(--i) * -0.9s);
     }
     .mariposa--1 {
-      animation: mad-vuelo-1 16s ease-in-out infinite;
+      animation: mad-vuelo-1 12s ease-in-out infinite;
     }
     .mariposa--2 {
-      animation: mad-vuelo-2 19s ease-in-out infinite;
+      animation: mad-vuelo-2 12s ease-in-out infinite;
       animation-delay: -6s;
     }
     .ala-m--izq {
-      animation: mad-aleteo-izq 0.28s ease-in-out infinite alternate;
+      animation: mad-aleteo-izq 0.25s ease-in-out infinite alternate;
     }
     .ala-m--der {
-      animation: mad-aleteo-der 0.28s ease-in-out infinite alternate;
+      animation: mad-aleteo-der 0.25s ease-in-out infinite alternate;
     }
     .destellos-madre svg {
       animation: mad-destello 4s ease-in-out infinite;
