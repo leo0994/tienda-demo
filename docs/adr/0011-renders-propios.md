@@ -17,6 +17,8 @@ El banner tenía calidad de video 3D, pero el resto de la página usaba dibujos 
 2. **El telón lo pone la página**, no la imagen: así el mismo render sirve en claro, en oscuro y con cualquier tema (`src/styles/fotos.css`).
 3. **Los personajes de los temas también son renders** (`scripts/objetos`), en tiras de cuadros. El lienzo recorre la tira para aletear, girar u ondear. Las luces (chispas, brasas, fuegos artificiales) siguen dibujadas con código.
 
+4. **El mapa del pie** (`scripts/mapa`) usa el contorno real de Costa Rica de [Natural Earth](https://www.naturalearthdata.com/), que es de dominio público. El mismo script exporta por dónde pasan los caminos en la imagen (`src/datos/mapa.json`), así la moto calza con el render. Es una maqueta decorativa, no la zona de cobertura.
+
 ## Alternativas
 
 - **Fotos de banco:** traen marcas reales y licencias que revisar.

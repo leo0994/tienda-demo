@@ -1,0 +1,473 @@
+---
+/**
+ * El banner sobre el pie: Costa Rica en relieve 3D (scripts/mapa) rodeada de
+ * mar, con dos motos que salen de la pulpería y llevan pedidos de un pueblo a
+ * otro. El recorrido lo mueve src/lib/mapa.ts. El mapa es decorativo: muestra
+ * el país, no la zona de cobertura de la tienda.
+ */
+import Ola from '@/components/ui/Ola.astro';
+import Zona from '@/components/ui/Zona.astro';
+import mapa from '@/datos/mapa.json';
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
+
+interface Props {
+  idioma: Idioma;
+}
+const t = usarTraducciones(Astro.props.idioma);
+
+/** Son nombres propios: no se traducen. */
+const nombres: Record<string, string> = {
+  limon: 'Limón',
+  fortuna: 'La Fortuna',
+  puntarenas: 'Puntarenas',
+  liberia: 'Liberia',
+  tamarindo: 'Tamarindo',
+  'perez-zeledon': 'Pérez Zeledón',
+  golfito: 'Golfito',
+};
+const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
+---
+
+<section class="mar" data-zona>
+  <Zona modo="cielo" />
+  <Ola />
+  <div class="contenedor mar__grilla">
+    <div class="mar__texto">
+      <h2>{t('mapa.titulo')}</h2>
+      <p>{t('mapa.texto')}</p>
+    </div>
+    <div class="mapa" data-mapa aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <svg class="onda" viewBox="0 0 1000 1000" preserveAspectRatio="none" style={`--i:${i}`}>
+          <path d={mapa.costa} />
+        </svg>
+      ))}
+      <img class="velero" src="/mapa/velero.webp" alt="" width="200" height="200" loading="lazy" />
+      <span class="ballena">
+        <img src="/mapa/ballena.webp" alt="" width="200" height="200" loading="lazy" />
+      </span>
+      {['dia', 'noche'].map((hora) => (
+        <img
+          class={`pais pais--${hora}`}
+          src={`/mapa/${hora}.webp`}
+          srcset={`/mapa/${hora}-mini.webp 760w, /mapa/${hora}.webp 1500w`}
+          sizes="(max-width: 899px) 100vw, 820px"
+          width="1500"
+          height="1000"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ))}
+      <span class="humo" style={en(mapa.volcan)}>
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <svg class="rutas" viewBox="0 0 1500 1000">
+        <path data-ruta></path>
+        <path data-ruta></path>
+      </svg>
+      {Object.entries(nombres).map(([id, nombre]) => (
+        <span class="pin" data-pin={id} style={en(mapa.pueblos[id as 'limon'])}>
+          <span class="pin__nombre">{nombre}</span>
+          <svg viewBox="0 0 24 32">
+            <path d="M12 31C5 21 1 17 1 11.5a11 11 0 0 1 22 0C23 17 19 21 12 31z" />
+            <circle cx="12" cy="11.5" r="5.5" />
+            <path class="pin__listo" d="M8.5 11.8l2.5 2.5 4.5-5" />
+          </svg>
+        </span>
+      ))}
+      <span class="moto" data-moto style={en(mapa.pueblos['san-jose'])}></span>
+      <span class="moto" data-moto style={en(mapa.pueblos['san-jose'])}></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const mapa = document.querySelector<HTMLElement>('[data-mapa]');
+  if (mapa) {
+    // El recorrido se carga cuando el banner está por verse
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        void import('@/lib/mapa').then((m) => m.iniciarMapa(mapa));
+      },
+      { rootMargin: '300px' },
+    );
+    io.observe(mapa);
+  }
+</script>
+
+<style>
+  .mar {
+    /* El mar toma algo del color del pie, así cambia con cada tema */
+    --mar: color-mix(in srgb, #0d7a8c 62%, var(--fondo-pie));
+    position: relative;
+    margin: calc(var(--espacio-8) + 28px) 0 -1px;
+    background:
+      radial-gradient(
+        ellipse 46% 48% at 66% 46%,
+        color-mix(in srgb, #35c4cf 55%, transparent),
+        transparent
+      ),
+      linear-gradient(var(--mar) 55%, var(--fondo-pie));
+    color: #fff;
+  }
+  .mar > :global(.ola) {
+    fill: var(--mar);
+    z-index: 0;
+  }
+  /* La ola mide el doble de ancho: se recorta a los lados, no arriba */
+  .mar {
+    overflow-x: clip;
+  }
+  .mar__grilla {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    align-items: center;
+    gap: var(--espacio-5);
+    padding-block: var(--espacio-5) var(--espacio-6);
+  }
+  .mar h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .mar p {
+    margin: var(--espacio-3) 0 0;
+    max-width: 34ch;
+    line-height: 1.5;
+  }
+  .mapa {
+    position: relative;
+    aspect-ratio: 3 / 2;
+  }
+  .pais,
+  .rutas,
+  .onda {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .pais {
+    filter: drop-shadow(0 14px 14px rgb(0 30 45 / 35%));
+  }
+  .pais--noche {
+    display: none;
+  }
+  :global(:root[data-tema='oscuro']) .pais--dia {
+    display: none;
+  }
+  :global(:root[data-tema='oscuro']) .pais--noche {
+    display: block;
+  }
+  :global(:root[data-tema='oscuro']) .mar {
+    --mar: color-mix(in srgb, #0a3d57 60%, var(--fondo-pie));
+    background:
+      radial-gradient(
+        ellipse 46% 48% at 66% 46%,
+        color-mix(in srgb, #1d7f9c 45%, transparent),
+        transparent
+      ),
+      linear-gradient(var(--mar) 55%, var(--fondo-pie));
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-tema='claro'])) .pais--dia {
+      display: none;
+    }
+    :global(:root:not([data-tema='claro'])) .pais--noche {
+      display: block;
+    }
+    :global(:root:not([data-tema='claro'])) .mar {
+      --mar: color-mix(in srgb, #0a3d57 60%, var(--fondo-pie));
+      background:
+        radial-gradient(
+          ellipse 46% 48% at 66% 46%,
+          color-mix(in srgb, #1d7f9c 45%, transparent),
+          transparent
+        ),
+        linear-gradient(var(--mar) 55%, var(--fondo-pie));
+    }
+  }
+
+  /* Olas que salen de la costa */
+  .onda {
+    overflow: visible;
+    opacity: 0;
+  }
+  .onda path {
+    fill: none;
+    stroke: #d9fbff;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .rutas path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .rutas path.activa {
+    opacity: 0.95;
+    stroke: #ffd23f;
+  }
+
+  .moto {
+    position: absolute;
+    width: max(54px, 12%);
+    aspect-ratio: 1;
+    /* El punto donde tocan el suelo las ruedas (sale de la cámara del render) */
+    translate: -50% -69.9%;
+    background: url('/mapa/moto.webp') 0 0 / 3200% 100% no-repeat;
+  }
+
+  .pin {
+    position: absolute;
+    z-index: 1001;
+    display: grid;
+    justify-items: center;
+    width: 0;
+    height: 0;
+    align-content: end;
+    opacity: 0;
+    transform: translateY(-46px) scale(0.6);
+    transition:
+      opacity 0.25s,
+      transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .pin--visible {
+    opacity: 1;
+    transform: none;
+  }
+  /* Al llegar sube, para no quedar tapado por la moto */
+  .pin--listo {
+    transform: translateY(-34px);
+  }
+  .pin svg {
+    width: clamp(20px, 3vw, 28px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgb(0 0 0 / 35%));
+  }
+  .pin path {
+    fill: #e02c2c;
+    transition: fill 0.3s;
+  }
+  .pin circle {
+    fill: #fff;
+  }
+  .pin .pin__listo {
+    fill: none;
+    stroke: #178a45;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+  .pin--listo path:first-child {
+    fill: #178a45;
+  }
+  .pin--listo .pin__listo {
+    opacity: 1;
+  }
+  .pin__nombre {
+    margin-bottom: 4px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #fff;
+    color: #14303a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+  }
+
+  .velero,
+  .ballena {
+    position: absolute;
+    height: auto;
+  }
+  .velero {
+    top: 8%;
+    right: 3%;
+    width: 11%;
+  }
+  .ballena {
+    bottom: 6%;
+    left: 24%;
+    width: 11%;
+    overflow: hidden;
+  }
+  .ballena img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Espuma donde sale la cola */
+  .ballena::after {
+    content: '';
+    position: absolute;
+    inset: auto 14% 0;
+    height: 16%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffffffd9 40%, #ffffff40 75%, transparent);
+  }
+  .humo i {
+    position: absolute;
+    left: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+  }
+  .humo {
+    position: absolute;
+  }
+
+  @media (max-width: 899px) {
+    .mar__grilla {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espacio-3);
+    }
+    .mapa {
+      margin-inline: -8px;
+    }
+    .mar p {
+      max-width: 48ch;
+    }
+    .pin__nombre {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ballena::after {
+      animation: espuma 11s ease-in-out infinite;
+    }
+    .onda {
+      animation: onda 7.5s linear calc(var(--i) * -2.5s) infinite;
+    }
+    .velero {
+      transform-origin: 50% 80%;
+      animation: navegar 26s ease-in-out infinite alternate;
+    }
+    .ballena img {
+      animation: asomar 11s ease-in-out infinite;
+    }
+    .humo i {
+      animation: humo 5s ease-out infinite;
+    }
+    .humo i:nth-child(2) {
+      animation-delay: -1.7s;
+    }
+    .humo i:nth-child(3) {
+      animation-delay: -3.3s;
+    }
+    .pin--listo::after {
+      content: '';
+      position: absolute;
+      bottom: -43px;
+      width: 44px;
+      height: 22px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      animation: llegada 0.9s ease-out both;
+    }
+  }
+  @keyframes onda {
+    from {
+      transform: scale(1);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(1.08, 1.1);
+      opacity: 0;
+    }
+  }
+  @keyframes navegar {
+    0% {
+      transform: translateX(0) rotate(-3deg);
+    }
+    25% {
+      transform: translateX(-14%) translateY(3%) rotate(3deg);
+    }
+    50% {
+      transform: translateX(-28%) rotate(-3deg);
+    }
+    75% {
+      transform: translateX(-42%) translateY(3%) rotate(3deg);
+    }
+    to {
+      transform: translateX(-56%) rotate(-3deg);
+    }
+  }
+  @keyframes asomar {
+    0%,
+    30%,
+    78%,
+    100% {
+      transform: translateY(100%);
+    }
+    42% {
+      transform: translateY(0) rotate(-5deg);
+    }
+    54% {
+      transform: translateY(6%) rotate(6deg);
+    }
+    66% {
+      transform: translateY(0) rotate(-4deg);
+    }
+  }
+  @keyframes espuma {
+    0%,
+    28%,
+    82%,
+    100% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    40%,
+    70% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes humo {
+    from {
+      transform: translate(0, 0) scale(0.35);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.75;
+    }
+    to {
+      transform: translate(16px, -44px) scale(1.7);
+      opacity: 0;
+    }
+  }
+  @keyframes llegada {
+    from {
+      transform: scale(0.3);
+      opacity: 1;
+    }
+    to {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+</style>

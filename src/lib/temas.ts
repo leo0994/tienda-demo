@@ -84,7 +84,7 @@ export function cssTemporadas(): string {
       // El banner es siempre una escena oscura: usa los colores de noche. El
       // pie también, sobre el "cielo" del tema.
       `${raiz} :is(.banner-cine,.pie){${colores(oscuro)}}`,
-      `${raiz} .pie{--fondo-pie:${oscuro.cielo1};--marca-texto:#d9b96e}`,
+      `${raiz} :is(.pie,.mar){--fondo-pie:${oscuro.cielo1};--marca-texto:#d9b96e}`,
     );
     oscuroDelSistema.push(`${raiz}:not([data-tema='claro']){${deNoche}}`);
     ocultar.push(`:root:not([data-temporada='${d.id}']) [data-solo-temporada='${d.id}']`);

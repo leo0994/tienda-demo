@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- El banner sobre el pie es ahora Costa Rica en relieve 3D: dos motos salen de la pulpería y llevan pedidos por los caminos a siete pueblos, con el mar alrededor. Tiene versión de día y de noche.
 - Los 104 productos de ejemplo tienen foto 3D propia, con envase y etiqueta de cada marca, sobre un telón del color de su sección. Un reflejo recorre el envase y el producto se asienta al aparecer (ADR-0011).
 - Los personajes de los temas pasan de dibujos planos a renders 3D, más grandes: arañas que mueven las patas, murciélagos y palomas que aletean, banderas que ondean, el balón que gira. En ofertas, tres se paran sobre las tarjetas.
 - Cada sección muestra una vitrina con tres de sus productos.

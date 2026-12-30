@@ -14,8 +14,7 @@
 /* Fuera de pantalla no se dibuja ni se anima: el cuadro ya tiene su tamaño */
 .tarjeta-producto__imagen,
 .tarjeta-seccion__circulo,
-.tarjeta-tema__foto,
-.paisaje {
+.tarjeta-tema__foto {
   content-visibility: auto;
 }
 
