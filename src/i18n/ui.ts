@@ -94,6 +94,9 @@ export const ui = {
     'construccion.texto': 'Esta app todavía se está construyendo. Volvé pronto.',
     'construccion.volver': 'Volver a la portada',
 
+    'mapa.titulo': 'Hecho en Costa Rica',
+    'mapa.texto':
+      'Una demo pensada para las pulperías y licoreras de barrio, de Liberia a Golfito.',
     'pie.tienda': 'Pulpería El Tico',
     'pie.tienda.1': 'Mini súper y licorera (ficticio)',
     'pie.tienda.2': 'Abierto 24 horas, todos los días',
@@ -880,6 +883,9 @@ export const ui = {
     'construccion.texto': 'This app is still being built. Come back soon.',
     'construccion.volver': 'Back to the home page',
 
+    'mapa.titulo': 'Made in Costa Rica',
+    'mapa.texto':
+      'A demo built for neighborhood corner stores and liquor stores, from Liberia to Golfito.',
     'pie.tienda': 'Pulpería El Tico',
     'pie.tienda.1': 'Convenience store and liquor shop (fictional)',
     'pie.tienda.2': 'Open 24 hours, every day',

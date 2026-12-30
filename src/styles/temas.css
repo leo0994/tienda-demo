@@ -31,7 +31,7 @@
   height: 100%;
   pointer-events: none;
 }
-.ambiente ~ :is(.franja-demo, main, .paisaje, .pie) {
+.ambiente ~ :is(.franja-demo, main, .mar, .pie) {
   position: relative;
   z-index: 1;
 }

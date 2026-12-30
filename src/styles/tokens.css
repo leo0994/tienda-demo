@@ -108,8 +108,11 @@
 }
 
 /* Pie del clásico: turquesa profundo en los dos modos */
-.pie {
+.pie,
+.mar {
   --fondo-pie: #0d4347;
+}
+.pie {
   --texto: #f7f1e4;
   --texto-secundario: #bcd6d2;
   --borde: #24606380;

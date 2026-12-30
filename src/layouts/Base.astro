@@ -1,7 +1,7 @@
 ---
 import Encabezado from '@/components/layout/Encabezado.astro';
 import type { AppDemo } from '@/lib/apps';
-import Paisaje from '@/components/layout/Paisaje.astro';
+import MapaCostaRica from '@/components/layout/MapaCostaRica.astro';
 import Pie from '@/components/layout/Pie.astro';
 import type { Idioma } from '@/i18n/ui';
 // Fuentes servidas desde el propio sitio (sin pedir nada a Google).
@@ -106,7 +106,7 @@ const conAmbiente = app === 'cliente' || app === 'portada';
     <main>
       <slot />
     </main>
-    {conAmbiente && <Paisaje />}
+    {conAmbiente && <MapaCostaRica idioma={idioma} />}
     <Pie idioma={idioma} conWhatsApp={app === 'cliente'} />
     <script>
       const lienzos = document.querySelectorAll<HTMLCanvasElement>('[data-ambiente]');
