@@ -17,7 +17,7 @@ export function getStaticPaths() {
 
 const idioma = Astro.params.idioma as Idioma;
 const t = usarTraducciones(idioma);
-// Se calculan al publicar el sitio, con la fecha de Costa Rica; son una referencia
+// Lo de la fecha de publicación es provisional: el script lo recalcula al abrir
 const ahora = hoyEnCostaRica();
 const hoy = temaPorFecha(ahora);
 const corta = (n: number) => {
@@ -52,7 +52,14 @@ const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada
   />
 
   <div class="detalle-admin__grilla">
-    <ul class="lista-temas" role="list">
+    <ul
+      class="lista-temas"
+      role="list"
+      data-empieza={t('temasAdmin.empieza')}
+      data-activo={t('temasAdmin.activo')}
+      data-programado={t('temasAdmin.programado')}
+      data-base={t('temasAdmin.base')}
+    >
       {temas.map((tema) => {
         const rango = proximoRango(tema, ahora);
         const c = colores(tema);
@@ -60,7 +67,7 @@ const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada
           ? Math.ceil((aFecha(rango.desde).getTime() - ahora.getTime()) / 86_400_000)
           : null;
         return (
-          <li class="tema-admin">
+          <li class="tema-admin" data-tema-admin={tema}>
             <div
               class="tema-admin__muestra"
               style={`background: url(${archivosBanner(tema).mini}) 75% 50% / cover`}
@@ -69,7 +76,7 @@ const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada
             </div>
             <div class="tema-admin__datos">
               <strong>{t(`temporada.${tema}` as ClaveUI)}</strong>
-              <small>
+              <small data-rango>
                 {rango
                   ? `${corta(rango.desde)} – ${corta(rango.hasta)}`
                   : t(tema === 'clasico' ? 'temasAdmin.base' : 'temasAdmin.manual')}
@@ -78,6 +85,7 @@ const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada
                   ` · ${formatear(t('temasAdmin.empieza'), { n: faltan })}`}
               </small>
               <span
+                data-estado
                 class={`chip ${hoy === tema ? 'chip--entregado' : rango ? 'chip--pendiente' : ''}`}
               >
                 {hoy === tema
@@ -177,4 +185,31 @@ const editables: TemaEditable[] = (Object.keys(contenidoTemporadas) as Temporada
       if (aviso) aviso.hidden = false;
     }),
   );
+</script>
+
+<script>
+  // Fechas y tema activo con el día de hoy, no el de la última publicación
+  import { aFecha, hoyEnCostaRica, proximoRango, temaPorFecha } from '@/lib/calendario';
+  import type { Tema } from '@/temas/registro';
+
+  const ahora = hoyEnCostaRica();
+  const hoy = temaPorFecha(ahora);
+  const corta = (n: number) => {
+    const f = aFecha(n);
+    return `${String(f.getDate()).padStart(2, '0')}/${String(f.getMonth() + 1).padStart(2, '0')}`;
+  };
+  document.querySelectorAll<HTMLElement>('[data-tema-admin]').forEach((li) => {
+    const tema = li.dataset.temaAdmin as Tema;
+    const textos = li.closest('ul')!.dataset;
+    const rango = proximoRango(tema, ahora);
+    if (rango) {
+      const faltan = Math.ceil((aFecha(rango.desde).getTime() - ahora.getTime()) / 86_400_000);
+      li.querySelector('[data-rango]')!.textContent =
+        `${corta(rango.desde)} – ${corta(rango.hasta)}` +
+        (faltan > 0 ? ` · ${textos.empieza!.replace('{n}', String(faltan))}` : '');
+    }
+    const estado = li.querySelector('[data-estado]')!;
+    estado.className = `chip ${hoy === tema ? 'chip--entregado' : rango ? 'chip--pendiente' : ''}`;
+    estado.textContent = hoy === tema ? textos.activo! : rango ? textos.programado! : textos.base!;
+  });
 </script>

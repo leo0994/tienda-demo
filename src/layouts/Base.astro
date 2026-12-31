@@ -24,7 +24,7 @@ import '@/styles/tienda.css';
 import '@/styles/temas.css';
 import '@/styles/animaciones.css';
 import '@/styles/fotos.css';
-import { calendario } from '@/lib/calendario';
+import { reglasDePagina } from '@/lib/calendario';
 import { cssTemporadas, VERSION_VIDEOS } from '@/lib/temas';
 import { temas } from '@/temas/registro';
 
@@ -37,10 +37,9 @@ interface Props {
 }
 
 const { idioma, titulo, descripcion = '', conVerDemo = false, app = 'portada' } = Astro.props;
-// Fechas ya resueltas para varios años: el sitio es estático y puede pasar
-// tiempo entre una publicación y otra
-const anio = new Date().getFullYear();
-const rangos = calendario(anio - 1, anio + 4);
+// El sitio es estático: el tema se elige en el navegador, con reglas que
+// sirven por décadas aunque nadie vuelva a publicar
+const reglas = reglasDePagina();
 const conAmbiente = app === 'cliente' || app === 'portada';
 ---
 
@@ -59,7 +58,7 @@ const conAmbiente = app === 'cliente' || app === 'portada';
     <title>{titulo}</title>
     <!-- Tema de temporada: el elegido en la franja de la demo o el de la fecha
          de Costa Rica. Va antes de pintar para que la página no parpadee. -->
-    <script is:inline define:vars={{ rangos, temas, version: VERSION_VIDEOS }}>
+    <script is:inline define:vars={{ reglas, temas, version: VERSION_VIDEOS }}>
       const raiz = document.documentElement;
       let elegido = null;
       try {
@@ -72,10 +71,16 @@ const conAmbiente = app === 'cliente' || app === 'portada';
         temporada = elegido;
       } else {
         // Costa Rica es UTC-6 todo el año
-        const hoy = Number(
-          new Date(Date.now() - 6 * 3600000).toISOString().slice(0, 10).replaceAll('-', ''),
-        );
-        temporada = rangos.find((r) => hoy >= r.desde && hoy <= r.hasta)?.tema ?? 'clasico';
+        const ahora = new Date(Date.now() - 6 * 3600000);
+        const mesDia = (ahora.getUTCMonth() + 1) * 100 + ahora.getUTCDate();
+        const dia = Math.floor(ahora.getTime() / 86400000);
+        const toca = ({ f, d }) =>
+          f
+            ? f[0] <= f[1]
+              ? mesDia >= f[0] && mesDia <= f[1]
+              : mesDia >= f[0] || mesDia <= f[1]
+            : d.some(([n, dura]) => dia >= n && dia <= n + dura);
+        temporada = reglas.find(toca)?.t ?? 'clasico';
       }
       raiz.dataset.temporada = temporada;
       // La imagen del banner es lo primero que se ve: se pide de una vez

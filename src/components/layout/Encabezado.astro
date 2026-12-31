@@ -255,6 +255,19 @@ const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
     }),
   );
 
+  // Una pestaña que quedó abierta también cambia de tema cuando toca
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      if ((localStorage.getItem('temaDemo') ?? 'auto') !== 'auto') return;
+    } catch {
+      // sin almacenamiento: manda la fecha
+    }
+    const toca = temaPorFecha();
+    const { dataset } = document.documentElement;
+    if (dataset.temporada !== toca) dataset.temporada = toca;
+  });
+
   // Selector de temas de la franja: solo visual, no cambia datos (ADR-0004)
   const selector = document.querySelector<HTMLSelectElement>('[data-selector-temporada]');
   if (selector) {

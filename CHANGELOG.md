@@ -29,6 +29,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Los temas se siguen activando solos por décadas sin volver a publicar: las fechas venían resueltas solo hasta 2030. El fútbol vuelve cada año aunque no se carguen los partidos, y el panel y el año del pie se calculan al abrir la página.
 - La cuenta de Año Nuevo se quedaba en cero el 1 de enero y el 2 empezaba a contar para el año siguiente.
 - La moto de los pasos ensanchaba la página en computadora.
 - En el celular, la lista de productos del panel ya no empuja la página hacia un lado.

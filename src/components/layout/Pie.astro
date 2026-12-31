@@ -55,7 +55,7 @@ const anio = new Date().getFullYear();
     </section>
   </div>
   <div class="contenedor pie__base">
-    © {anio} · {t('proyecto.autor')}
+    © <span data-anio>{anio}</span> · {t('proyecto.autor')}
   </div>
 </footer>
 
@@ -83,6 +83,14 @@ const anio = new Date().getFullYear();
 >
   <Icono nombre="flecha-arriba" />
 </a>
+
+<script>
+  // El año corre solo aunque el sitio no se vuelva a publicar
+  import { hoyEnCostaRica } from '@/lib/calendario';
+  document.querySelectorAll('[data-anio]').forEach((el) => {
+    el.textContent = String(hoyEnCostaRica().getFullYear());
+  });
+</script>
 
 <style>
   .pie {
