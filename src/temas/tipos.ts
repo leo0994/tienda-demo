@@ -64,7 +64,23 @@ export interface ContenidoTemporada {
   /** Productos del catálogo que se destacan en el inicio durante el tema. */
   coleccion: string[];
   /** Fecha de la cuenta regresiva (mes 1-12), si el tema lleva una. */
-  cuenta?: { mes: number; dia: number; texto: TextoBilingue; conHoras?: boolean };
+  cuenta?: {
+    mes: number;
+    dia: number;
+    texto: TextoBilingue;
+    conHoras?: boolean;
+    /** Lo que dice al llegar a cero y los dos días siguientes. {anio} es el año que empieza. */
+    llegada?: TextoBilingue;
+  };
+}
+
+/**
+ * El fondo de "Elegidos para la temporada": public/escenarios/<id>.webp, de
+ * scripts/escenarios. Siempre es una escena de noche, como el banner.
+ */
+export interface Escenario {
+  /** Degradado del cielo, de arriba hacia abajo. */
+  cielo: [string, ...string[]];
 }
 
 /** Cómo cruza la página lo que vuela. */
@@ -87,6 +103,8 @@ export interface Ambiente {
   salta: Forma;
   /** Brota alrededor de "Recién agregados". */
   brota: Forma;
+  /** Lo que pasa en el cielo del escenario y del mapa. */
+  cielo?: 'fuegos';
 }
 
 export interface DefinicionTema {
@@ -109,6 +127,9 @@ export interface DefinicionTema {
   /** Qué parte del alto del video se ve cuando el banner lo recorta (0% arriba, 100% abajo). */
   encuadre?: string;
   ambiente: Ambiente;
+  escenario?: Escenario;
+  /** El mapa del pie va siempre de noche, también en modo claro. */
+  mapaDeNoche?: boolean;
   /** Trazos del ícono, sobre una grilla de 24. */
   icono: string;
   contenido: ContenidoTemporada;

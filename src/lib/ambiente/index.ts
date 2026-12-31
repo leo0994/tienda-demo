@@ -17,6 +17,7 @@
 import { definiciones } from '@/temas/registro';
 import type { Ambiente, Movimiento } from '@/temas/tipos';
 import { dibujar as trazar, type Forma } from './formas';
+import { Pirotecnia } from './pirotecnia';
 
 const clasico: Ambiente = {
   cuelga: 'farolito',
@@ -89,6 +90,7 @@ class Zona {
   private scroll = scrollY;
   private modo: string;
   private elenco: Ambiente = clasico;
+  private fuegos: Pirotecnia | null = null;
 
   constructor(readonly lienzo: HTMLCanvasElement) {
     this.modo = lienzo.dataset.ambiente || 'fondo';
@@ -97,8 +99,38 @@ class Zona {
 
   vestir(elenco: Ambiente) {
     this.elenco = elenco;
+    this.fuegos = this.modo === 'productos' && elenco.cielo === 'fuegos' ? this.encender() : null;
     this.piezas = [];
     this.medidoEn = 0;
+  }
+
+  /** Fuegos sobre el escenario: buscan un pedazo de cielo libre para estallar. */
+  private encender(): Pirotecnia {
+    let destino = 0;
+    const ciudad = () =>
+      this.lienzo.parentElement!.querySelector<HTMLElement>('.escenario')?.offsetHeight ?? 0;
+    return new Pirotecnia({
+      salida: () => {
+        const base = this.alto - ciudad() * 0.55;
+        let x = 0;
+        for (let i = 0; i < 12; i++) {
+          x = azar(0.03, 0.97) * this.ancho;
+          // Más de la mitad estalla sobre la ciudad; el resto, entre los productos
+          destino =
+            Math.random() < 0.6
+              ? this.alto - ciudad() * azar(0.8, 1.3)
+              : azar(this.alto * 0.05, this.alto - ciudad() * 1.3);
+          if (!this.tapa(this.tarjetas, x, destino, 0) && !this.tapa(this.textos, x, destino, 40))
+            break;
+        }
+        // Los de arriba salen de detrás de los productos: el viaje no se eterniza
+        return [x, Math.min(base, destino + 420)];
+      },
+      techo: () => destino,
+      tamano: this.ancho < 700 ? 0.75 : 1.25,
+      cada: 0.5,
+      tapa: (x, y) => this.tapa(this.textos, x, y, 4),
+    });
   }
 
   private nueva(forma: Forma, extra: Partial<Pieza> = {}): Pieza {
@@ -372,6 +404,7 @@ class Zona {
     if (!ancho || !alto) return;
     c.clearRect(0, 0, ancho, alto);
     const area = ancho * alto;
+    this.fuegos?.pintar(c, dt);
     switch (this.modo) {
       case 'guirnalda':
         return this.guirnalda(t);

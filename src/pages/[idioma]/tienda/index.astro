@@ -8,6 +8,7 @@ import GrillaProductos from '@/components/tienda/GrillaProductos';
 import LayoutTienda from '@/components/tienda/LayoutTienda.astro';
 import TarjetaSeccion from '@/components/tienda/TarjetaSeccion.astro';
 import BannerTemporada from '@/components/temporada/BannerTemporada.astro';
+import Escenario from '@/components/temporada/Escenario.astro';
 import ColeccionTemporada from '@/components/temporada/ColeccionTemporada';
 import FondoVideo from '@/components/temporada/FondoVideo.astro';
 import { contenidoTemporadas } from '@/datos/temporadas';
@@ -102,8 +103,9 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       )}
 
       {id === 'destacados' && (
-        <div class="zona" data-zona>
+        <div class="zona escena" data-zona>
           <Zona modo="productos" />
+          <Escenario />
           <section
             class="contenedor bloque bloque--asomar"
             id="destacados"

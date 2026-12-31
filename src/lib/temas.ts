@@ -86,6 +86,18 @@ export function cssTemporadas(): string {
       `${raiz} :is(.banner-cine,.pie){${colores(oscuro)}}`,
       `${raiz} :is(.pie,.mar){--fondo-pie:${oscuro.cielo1};--marca-texto:#d9b96e}`,
     );
+    const { escenario, mapaDeNoche } = d as DefinicionTema;
+    if (escenario)
+      reglas.push(
+        `${raiz} .escena{${colores(oscuro)};--escena-borde:${escenario.cielo[0]};--escena-cielo:linear-gradient(${escenario.cielo.join(',')});--escena-alto:var(--alto-escenario);--escena-aire:var(--espacio-7)}`,
+        `${raiz} .escena + .franja-ofertas{margin-top:0}`,
+      );
+    if (mapaDeNoche)
+      reglas.push(
+        `${raiz} .mar{--mar-tono:#0a3d57;--mar-luz:#1d7f9c}`,
+        `${raiz} .mar .pais--dia{display:none}`,
+        `${raiz} .mar .pais--noche{display:block}`,
+      );
     oscuroDelSistema.push(`${raiz}:not([data-tema='claro']){${deNoche}}`);
     ocultar.push(`:root:not([data-temporada='${d.id}']) [data-solo-temporada='${d.id}']`);
   }

@@ -360,6 +360,7 @@ export const ui = {
     'temporada.dias': 'días',
     'temporada.horas': 'horas',
     'temporada.minutos': 'min',
+    'temporada.segundos': 'seg',
     'tienda.banner': 'Diapositivas del banner',
     'admin.bloqueado':
       'En la demo, la configuración de la tienda está bloqueada: podés ver todo, pero no guardar.',
@@ -1153,6 +1154,7 @@ export const ui = {
     'temporada.dias': 'days',
     'temporada.horas': 'hours',
     'temporada.minutos': 'min',
+    'temporada.segundos': 'sec',
     'tienda.banner': 'Banner slides',
     'admin.bloqueado':
       'In the demo, store settings are locked: you can see everything, but not save.',
