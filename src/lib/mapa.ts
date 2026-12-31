@@ -5,6 +5,9 @@
  * la que corresponde al rumbo, así dobla en 3D sin cargar un modelo.
  */
 import mapa from '@/datos/mapa.json';
+import { Pirotecnia } from '@/lib/ambiente/pirotecnia';
+import { definiciones } from '@/temas/registro';
+import type { DefinicionTema } from '@/temas/tipos';
 
 type Camino = keyof typeof mapa.caminos;
 interface Tramo {
@@ -126,11 +129,69 @@ class Moto {
   }
 }
 
+/** Los fuegos del mapa: salen de los pueblos cuando el tema los pide. */
+class Cielo {
+  private c: CanvasRenderingContext2D;
+  private fuegos: Pirotecnia | null = null;
+  private ancho = 0;
+  private alto = 0;
+
+  constructor(private lienzo: HTMLCanvasElement) {
+    this.c = lienzo.getContext('2d')!;
+    const raiz = document.documentElement;
+    const vestir = () => {
+      const tema: DefinicionTema | undefined = definiciones.find(
+        (d) => d.id === raiz.dataset.temporada,
+      );
+      this.fuegos = tema?.ambiente.cielo === 'fuegos' ? this.encender() : null;
+      this.c.clearRect(0, 0, this.ancho, this.alto);
+    };
+    new ResizeObserver(() => {
+      const dpr = Math.min(devicePixelRatio, 1.5);
+      this.ancho = lienzo.clientWidth;
+      this.alto = lienzo.clientHeight;
+      lienzo.width = this.ancho * dpr;
+      lienzo.height = this.alto * dpr;
+      this.c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      vestir();
+    }).observe(lienzo);
+    new MutationObserver(vestir).observe(raiz, { attributeFilter: ['data-temporada'] });
+  }
+
+  private encender(): Pirotecnia {
+    const pueblos = Object.values(mapa.pueblos);
+    let y = 0;
+    return new Pirotecnia({
+      salida: () => {
+        // La mitad sale de la capital
+        const [px, py] =
+          Math.random() < 0.5
+            ? mapa.pueblos['san-jose']
+            : pueblos[Math.floor(Math.random() * pueblos.length)]!;
+        // El lienzo sobresale 8 % a los lados y 14 % arriba del mapa
+        y = ((py! / 1000 + 0.14) / 1.18) * this.alto;
+        return [((px! / 1000 + 0.08) / 1.16) * this.ancho + (Math.random() - 0.5) * 30, y];
+      },
+      techo: () => Math.max(this.alto * 0.08, y - this.alto * (0.16 + Math.random() * 0.14)),
+      tamano: Math.min(0.72, this.ancho / 1450),
+      cada: 0.6,
+    });
+  }
+
+  pintar(dt: number) {
+    if (!this.fuegos) return;
+    this.c.clearRect(0, 0, this.ancho, this.alto);
+    this.fuegos.pintar(this.c, dt);
+  }
+}
+
 export function iniciarMapa(caja: HTMLElement): void {
   const motos = [...caja.querySelectorAll<HTMLElement>('[data-moto]')];
   const rutas = [...caja.querySelectorAll<SVGPathElement>('[data-ruta]')];
   const flota = motos.map((el, i) => new Moto(el, rutas[i]!, caja, itinerarios[i]!, 0.6 + i * 1.4));
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const cielo = new Cielo(caja.querySelector<HTMLCanvasElement>('[data-cielo]')!);
 
   let visible = false;
   let cuadro = 0;
@@ -140,6 +201,7 @@ export function iniciarMapa(caja: HTMLElement): void {
     const dt = Math.min(0.05, (ahora - antes) / 1000);
     antes = ahora;
     flota.forEach((m) => m.mover(dt));
+    cielo.pintar(dt);
   };
   const correr = () => {
     cancelAnimationFrame(cuadro);

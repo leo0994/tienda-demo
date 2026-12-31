@@ -30,6 +30,7 @@ export function hoyEnCostaRica(ahora = new Date()): Date {
     cr.getUTCDate(),
     cr.getUTCHours(),
     cr.getUTCMinutes(),
+    cr.getUTCSeconds(),
   );
 }
 

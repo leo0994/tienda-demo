@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- El mapa de Costa Rica ahora tiene ciudades con edificios y lugares que se reconocen: Estadio Nacional, Teatro Nacional, Basílica de los Ángeles, faro de Puntarenas, puerto de Limón, iglesia de Liberia, puente de Monteverde, catarata de La Fortuna, esferas del Diquís y Tortuguero.
+- Año Nuevo tiene fondo propio: San José de noche reflejado en el agua, con fuegos artificiales y globos con el año. El mapa va de noche y los fuegos salen de los pueblos.
+- El último día, la cuenta regresiva muestra segundos. A medianoche celebra y saluda con el año nuevo.
 - El banner sobre el pie es ahora Costa Rica en relieve 3D: dos motos salen de la pulpería y llevan pedidos por los caminos a siete pueblos, con el mar alrededor. Tiene versión de día y de noche.
 - Los 104 productos de ejemplo tienen foto 3D propia, con envase y etiqueta de cada marca, sobre un telón del color de su sección. Un reflejo recorre el envase y el producto se asienta al aparecer (ADR-0011).
 - Los personajes de los temas pasan de dibujos planos a renders 3D, más grandes: arañas que mueven las patas, murciélagos y palomas que aletean, banderas que ondean, el balón que gira. En ofertas, tres se paran sobre las tarjetas.
@@ -26,6 +29,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- La cuenta de Año Nuevo se quedaba en cero el 1 de enero y el 2 empezaba a contar para el año siguiente.
+- La moto de los pasos ensanchaba la página en computadora.
 - En el celular, la lista de productos del panel ya no empuja la página hacia un lado.
 - En el celular, las tarjetas de pago, seguimiento y detalle del pedido ya no se salen de la pantalla.
 - La demo ya no falla al pedir si el servidor no responde: cotizar, pedir, administrar y entregar funcionan dentro del navegador con las mismas reglas (ADR-0010).

@@ -140,6 +140,19 @@ test('con "reducir movimiento" queda la imagen y no se baja el video', async ({ 
     await expect(lienzo).toBeHidden();
 });
 
+test('a medianoche del 1 de enero la cuenta regresiva saluda', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-01T05:59:58Z') });
+  await page.goto('/es/tienda/');
+  const saludo = page.locator('[data-solo-temporada="anio-nuevo"] [data-llegada]');
+  await expect(saludo).toBeHidden();
+  await page.clock.runFor(4000);
+  await expect(saludo).toHaveText('¡Feliz 2027!');
+  // El 2 de enero sigue el saludo: no empieza a contar los 364 días que faltan
+  await page.clock.setFixedTime(new Date('2027-01-02T18:00:00Z'));
+  await page.reload();
+  await expect(saludo).toHaveText('¡Feliz 2027!');
+});
+
 test('cambiar de tema cambia título, colección y video sin recargar', async ({ page }) => {
   await comoMayorDeEdad(page);
   await page.addInitScript(() => {

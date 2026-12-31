@@ -78,8 +78,11 @@ const temas = definiciones.map(({ id, calendario }) => {
           </a>
           {c.cuenta?.conHoras && (
             <div class="reloj" data-cuenta={`${c.cuenta.mes}-${c.cuenta.dia}`} data-con-horas>
+              {c.cuenta.llegada && (
+                <p class="reloj__llegada" data-llegada={tx(c.cuenta.llegada)} hidden />
+              )}
               <span class="reloj__texto">{tx(c.cuenta.texto)}</span>
-              <span class="reloj__caja">
+              <span class="reloj__caja" data-caja-dias>
                 <b data-dias>--</b>
                 <small>{t('temporada.dias')}</small>
               </span>
@@ -90,6 +93,10 @@ const temas = definiciones.map(({ id, calendario }) => {
               <span class="reloj__caja">
                 <b data-minutos>--</b>
                 <small>{t('temporada.minutos')}</small>
+              </span>
+              <span class="reloj__caja" data-caja-segundos hidden>
+                <b data-segundos>--</b>
+                <small>{t('temporada.segundos')}</small>
               </span>
             </div>
           )}
@@ -175,12 +182,16 @@ const temas = definiciones.map(({ id, calendario }) => {
 
   // Cuenta regresiva: días (y horas y minutos en Halloween). Corre en el
   // navegador porque la página es estática y la fecha cambia cada día.
+  // Una sola vez por visita: justo a medianoche o al entrar después
+  let celebrado = false;
   function actualizar() {
     const ahora = hoyEnCostaRica();
     document.querySelectorAll<HTMLElement>('[data-cuenta]').forEach((el) => {
       const [mes, dia] = el.dataset.cuenta!.split('-').map(Number);
       let meta = new Date(ahora.getFullYear(), mes - 1, dia);
-      if (meta.getTime() + 86_400_000 <= ahora.getTime())
+      // Con saludo de llegada, el día en cuestión dura dos: 1 y 2 de enero
+      const llegada = el.querySelector<HTMLElement>('[data-llegada]');
+      if (meta.getTime() + 86_400_000 * (llegada ? 2 : 1) <= ahora.getTime())
         meta = new Date(ahora.getFullYear() + 1, mes - 1, dia);
       const ms = Math.max(0, meta.getTime() - ahora.getTime());
       const dias = el.hasAttribute('data-con-horas')
@@ -197,8 +208,22 @@ const temas = definiciones.map(({ id, calendario }) => {
       poner('[data-dias]', Math.max(0, dias));
       poner('[data-horas]', Math.floor(ms / 3_600_000) % 24);
       poner('[data-minutos]', Math.floor(ms / 60_000) % 60);
+      poner('[data-segundos]', Math.floor(ms / 1000) % 60);
+      // El último día cambia los días, que ya son cero, por los segundos
+      el.querySelector('[data-caja-dias]')?.toggleAttribute('hidden', dias < 1);
+      el.querySelector('[data-caja-segundos]')?.toggleAttribute('hidden', dias >= 1);
+      if (!llegada) return;
+      const llego = ms === 0;
+      if (llego)
+        llegada.textContent = llegada.dataset.llegada!.replace('{anio}', `${meta.getFullYear()}`);
+      llegada.hidden = !llego;
+      el.classList.toggle('reloj--llego', llego);
+      if (llego && !celebrado && el.offsetParent) {
+        celebrado = true;
+        void import('@/lib/celebrar').then((m) => m.celebrar());
+      }
     });
   }
   actualizar();
-  setInterval(actualizar, 30_000);
+  setInterval(actualizar, 1000);
 </script>

@@ -46,7 +46,10 @@ export const anioNuevo = {
     asoma: 'copa',
     salta: 'gota',
     brota: 'fuegos',
+    cielo: 'fuegos',
   },
+  escenario: { cielo: ['#070b1d', '#0f1846', '#262b74', '#4b3a86'] },
+  mapaDeNoche: true,
   icono:
     '<path d="M8 3h5l-.6 7a2 2 0 0 1-3.8 0zM10.5 12v7M7.5 21h6M17 4v3M15.5 5.5h3M19 11v2M18 12h2"/>',
   contenido: {
@@ -69,6 +72,7 @@ export const anioNuevo = {
       dia: 1,
       texto: { es: 'El Año Nuevo empieza en', en: 'The New Year starts in' },
       conHoras: true,
+      llegada: { es: '¡Feliz {anio}!', en: 'Happy {anio}!' },
     },
     especial: {
       titulo: { es: 'Para la medianoche', en: 'For midnight' },

@@ -12,6 +12,7 @@ import {
 import { archivosBanner, cssTemporadas } from '../src/lib/temas';
 import { conTira } from '../src/lib/ambiente/formas';
 import { definiciones, temas } from '../src/temas/registro';
+import type { DefinicionTema } from '../src/temas/tipos';
 
 const paletas = Object.fromEntries(definiciones.map((d) => [d.id, d.paleta]));
 
@@ -86,6 +87,14 @@ describe('temas de temporada', () => {
     expect(proximoPartido(new Date(2027, 1, 27))?.partido.nombre.es).toBe('Clásico nacional');
     expect(proximoPartido(new Date(2027, 2, 1))?.partido.fecha).toBe('2027-04-18');
     expect(proximoPartido(new Date(2030, 0, 1))).toBeNull();
+  });
+
+  it('cada escenario tiene su imagen para computadora y celular', () => {
+    for (const d of definiciones as readonly DefinicionTema[]) {
+      if (!d.escenario) continue;
+      for (const t of ['', '-mini'])
+        expect(existsSync(`public/escenarios/${d.id}${t}.webp`), d.id + t).toBe(true);
+    }
   });
 
   it('cada personaje en 3D tiene su tira de cuadros', () => {

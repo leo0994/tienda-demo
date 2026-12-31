@@ -16,6 +16,8 @@ from taller import *
 from mathutils import Vector
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from PIL import Image, ImageDraw
+import lugares as L
+from lugares import poner
 
 ESC = 3.0
 LON0, LAT0 = -84.25, 9.65
@@ -35,12 +37,12 @@ PUEBLOS = {
 }
 S = PUEBLOS
 CAMINOS = {
-    'limon': ['san-jose', (10.06, -83.99), (10.17, -83.9), (10.21, -83.75), (10.10, -83.5), (10.07, -83.28), 'limon'],
-    'fortuna': ['san-jose', (10.04, -84.24), (10.14, -84.41), (10.31, -84.43), (10.42, -84.5), 'fortuna'],
+    'limon': ['san-jose', (9.975, -83.93), (10.1, -83.87), (10.21, -83.74), (10.10, -83.5), (10.07, -83.28), 'limon'],
+    'fortuna': ['san-jose', (9.985, -84.22), (10.11, -84.39), (10.31, -84.43), (10.42, -84.5), 'fortuna'],
     'puntarenas': ['san-jose', (9.95, -84.27), (9.89, -84.45), (9.91, -84.62), 'puntarenas'],
     'liberia': ['puntarenas', (10.08, -84.9), (10.24, -85.02), (10.43, -85.1), (10.52, -85.27), 'liberia'],
     'tamarindo': ['liberia', (10.54, -85.57), (10.40, -85.6), (10.28, -85.6), 'tamarindo'],
-    'perez-zeledon': ['san-jose', (9.85, -83.93), (9.68, -83.93), (9.54, -83.75), 'perez-zeledon'],
+    'perez-zeledon': ['san-jose', (9.88, -83.93), (9.77, -83.85), (9.57, -83.76), 'perez-zeledon'],
     'golfito': ['perez-zeledon', (9.22, -83.55), (9.05, -83.38), (8.93, -83.42), (8.80, -83.27), 'golfito'],
 }
 
@@ -105,7 +107,7 @@ H = np.maximum.reduce([
 ])
 arista = 1 - np.abs(ruido(3, 17)) * 0.8
 H = H * (0.74 + 0.36 * arista + 0.05 * ruido(5, 7)) + 0.028 * np.clip(ruido(8, 14) + 0.6, 0, 3)
-VOLCANES = ((10.5, -84.83, 1.0, 0.44, 0.07), (10.24, -84.2, 0.75, 0.36, 0.22), (10.0, -83.8, 0.95, 0.42, 0.2), (10.84, -85.33, 0.85, 0.42, 0.12), (10.66, -85.0, 0.62, 0.34, 0.12))
+VOLCANES = ((10.5, -84.83, 1.0, 0.44, 0.07), (10.24, -84.2, 0.75, 0.36, 0.22), (9.99, -83.72, 0.95, 0.4, 0.2), (10.84, -85.33, 0.85, 0.42, 0.12), (10.66, -85.0, 0.62, 0.34, 0.12))
 
 # Los caminos aplanan el terreno: la moto no atraviesa cerros
 im = Image.new('L', (NX, NY), 0)
@@ -120,7 +122,8 @@ for la, lo in S.values():
     x, y = xy(la, lo)
     d = np.hypot(gx - x, gy - y)
     i, j = int((y - Y0) / PASO), int((x - X0) / PASO)
-    q = np.clip((d - 0.34) / 0.24, 0, 1)
+    r0 = 0.92 if (la, lo) == S['san-jose'] else 0.42
+    q = np.clip((d - r0) / 0.26, 0, 1)
     H = H[i, j] * (1 - q) + H * q
 for v in VOLCANES:
     H = np.maximum(H, volcan(*v) * np.clip((DC - 0.05) / 0.12, 0, 1))
@@ -270,6 +273,21 @@ def terreno(noche):
             malla([(x, y, z0) for x, y in c_] + [(x, y, z1) for x, y in c_], [(i, (i + 1) % k, (i + 1) % k + k, i + k) for i in range(k)] + [tuple(range(k, 2 * k))], ma, suave=False)
 
 
+# Donde hay ciudad o un lugar no crecen árboles: (x, y, radio)
+LIBRES = [(*xy(*q), 0.98 if k_ == 'san-jose' else 0.52) for k_, q in S.items()]
+# Hitos fuera de los pueblos: (lugar, lat, lon, giro, escala, radio libre)
+HITOS = [
+    (L.basilica, 9.80, -83.79, 0.0, 1.15, 0.36),
+    (L.volcan_cascada, 10.33, -84.66, 0.1, 1.35, 0.3),
+    (L.esferas, 8.93, -83.56, 0.0, 1.25, 0.26),
+    (L.puente, 10.27, -84.83, 0.15, 1.2, 0.34),
+    (L.tortuga, 10.52, -83.56, 0.5, 1.7, 0.2),
+    (L.guanacaste, 10.72, -85.6, 0.0, 1.25, 0.26),
+    (L.guanacaste, 10.42, -85.35, 0.0, 1.0, 0.22),
+]
+LIBRES += [(*xy(la, lo), r) for _, la, lo, _, _, r in HITOS]
+
+
 def arboles():
     g = random.Random(4)
     verdes = [mat('ar' + c, c, 0.8, sss=0.05) for c in ('#2f8a3e', '#3f9f45', '#5cb04a', '#237242')]
@@ -285,7 +303,7 @@ def arboles():
     while puestos < 2600:
         x, y = g.uniform(X0, X1), g.uniform(Y0, Y1)
         d = adentro(x, y)
-        if d < 0.13 or cerca_camino(x, y) < 0.085 or any(math.hypot(x - a, y - b) < 0.5 for a, b in (xy(*q) for q in S.values())):
+        if d < 0.13 or cerca_camino(x, y) < 0.085 or any(math.hypot(x - a, y - b) < r for a, b, r in LIBRES):
             continue
         z = altura(x, y)
         if z > 0.6 or any(math.hypot(x - a, y - b) < an * 0.7 for a, b, an in ((*xy(v[0], v[1]), v[3]) for v in VOLCANES)) or g.random() > 0.32 + z * 1.3:
@@ -340,24 +358,87 @@ def pulperia(x, y, noche):
         hoja_curva(lambda u, w: P(a + w * 0.58 / n, -0.18 - 0.13 * u, 0.29 - 0.085 * u - 0.045 * max(0, u - 0.82) / 0.18 * (1 if u > 0.82 else 0)), 12, 4, m, 0.006)
 
 
+def ciudad(k_, x, y, g):
+    """Un centro con edificios y casas alrededor, según el tamaño del pueblo."""
+    colores = ['#fff3dc', '#cfe4ee', '#ffd9a8', '#f7bfa6', '#b9d8dc', '#ffffff', '#f3cf7a']
+    puestos = []
+
+    def cabe(px, py, r):
+        if adentro(px, py) < r * 0.7 or cerca_camino(px, py) < 0.05 + r * 0.8:
+            return False
+        if any(math.hypot(px - a, py - b) < r + q for a, b, q in puestos):
+            return False
+        puestos.append((px, py, r))
+        return True
+
+    capital = k_ == 'san-jose'
+    if capital:
+        for a, b, q in ((0, 0.27, 0.44), (-0.4, -0.52, 0.56), (0.36, -0.56, 0.27)):
+            puestos.append((x + a, y + b, q))
+        pulperia(x, y + 0.27, NOCHE_[0])
+        z = altura(x - 0.4, y - 0.52)
+        poner(L.estadio, (x - 0.4, y - 0.52, z), 0.12, 1.12)
+        poner(L.teatro, (x + 0.36, y - 0.56, altura(x + 0.36, y - 0.56)), 0.0, 1.05)
+    elif k_ in ('liberia', 'perez-zeledon', 'golfito'):
+        puestos.append((x + 0.0, y + 0.3, 0.2))
+        poner(L.iglesia, (x, y + 0.28, altura(x, y + 0.28)), 0.0, 1.15, torre=0.34 if k_ == 'liberia' else 0.28, techo={'liberia': '#b8431a', 'golfito': '#2a7a8c'}.get(k_, '#6a7a86'))
+    elif k_ == 'puntarenas':
+        puestos.append((x - 0.2, y - 0.02, 0.14))
+        poner(L.faro, (x - 0.18, y - 0.06, altura(x - 0.18, y - 0.06)), 0, 1.15)
+    elif k_ == 'tamarindo':
+        puestos.append((x - 0.1, y - 0.2, 0.22))
+        poner(L.playa, (x - 0.05, y - 0.2, altura(x - 0.05, y - 0.2)), 0.0, 1.35)
+
+    n, radio, alto = {'san-jose': (48, 0.95, 0.88), 'limon': (9, 0.4, 0.3), 'liberia': (8, 0.42, 0.24)}.get(k_, (6, 0.4, 0.18))
+    ok = 0
+    for _ in range(2500):
+        if ok >= n:
+            break
+        a, d = g.uniform(0, TAU), radio * math.sqrt(g.random())
+        px, py = x + d * math.cos(a), y + d * math.sin(a) * 0.92
+        w = g.uniform(0.13, 0.18)
+        if not cabe(px, py, w * 0.62):
+            continue
+        # Más alto atrás, para que nada tape a lo emblemático
+        fondo = (py - y) / radio
+        h = alto * (0.35 + 0.65 * max(0, fondo)) * g.uniform(0.7, 1.25) if capital else alto * g.uniform(0.6, 1.1)
+        if fondo < -0.15 and capital:
+            h = min(h, 0.16)
+        poner(L.edificio, (px, py, altura(px, py) - 0.01), g.uniform(-0.12, 0.12), 1.0, w, w * g.uniform(0.8, 1), h, g.choice(colores), g.choice(['#ffce7a', '#ffe2a8', '#ffb95a']), g.choice([0, 0, 1, 1, 2, 3]) if h > 0.26 else 0)
+        ok += 1
+    for _ in range(1500):
+        if ok >= n + (22 if capital else 8):
+            break
+        a, d = g.uniform(0, TAU), (radio * 1.1) * math.sqrt(g.random())
+        px, py = x + d * math.cos(a), y + d * math.sin(a)
+        if not cabe(px, py, 0.085):
+            continue
+        poner(L.casa, (px, py, altura(px, py) - 0.01), g.uniform(-0.4, 0.4), g.uniform(0.9, 1.15), 1.0, g.choice(['#d2502a', '#c8431a', '#b8381c', '#e0702c']), g.choice(['#fff4de', '#fde6c0', '#e6f2ee']))
+        ok += 1
+
+
+NOCHE_ = [False]
+
+
 def pais(noche):
     limpiar(3)
+    NOCHE_[0] = L.NOCHE['es'] = noche
     terreno(noche)
     arboles()
     g = random.Random(12)
-    techos = ['#d2502a', '#c8431a', '#b8381c', '#e0702c']
     for k_, q in S.items():
-        x, y = xy(*q)
-        if k_ == 'san-jose':
-            pulperia(x, y + 0.27, noche)
-            puestos = [(-0.62, 0.16), (0.62, 0.3), (-0.55, -0.24), (0.52, -0.2), (0.14, -0.38), (-0.3, 0.68), (0.2, 0.72)]
-        else:
-            puestos = [(-0.26, 0.17), (0.03, 0.27), (0.29, 0.13), (-0.3, -0.14), (0.27, -0.2), (-0.02, -0.28)]
-        for dx, dy in puestos:
-            px, py = x + dx, y + dy
-            if adentro(px, py) < 0.08 or cerca_camino(px, py) < 0.085:
-                continue
-            casita(px, py, g.uniform(-0.4, 0.4), g.uniform(1.35, 1.6), g.choice(techos), noche, g.choice(['#fff4de', '#fde6c0', '#e6f2ee']))
+        ciudad(k_, *xy(*q), g)
+    for fn, la, lo, giro_, esc, _ in HITOS:
+        x, y = xy(la, lo)
+        poner(fn, (x, y, altura(x, y) - 0.005), giro_, esc)
+    # Los barcos y las grúas van en la costa
+    x, y = xy(10.03, -82.9)
+    poner(L.puerto, (x, y, -0.24), -0.15, 1.1)
+    x, y = xy(9.985, -83.045)
+    for d in (-0.02, 0.13):
+        poner(L.grua, (x - 0.02 + d * 0.8, y + 0.12 - d * 0.6, altura(x, y)), math.pi / 2 + 0.5, 0.75)
+    x, y = xy(9.33, -84.72)
+    poner(L.crucero, (x, y, -0.24), -0.5, 1.15)
     # Palmeras en la orilla
     n = 0
     for _ in range(9000):
@@ -372,7 +453,9 @@ def pais(noche):
         mundo('#3a5a9a', '#1a2a4a', 0.55)
         for k_, q in S.items():
             x, y = xy(*q)
-            luz('POINT', (x, y - 0.2, altura(x, y) + 0.5), 9 if k_ != 'san-jose' else 16, '#ffb45a', 0.2)
+            if k_ == 'san-jose':
+                luz('POINT', (x - 0.4, y - 0.52, altura(x - 0.4, y - 0.52) + 0.2), 6, '#eaf6ff', 0.1)
+            luz('POINT', (x, y - 0.2, altura(x, y) + 0.5), 7 if k_ != 'san-jose' else 26, '#ffb45a', 0.2)
     else:
         luz('SUN', (-7, -5, 11), 3.3, '#fff0d6', 0.09, mira=(0, 0, 0))
         mundo('#cfe6ff', '#ffffff', 0.62)

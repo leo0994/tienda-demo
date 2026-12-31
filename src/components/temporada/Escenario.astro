@@ -1,0 +1,106 @@
+---
+/**
+ * El fondo de "Elegidos para la temporada": el cielo es CSS, el paisaje es
+ * un render (scripts/escenarios) y entre los dos se mueve el ambiente. Va
+ * dentro de un elemento con las clases "zona" y "escena".
+ */
+import Ola from '@/components/ui/Ola.astro';
+import { definiciones } from '@/temas/registro';
+import type { DefinicionTema } from '@/temas/tipos';
+
+const conEscenario = (definiciones as readonly DefinicionTema[]).filter((d) => d.escenario);
+---
+
+{conEscenario.map(({ id }) => (
+  <div class="escenario-tema" data-solo-temporada={id}>
+    <Ola />
+    <picture>
+      <source media="(max-width: 767px)" srcset={`/escenarios/${id}-mini.webp`} />
+      <img class="escenario" src={`/escenarios/${id}.webp`} alt="" loading="lazy" />
+    </picture>
+    {id === 'anio-nuevo' && <div class="globos-anio" data-globos-anio aria-hidden="true" />}
+  </div>
+))}
+
+<script>
+  // Globos con el año que viene (o el que acaba de empezar)
+  import { hoyEnCostaRica } from '@/lib/calendario';
+  document.querySelectorAll<HTMLElement>('[data-globos-anio]').forEach((el) => {
+    const hoy = hoyEnCostaRica();
+    const anio = hoy.getFullYear() + (hoy.getMonth() > 5 ? 1 : 0);
+    el.replaceChildren(
+      ...[...String(anio)].map((n, i) => {
+        const img = new Image(200, 200);
+        img.src = `/objetos/globo${n}.webp`;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.style.setProperty('--i', String(i));
+        return img;
+      }),
+    );
+  });
+</script>
+
+<style is:global>
+  .escena {
+    /* La proporción del render: así no se recortan las torres */
+    --alto-escenario: calc(100vw / 3.45);
+    padding-bottom: calc(var(--escena-alto, 0px) + var(--escena-globos, 0px));
+    background: var(--escena-cielo, none);
+    color: var(--texto);
+    overflow-x: clip;
+  }
+  @media (max-width: 767px) {
+    .escena {
+      --alto-escenario: calc(100vw / 1.655);
+    }
+  }
+  .escenario-tema {
+    display: contents;
+  }
+  .escena .ola {
+    position: absolute;
+    fill: var(--escena-borde);
+  }
+  .escenario {
+    position: absolute;
+    z-index: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--escena-alto);
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+  .globos-anio {
+    position: absolute;
+    z-index: 0;
+    bottom: calc(var(--escena-alto) * 0.8);
+    left: 50%;
+    display: flex;
+    translate: -50% 0;
+  }
+  .globos-anio img {
+    width: clamp(76px, 13vw, 170px);
+    height: auto;
+    margin-inline: -1.8%;
+    filter: drop-shadow(0 10px 18px rgb(0 0 0 / 45%));
+  }
+  :root[data-temporada='anio-nuevo'] .escena {
+    --escena-globos: clamp(70px, 10vw, 130px);
+    margin-top: calc(var(--espacio-7) + 28px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .globos-anio img {
+      animation: flotar 4.6s ease-in-out calc(var(--i) * -0.9s) infinite alternate;
+    }
+  }
+  @keyframes flotar {
+    from {
+      transform: translateY(7%) rotate(-3deg);
+    }
+    to {
+      transform: translateY(-7%) rotate(3deg);
+    }
+  }
+</style>

@@ -51,8 +51,8 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
         <img
           class={`pais pais--${hora}`}
           src={`/mapa/${hora}.webp`}
-          srcset={`/mapa/${hora}-mini.webp 760w, /mapa/${hora}.webp 1500w`}
-          sizes="(max-width: 899px) 100vw, 820px"
+          srcset={`/mapa/${hora}-mini.webp 760w, /mapa/${hora}.webp 1800w`}
+          sizes="(max-width: 899px) 100vw, 900px"
           width="1500"
           height="1000"
           alt=""
@@ -81,6 +81,7 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
       ))}
       <span class="moto" data-moto style={en(mapa.pueblos['san-jose'])}></span>
       <span class="moto" data-moto style={en(mapa.pueblos['san-jose'])}></span>
+      <canvas class="mapa__cielo" data-cielo></canvas>
     </div>
   </div>
 </section>
@@ -104,13 +105,13 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
 <style>
   .mar {
     /* El mar toma algo del color del pie, así cambia con cada tema */
-    --mar: color-mix(in srgb, #0d7a8c 62%, var(--fondo-pie));
+    --mar: color-mix(in srgb, var(--mar-tono, #0d7a8c) 61%, var(--fondo-pie));
     position: relative;
     margin: calc(var(--espacio-8) + 28px) 0 -1px;
     background:
       radial-gradient(
         ellipse 46% 48% at 66% 46%,
-        color-mix(in srgb, #35c4cf 55%, transparent),
+        color-mix(in srgb, var(--mar-luz, #35c4cf) 50%, transparent),
         transparent
       ),
       linear-gradient(var(--mar) 55%, var(--fondo-pie));
@@ -128,7 +129,7 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr);
     align-items: center;
     gap: var(--espacio-5);
     padding-block: var(--espacio-5) var(--espacio-6);
@@ -169,14 +170,8 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
     display: block;
   }
   :global(:root[data-tema='oscuro']) .mar {
-    --mar: color-mix(in srgb, #0a3d57 60%, var(--fondo-pie));
-    background:
-      radial-gradient(
-        ellipse 46% 48% at 66% 46%,
-        color-mix(in srgb, #1d7f9c 45%, transparent),
-        transparent
-      ),
-      linear-gradient(var(--mar) 55%, var(--fondo-pie));
+    --mar-tono: #0a3d57;
+    --mar-luz: #1d7f9c;
   }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-tema='claro'])) .pais--dia {
@@ -186,14 +181,8 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
       display: block;
     }
     :global(:root:not([data-tema='claro'])) .mar {
-      --mar: color-mix(in srgb, #0a3d57 60%, var(--fondo-pie));
-      background:
-        radial-gradient(
-          ellipse 46% 48% at 66% 46%,
-          color-mix(in srgb, #1d7f9c 45%, transparent),
-          transparent
-        ),
-        linear-gradient(var(--mar) 55%, var(--fondo-pie));
+      --mar-tono: #0a3d57;
+      --mar-luz: #1d7f9c;
     }
   }
 
@@ -322,6 +311,15 @@ const en = ([x, y]: number[]) => `left:${x! / 10}%;top:${y! / 10}%`;
     height: 16%;
     border-radius: 50%;
     background: radial-gradient(closest-side, #ffffffd9 40%, #ffffff40 75%, transparent);
+  }
+  /* Lo que pasa sobre el país: sobresale para que nada se corte en la orilla */
+  .mapa__cielo {
+    position: absolute;
+    z-index: 1002;
+    inset: -14% -8% -4%;
+    width: 116%;
+    height: 118%;
+    pointer-events: none;
   }
   .humo i {
     position: absolute;
