@@ -5,7 +5,7 @@
  * Las fechas se comparan como números AAAAMMDD (20261231): sin horas ni
  * husos no hay sorpresas.
  */
-import { partidos, type Partido } from '@/datos/partidos';
+import { domingosDeFutbol, futbolEnCasa, partidos, type Partido } from '@/datos/partidos';
 import { definiciones, type Tema, type Temporada } from '@/temas/registro';
 import type { Calendario, EventoMovil } from '@/temas/tipos';
 
@@ -95,9 +95,11 @@ export function calendario(desdeAnio: number, hastaAnio: number): Rango[] {
       const regla: Calendario | null = d.calendario;
       if (!regla) return [];
       if (regla.tipo === 'partidos')
-        return partidos
-          .map((p) => fechaDePartido(p))
-          .filter((f) => f.getFullYear() >= desdeAnio && f.getFullYear() <= hastaAnio)
+        return Array.from({ length: hastaAnio - desdeAnio + 1 }, (_, i) =>
+          partidosDelAnio(desdeAnio + i),
+        )
+          .flat()
+          .map(fechaDePartido)
           .map((f) => ({
             tema: d.id,
             desde: numero(masDias(f, -regla.antes)),
@@ -107,6 +109,45 @@ export function calendario(desdeAnio: number, hastaAnio: number): Rango[] {
         tema: d.id,
         ...rangoDelAnio(regla, desdeAnio + i),
       }));
+    });
+}
+
+/** Años que lleva resueltos cada página (ver reglasDePagina). */
+const ANIOS = 60;
+
+/**
+ * El calendario en pocas letras, para el script que elige el tema antes de
+ * pintar. Lo fijo va sin año (vale siempre); lo que cambia cada año (Pascua,
+ * tercer domingo de junio, partidos) va resuelto para los próximos 60, como
+ * [primer día, cuántos dura], en días desde 1970.
+ */
+export type ReglaDePagina =
+  | { t: Temporada; f: [desde: number, hasta: number] }
+  | { t: Temporada; d: [dia: number, dura: number][] };
+
+export function reglasDePagina(anio = new Date().getFullYear()): ReglaDePagina[] {
+  const dia = (n: number) => {
+    const f = aFecha(n);
+    return Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) / 86_400_000;
+  };
+  const rangos = calendario(anio - 1, anio + ANIOS);
+  return [...definiciones]
+    .sort((a, b) => b.prioridad - a.prioridad)
+    .flatMap((d): ReglaDePagina[] => {
+      const regla: Calendario | null = d.calendario;
+      if (!regla) return [];
+      if (regla.tipo === 'fijo') {
+        const [[m1, d1], [m2, d2]] = [regla.desde, regla.hasta];
+        return [{ t: d.id, f: [m1 * 100 + d1, m2 * 100 + d2] }];
+      }
+      return [
+        {
+          t: d.id,
+          d: rangos
+            .filter((r) => r.tema === d.id)
+            .map((r) => [dia(r.desde), dia(r.hasta) - dia(r.desde)]),
+        },
+      ];
     });
 }
 
@@ -135,24 +176,39 @@ function fechaDePartido(p: Partido): Date {
   return new Date(anio, mes - 1, dia);
 }
 
-/** El partido de hoy o el siguiente, con los días que faltan; null si no hay más. */
-export function proximoPartido(
-  fecha: Date = hoyEnCostaRica(),
-): { partido: Partido; dia: Date; faltan: number } | null {
+/** Los partidos cargados de ese año o, si no hay ninguno, los domingos de siempre. */
+export function partidosDelAnio(anio: number): Partido[] {
+  const cargados = partidos.filter((p) => p.fecha.startsWith(`${anio}-`));
+  if (cargados.length) return cargados;
+  return domingosDeFutbol.map(([mes, n]) => {
+    const f = String(numero(enesimo(anio, mes, 0, n)));
+    return {
+      fecha: `${f.slice(0, 4)}-${f.slice(4, 6)}-${f.slice(6)}`,
+      nombre: futbolEnCasa,
+    };
+  });
+}
+
+/** El partido de hoy o el siguiente, con los días que faltan. */
+export function proximoPartido(fecha: Date = hoyEnCostaRica()): {
+  partido: Partido;
+  dia: Date;
+  faltan: number;
+} {
   const inicio = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
-  return (
-    partidos
-      .map((partido) => {
-        const dia = fechaDePartido(partido);
-        return {
-          partido,
-          dia,
-          faltan: Math.round((dia.getTime() - inicio.getTime()) / 86_400_000),
-        };
-      })
-      .filter((p) => p.faltan >= 0)
-      .sort((a, b) => a.faltan - b.faltan)[0] ?? null
-  );
+  const anio = fecha.getFullYear();
+  // Siempre hay uno: el año que viene también tiene los suyos
+  return [...partidosDelAnio(anio), ...partidosDelAnio(anio + 1)]
+    .map((partido) => {
+      const dia = fechaDePartido(partido);
+      return {
+        partido,
+        dia,
+        faltan: Math.round((dia.getTime() - inicio.getTime()) / 86_400_000),
+      };
+    })
+    .filter((p) => p.faltan >= 0)
+    .sort((a, b) => a.faltan - b.faltan)[0]!;
 }
 
 /** Días que faltan para una fecha (mes 1-12) desde hoy; 0 si es hoy. */

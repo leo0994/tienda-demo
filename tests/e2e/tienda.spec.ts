@@ -153,6 +153,22 @@ test('a medianoche del 1 de enero la cuenta regresiva saluda', async ({ page }) 
   await expect(saludo).toHaveText('¡Feliz 2027!');
 });
 
+test('dentro de muchos años, cada fecha trae su tema sin volver a publicar', async ({ page }) => {
+  await page.clock.install({ time: new Date('2045-12-20T18:00:00Z') });
+  for (const [fecha, tema] of [
+    ['2045-12-20', 'navidad'],
+    ['2045-12-31', 'anio-nuevo'],
+    ['2048-02-10', 'amor'],
+    ['2060-04-16', 'semana-santa'], // Pascua: 18 de abril de 2060
+    ['2060-10-31', 'halloween'],
+  ]) {
+    await page.clock.setFixedTime(new Date(`${fecha}T18:00:00Z`));
+    await page.goto('/es/tienda/');
+    await expect(page.locator('html')).toHaveAttribute('data-temporada', tema!);
+  }
+  await expect(page.locator('[data-anio]').first()).toHaveText('2060');
+});
+
 test('cambiar de tema cambia título, colección y video sin recargar', async ({ page }) => {
   await comoMayorDeEdad(page);
   await page.addInitScript(() => {

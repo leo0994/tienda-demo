@@ -29,6 +29,17 @@ Cada tema es **un archivo** en `src/temas/`. De ahí salen el selector, el calen
 
 El tema Fútbol lee la lista de `src/datos/partidos.ts`. Entra el día antes de cada partido, se va al terminar el día y el banner dice cuál es ("Clásico nacional · mañana"). Para sumar un partido, agregá una línea con la fecha y el nombre en los dos idiomas y publicá.
 
+Cargar partidos es opcional. En los años sin ninguno, el tema entra solo en cuatro domingos típicos (tercero de enero, cuarto de febrero, tercero de abril y cuarto de mayo) y el banner dice "Fútbol en casa", sin nombrar un partido. Si cargás aunque sea uno, para ese año mandan solo los tuyos.
+
+## Qué se repite solo cada año
+
+Todo. El sitio es estático, así que el tema se elige en el navegador al abrir la página, con la fecha de Costa Rica:
+
+- Las fechas fijas (Navidad, Halloween, 15 de setiembre…) van sin año y no vencen.
+- Las que cambian (Semana Santa, Día del Padre, Black Friday y fútbol) van calculadas para los próximos 60 años, y cada publicación corre ese plazo.
+
+El año del brindis, el del pie y las fechas del panel también se calculan al abrir.
+
 Usá el nombre del evento, no el de los equipos: los nombres y escudos de los clubes son marcas y necesitan permiso para publicidad.
 
 ## Archivos del banner

@@ -168,7 +168,6 @@ const temas = definiciones.map(({ id, calendario }) => {
   document.querySelectorAll<HTMLElement>('[data-partido]').forEach((el) => {
     const idioma = el.dataset.partido === 'en' ? 'en' : 'es';
     const p = proximoPartido();
-    if (!p) return;
     const cuando =
       p.faltan < 2
         ? new Intl.RelativeTimeFormat(idioma, { numeric: 'auto' }).format(p.faltan, 'day')

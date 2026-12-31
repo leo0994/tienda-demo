@@ -4,8 +4,11 @@ import {
   diasHasta,
   hoyEnCostaRica,
   pascua,
+  partidosDelAnio,
   proximoPartido,
   proximoRango,
+  type ReglaDePagina,
+  reglasDePagina,
   rangoDelAnio,
   temaPorFecha,
 } from '../src/lib/calendario';
@@ -82,11 +85,47 @@ describe('temas de temporada', () => {
     expect(proximoRango('navidad', new Date(2027, 0, 3))?.desde).toBe(20261201);
   });
 
+  it('sin fechas cargadas, el fútbol vuelve los domingos de siempre', () => {
+    // 2027 sí tiene fechas oficiales: esas mandan
+    expect(partidosDelAnio(2027)).toHaveLength(5);
+    expect(partidosDelAnio(2031).map((p) => p.fecha)).toEqual([
+      '2031-01-19',
+      '2031-02-23',
+      '2031-04-20',
+      '2031-05-25',
+    ]);
+    // Después del último partido del año, anuncia el primero del siguiente
+    expect(proximoPartido(new Date(2027, 5, 1)).partido.fecha).toBe('2028-01-16');
+  });
+
+  it('el script de la página elige lo mismo que el calendario durante 60 años', () => {
+    const reglas = reglasDePagina(2026);
+    const toca = (r: ReglaDePagina, mesDia: number, dia: number) =>
+      'f' in r
+        ? r.f[0] <= r.f[1]
+          ? mesDia >= r.f[0] && mesDia <= r.f[1]
+          : mesDia >= r.f[0] || mesDia <= r.f[1]
+        : r.d.some(([n, dura]) => dia >= n && dia <= n + dura);
+    const vistos = new Set<string>();
+    // Un año sí y otro no, todos los días
+    for (let anio = 2026; anio <= 2086; anio += 2) {
+      for (let i = 0; i < 365; i++) {
+        const f = new Date(anio, 0, 1 + i);
+        const dia = Date.UTC(anio, 0, 1 + i) / 86_400_000;
+        const mesDia = (f.getMonth() + 1) * 100 + f.getDate();
+        const tema = reglas.find((r) => toca(r, mesDia, dia))?.t ?? 'clasico';
+        if (tema !== temaPorFecha(f)) expect.fail(`${f.toDateString()}: ${tema}`);
+        vistos.add(`${anio} ${tema}`);
+      }
+    }
+    // Todos los temas aparecen también en el último año
+    for (const d of definiciones) expect(vistos.has(`2086 ${d.id}`), d.id).toBe(true);
+  }, 30_000);
+
   it('anuncia el próximo partido y cuánto falta', () => {
     expect(proximoPartido(new Date(2027, 1, 28, 20))?.faltan).toBe(0);
     expect(proximoPartido(new Date(2027, 1, 27))?.partido.nombre.es).toBe('Clásico nacional');
     expect(proximoPartido(new Date(2027, 2, 1))?.partido.fecha).toBe('2027-04-18');
-    expect(proximoPartido(new Date(2030, 0, 1))).toBeNull();
   });
 
   it('cada escenario tiene su imagen para computadora y celular', () => {
