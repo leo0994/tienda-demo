@@ -8,6 +8,7 @@
  *  - ofertas:   salta en puñados desde las orillas y hay quien se para sobre las tarjetas
  *  - brota:     nace, se mece y se va en los espacios libres
  *  - cielo:     cruza por encima de la calle del pie
+ *  - estadio:   el partido, sobre el escenario de Fútbol (estadio.ts)
  *  - fondo:     flota en las páginas que no tienen partes propias
  *  - seccion:   lo de cada sección (hielo, uvas, papitas…), sin tema
  *
@@ -16,6 +17,7 @@
  */
 import { definiciones } from '@/temas/registro';
 import type { Ambiente, Movimiento } from '@/temas/tipos';
+import { Estadio } from './estadio';
 import { dibujar as trazar, type Forma } from './formas';
 import { Pirotecnia } from './pirotecnia';
 
@@ -464,7 +466,11 @@ class Zona {
 export function iniciarAmbiente(lienzos: Iterable<HTMLCanvasElement>): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const raiz = document.documentElement;
-  const zonas = new Map([...lienzos].map((l) => [l, new Zona(l)] as const));
+  const zonas = new Map(
+    [...lienzos].map(
+      (l) => [l, l.dataset.ambiente === 'estadio' ? new Estadio(l) : new Zona(l)] as const,
+    ),
+  );
 
   const vestir = () => {
     const elenco = porTema.get(raiz.dataset.temporada ?? '') ?? clasico;
