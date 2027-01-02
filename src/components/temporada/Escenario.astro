@@ -5,9 +5,15 @@
  * dentro de un elemento con las clases "zona" y "escena".
  */
 import Ola from '@/components/ui/Ola.astro';
+import type { Idioma } from '@/i18n/ui';
+import { usarTraducciones } from '@/i18n/utils';
 import { definiciones } from '@/temas/registro';
 import type { DefinicionTema } from '@/temas/tipos';
 
+interface Props {
+  idioma: Idioma;
+}
+const t = usarTraducciones(Astro.props.idioma);
 const conEscenario = (definiciones as readonly DefinicionTema[]).filter((d) => d.escenario);
 ---
 
@@ -19,6 +25,14 @@ const conEscenario = (definiciones as readonly DefinicionTema[]).filter((d) => d
       <img class="escenario" src={`/escenarios/${id}.webp`} alt="" loading="lazy" />
     </picture>
     {id === 'anio-nuevo' && <div class="globos-anio" data-globos-anio aria-hidden="true" />}
+    {id === 'futbol' && (
+      <canvas
+        class="escenario escenario--vivo"
+        data-ambiente="estadio"
+        data-gol={t('temporada.gol')}
+        aria-hidden="true"
+      />
+    )}
   </div>
 ))}
 
@@ -72,6 +86,9 @@ const conEscenario = (definiciones as readonly DefinicionTema[]).filter((d) => d
     object-fit: cover;
     object-position: 50% 100%;
   }
+  .escenario--vivo {
+    pointer-events: none;
+  }
   .globos-anio {
     position: absolute;
     z-index: 0;
@@ -88,7 +105,6 @@ const conEscenario = (definiciones as readonly DefinicionTema[]).filter((d) => d
   }
   :root[data-temporada='anio-nuevo'] .escena {
     --escena-globos: clamp(70px, 10vw, 130px);
-    margin-top: calc(var(--espacio-7) + 28px);
   }
   @media (prefers-reduced-motion: no-preference) {
     .globos-anio img {

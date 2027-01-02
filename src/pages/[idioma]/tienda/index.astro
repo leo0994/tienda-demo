@@ -105,7 +105,7 @@ const visibles = bloques.filter((b) => b.visible).map((b) => b.id);
       {id === 'destacados' && (
         <div class="zona escena" data-zona>
           <Zona modo="productos" />
-          <Escenario />
+          <Escenario idioma={idioma} />
           <section
             class="contenedor bloque bloque--asomar"
             id="destacados"

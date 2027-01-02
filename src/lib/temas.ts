@@ -89,7 +89,7 @@ export function cssTemporadas(): string {
     const { escenario, mapaDeNoche } = d as DefinicionTema;
     if (escenario)
       reglas.push(
-        `${raiz} .escena{${colores(oscuro)};--escena-borde:${escenario.cielo[0]};--escena-cielo:linear-gradient(${escenario.cielo.join(',')});--escena-alto:var(--alto-escenario);--escena-aire:var(--espacio-7)}`,
+        `${raiz} .escena{${colores(oscuro)};--escena-borde:${escenario.cielo[0]};--escena-cielo:linear-gradient(${escenario.cielo.join(',')});--escena-alto:var(--alto-escenario);--escena-aire:var(--espacio-7);margin-top:calc(var(--espacio-7) + 28px)}`,
         `${raiz} .escena + .franja-ofertas{margin-top:0}`,
       );
     if (mapaDeNoche)

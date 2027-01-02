@@ -31,6 +31,18 @@ El tema Fútbol lee la lista de `src/datos/partidos.ts`. Entra el día antes de 
 
 Cargar partidos es opcional. En los años sin ninguno, el tema entra solo en cuatro domingos típicos (tercero de enero, cuarto de febrero, tercero de abril y cuarto de mayo) y el banner dice "Fútbol en casa", sin nombrar un partido. Si cargás aunque sea uno, para ese año mandan solo los tuyos.
 
+Usá el nombre del evento, no el de los equipos: los nombres y escudos de los clubes son marcas y necesitan permiso para publicidad.
+
+### El partido animado
+
+En "Elegidos para la temporada" se juega un partido que se repite cada 17 segundos: pasa la ola, el equipo toca, tira y cae el gol. Son dos renders con la misma cámara, uno con la gente sentada y otro de pie; `src/lib/ambiente/estadio.ts` pinta franjas del segundo sobre el primero. Para cambiar la cámara o la jugada, editá `scripts/escenarios/futbol.py` y volvé a sacar los dos:
+
+```bash
+python3 scripts/escenarios/escenarios.py --muestras 48 futbol futbol-ola
+```
+
+El script también escribe `src/lib/ambiente/futbol.json`, con el recorrido de la bola y los focos, para que la animación calce con el render.
+
 ## Qué se repite solo cada año
 
 Todo. El sitio es estático, así que el tema se elige en el navegador al abrir la página, con la fecha de Costa Rica:
@@ -39,8 +51,6 @@ Todo. El sitio es estático, así que el tema se elige en el navegador al abrir 
 - Las que cambian (Semana Santa, Día del Padre, Black Friday y fútbol) van calculadas para los próximos 60 años, y cada publicación corre ese plazo.
 
 El año del brindis, el del pie y las fechas del panel también se calculan al abrir.
-
-Usá el nombre del evento, no el de los equipos: los nombres y escudos de los clubes son marcas y necesitan permiso para publicidad.
 
 ## Archivos del banner
 

@@ -6,11 +6,13 @@ Es una franja ancha con el cielo transparente: el cielo lo pone la página y
 delante de él se mueven los personajes del tema. Usa los mismos lugares del
 mapa (scripts/mapa/lugares.py).
 """
-import os, sys, time
+import json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mapa'))
 import lugares as L
+from mathutils import Vector
 from lugares import *
 from PIL import Image
+from futbol import futbol, ola
 
 
 def sierra(y, alto, base, m, semilla, picos=()):
@@ -85,20 +87,43 @@ def anio_nuevo():
     return dict(ancho=13.2, prop=3.45, centro=(0, 0.92), incl=0.16)
 
 
-escenas = {'anio-nuevo': anio_nuevo}
+escenas = {'anio-nuevo': anio_nuevo, 'futbol': futbol, 'futbol-ola': ola}
+
+
+def exportar(guia, camara, ruta):
+    """Pasa puntos 3D a la imagen: [x, y, tamaño, y del suelo], en milésimas del ancho y del alto."""
+    from bpy_extras.object_utils import world_to_camera_view as ver
+    bpy.context.view_layer.update()
+    s = bpy.context.scene
+
+    def punto(p):
+        q = ver(s, camara, Vector(p))
+        suelo = ver(s, camara, Vector((p[0], p[1], 0)))
+        lado = ver(s, camara, Vector(p) + camara.matrix_world.to_3x3() @ Vector((1, 0, 0)))
+        return [round(q.x * 1000, 1), round((1 - q.y) * 1000, 1), round((lado.x - q.x) * 1000, 2), round((1 - suelo.y) * 1000, 1)]
+    datos = {k: [x if np.isscalar(x) else punto(x) for x in v] for k, v in guia.items()}
+    with open(ruta, 'w') as f:
+        json.dump(datos, f)
 
 
 def render(id_, ancho, muestras):
     limpiar(3)
     v = escenas[id_]()
     cam = bpy.data.cameras.new('c')
-    cam.type, cam.ortho_scale, cam.clip_end = 'ORTHO', v['ancho'], 200
+    cam.clip_end = 300
     co = bpy.data.objects.new('c', cam)
     s = bpy.context.scene
     s.collection.objects.link(co)
-    a = v['incl']
-    co.location = (v['centro'][0], -40 * math.cos(a), v['centro'][1] + 40 * math.sin(a))
-    co.rotation_euler = (math.pi / 2 - a, 0, 0)
+    if 'camara' in v:
+        # Con perspectiva: desde dónde, hacia dónde y con qué lente
+        desde, hacia, cam.lens = v['camara']
+        co.location = desde
+        co.rotation_euler = (Vector(hacia) - Vector(desde)).to_track_quat('-Z', 'Y').to_euler()
+    else:
+        cam.type, cam.ortho_scale = 'ORTHO', v['ancho']
+        a = v['incl']
+        co.location = (v['centro'][0], -40 * math.cos(a), v['centro'][1] + 40 * math.sin(a))
+        co.rotation_euler = (math.pi / 2 - a, 0, 0)
     s.camera = co
     s.render.engine = 'CYCLES'
     s.cycles.device = 'CPU'
@@ -112,14 +137,17 @@ def render(id_, ancho, muestras):
     s.view_settings.view_transform = 'Standard'
     s.render.image_settings.file_format = 'PNG'
     s.render.image_settings.color_mode = 'RGBA'
+    if 'guia' in v:
+        exportar(v['guia'], co, f'src/lib/ambiente/{id_}.json')
     ruta = f'/tmp/escenarios/{id_}.png'
     s.render.filepath = ruta
     bpy.ops.render.render(write_still=True)
     im = Image.open(ruta)
     im.save(f'public/escenarios/{id_}.webp', quality=84, method=4)
-    # En el celular se ve el centro: un recorte más angosto
+    # En el celular se ve un recorte más angosto
     w, h = im.size
-    c = im.crop((round(w * 0.08), 0, round(w * 0.56), h))
+    a, b = v.get('recorte', (0.08, 0.56))
+    c = im.crop((round(w * a), 0, round(w * b), h))
     c.resize((900, round(900 * h / c.size[0])), Image.LANCZOS).save(f'public/escenarios/{id_}-mini.webp', quality=82, method=4)
 
 

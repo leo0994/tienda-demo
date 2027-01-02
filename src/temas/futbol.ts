@@ -53,6 +53,8 @@ export const futbol = {
     salta: 'papelCancha',
     brota: 'tarjeta',
   },
+  escenario: { cielo: ['#04101f', '#08213a', '#0d3a52', '#14586a'] },
+  mapaDeNoche: true,
   icono:
     '<circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.400H9.700l-1.5-4.400zM12 3v5M20.5 9.5l-4.7 1.300M17.5 19l-3.2-3.800M6.5 19l3.2-3.800M3.5 9.5l4.7 1.3"/>',
   contenido: {

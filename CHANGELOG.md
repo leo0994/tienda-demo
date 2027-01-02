@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Fútbol tiene su propio estadio en 3D: la ola recorre la gradería, el equipo toca y cae el gol, con reflectores, banderas y papelitos. El mapa del pie va de noche.
 - El mapa de Costa Rica ahora tiene ciudades con edificios y lugares que se reconocen: Estadio Nacional, Teatro Nacional, Basílica de los Ángeles, faro de Puntarenas, puerto de Limón, iglesia de Liberia, puente de Monteverde, catarata de La Fortuna, esferas del Diquís y Tortuguero.
 - Año Nuevo tiene fondo propio: San José de noche reflejado en el agua, con fuegos artificiales y globos con el año. El mapa va de noche y los fuegos salen de los pueblos.
 - El último día, la cuenta regresiva muestra segundos. A medianoche celebra y saluda con el año nuevo.
